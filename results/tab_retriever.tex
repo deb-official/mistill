@@ -1,0 +1,23 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. K retriever reference rows (tab:app-retriever). retriever_rows.py: the RT-003 retriever (linear + dense RRF) re-run on
+%% the 150 test notes; the first k codes (or the whole category-completed shortlist) as the prediction, scored with the paper's
+%% scorer; recall = pooled recall of the gold codes.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l r cccc ccc c@{}}
+\toprule
+Prediction & length & \microf & micro-P & micro-R & \macrof & P@8 & P@15 & \pspfifteen & recall \\
+\midrule
+retriever top-5 & 5 & 0.126 & 0.256 & 0.083 & 0.044 & 0.160 & 0.085 & 0.080 & 0.083 \\
+retriever top-10 & 10 & 0.179 & 0.227 & 0.148 & 0.060 & 0.243 & 0.151 & 0.144 & 0.148 \\
+retriever top-20 & 20 & 0.217 & 0.191 & 0.249 & 0.071 & 0.243 & 0.205 & 0.199 & 0.249 \\
+retriever top-1{,}000 & 1{,}000 & 0.028 & 0.014 & 0.917 & 0.012 & 0.243 & 0.205 & 0.199 & 0.917 \\
+the shortlist (the prompt's candidate block) & 1{,}537 & 0.018 & 0.009 & 0.933 & 0.010 & 0.243 & 0.205 & 0.199 & 0.933 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

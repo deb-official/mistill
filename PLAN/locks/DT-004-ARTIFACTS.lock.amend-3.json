@@ -1,0 +1,10 @@
+{
+ "amendment": 3,
+ "created_at": "2026-10-26T22:52:08-0400",
+ "code_commit": "464cba815a296151c4351ee541925001f4fc657e",
+ "note": "gate weighting sensitivity reader (reads stored outputs only)",
+ "base_lock_sha256": "18172a199c74dd080b02c3a7513f26235f0140f5feddc42b95cafea99e80afc1",
+ "code_sha256": {
+  "scripts/dt004/gate_weighting_sensitivity.py": "4658b6b86fa03ab19544f8d666efd1cfd31a6a4dd6099d75c30cad7a772316bc"
+ }
+}

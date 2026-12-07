@@ -1,0 +1,25 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Learning-curve table (walkthrough §5.7). Seed 0 at 100 / 250 notes; three seeds at 500 (mean, sd below). Precision =
+%% master weights (CoT-KD / MISTILL) from each run's config.json. Paired: pilot_compare.py (per-note F1 and per-note
+%% M1 P2C fraction, exact sign test; pooled over the seed pairs at 500). The second 500 row is precision-matched.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l l cc cc c c@{}}
+\toprule
+ & & \multicolumn{2}{c}{\microf} & \multicolumn{2}{c}{M1 \Ptwoc} & \multicolumn{2}{c}{paired, per note} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\genhead{training}{notes} & \genhead{precision}{(CoT-KD / \mistill)} & CoT-KD & \mistill & CoT-KD & \mistill & task & M1 \Ptwoc \\
+\midrule
+0 (base) & --- & \multicolumn{2}{c}{0.104} & \multicolumn{2}{c}{0.759} & --- & --- \\
+100 & bf16 / bf16 & 0.114 & 0.104 & 0.757 & 0.774 & \genstack{58/59}{$p$ 1.00} & \genstack{102/21}{$p$ \ensuremath{<10^{-4}}} \\
+250 & bf16 / bf16 & 0.119 & 0.132 & 0.768 & 0.793 & \genstack{67/54}{$p$ 0.28} & \genstack{111/15}{$p$ \ensuremath{<10^{-4}}} \\
+500, 3 seeds & fp32 / bf16 & \gensd{0.187}{.007} & \gensd{0.149}{.002} & \gensd{0.791}{.002} & \gensd{0.803}{.001} & \genstack{167/234}{$p$ 0.001} & \genstack{241/137}{$p$ \ensuremath{<10^{-4}}} \\
+500, 3 seeds & bf16 / bf16 & \gensd{0.143}{.007} & \gensd{0.149}{.002} & \gensd{0.773}{.000} & \gensd{0.803}{.001} & \genstack{205/184}{$p$ 0.31} & \genstack{348/29}{$p$ \ensuremath{<10^{-4}}} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

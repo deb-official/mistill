@@ -1,0 +1,57 @@
+{
+ "fixed_at": "2026-11-08T01:04:12-0500",
+ "fixed_by": "the assistant on the author's go ('Go for the explorer start now', 2026-11-08 ≈ 01:00 EST); reading in stamp reviews/results/DT-006-8B-own-heads.md, written before this lock and before any output",
+ "role": "DT-006 Stage 1b: the paper's own-heads chain (DT-001 §6: HD-S ranking on the 100 ranking traces, then M4 knock-in of own top-8/40 on the 150 locked test notes, teacher-forced) on the six trained Qwen3-8B arms and the untrained Qwen3-8B; answers a reviewer's Q1 (larger students)",
+ "code_commit": "7d999c3",
+ "code_sha256": {
+  "scripts/dt006/s8b_ownheads_pair.sbatch": "84c4f07bfee90963748538b9303904d6d11bfcf6fd40c6e0a490b32d895e8aa0",
+  "scripts/dt006/s8b_ownheads_submit.sh": "74f8d990c0433cd00d1383edf1bc37954cc3cf4240a4ccc209ee5678aa211e92",
+  "slurm/hd001_attribute.sbatch": "c39554e80b261ee30ca7677d8969ed62de71165a8c062913604b3ebb74a19ac1",
+  "slurm/hd001_knockin.sbatch": "d3d4275d4f87b1a5362a33912e7416f952a20f0c07e5f628c191f2da3ae444af",
+  "slurm/hd001_readout.aicr.sbatch": "78ec9eed26bb780839a8125069cfa073d38b54c2574ddec3e74fc85b7c766a1c",
+  "slurm/hd001_knockin_readout.aicr.sbatch": "db61220542b9df04e81ce9a9d8f222a8fe83916d54806f4fdf12262142c4bbd6",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/read_knockin.py": "d925d403d0c0f09e7be065e5e4f5183e31bac13931da412e42da0968c64a9f15",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "scripts/read_m4.py": "79487e4fd416257d0c56695f68fb0ecc6c0e139c82e74a577933a60e5bde4a20"
+ },
+ "inputs_sha256_or_size": {
+  " ${EXPLORER_DURABLE}/artifacts/HD-S-Qwen3-8B/head_sets_contrast.json": "968a137aff0c669ce58e543d022d909d54cc7bfd12e6f9329867d887292ce948",
+  " ${EXPLORER_DURABLE}/data/mimic4/dtk/manifest.jsonl": "fe34f0dde2ef6f1486dafe7e6d6eef619104a20e6ee103e1621bdce7519c1945",
+  " ${EXPLORER_DURABLE}/data/mimic4/tr006k/manifest.jsonl": "6df5bc5bc59d36147e89ed36ebd4e5d64171ad0eba2dc080e3a8003662362b4c",
+  " ${EXPLORER_DURABLE}/models/Qwen3-8B/config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "Qwen3-8B__mech_l0.1__s0/final/config.json size_safetensors=16381517208 mtime=2026-10-30 17:47:15": "7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3",
+  "Qwen3-8B__vanilla_bf16__s0/final/config.json size_safetensors=16381517208 mtime=2026-10-30 11:58:19": "7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3",
+  "Qwen3-8B__mech_randheads_pool0_l0.1__s0/final/config.json size_safetensors=16381517208 mtime=2026-10-30 18:32:59": "7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3",
+  "Qwen3-8B__mech_l0.1__s1/final/config.json size_safetensors=16381517208 mtime=2026-10-31 05:47:18": "7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3",
+  "Qwen3-8B__vanilla_bf16__s1/final/config.json size_safetensors=16381517208 mtime=2026-10-30 19:58:21": "7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3",
+  "Qwen3-8B__mech_randheads_pool0_l0.1__s1/final/config.json size_safetensors=16381517208 mtime=2026-10-31 04:13:34": "7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3"
+ },
+ "arms": [
+  "Qwen3-8B__mech_l0.1__s0",
+  "Qwen3-8B__vanilla_bf16__s0",
+  "Qwen3-8B__mech_randheads_pool0_l0.1__s0",
+  "Qwen3-8B__mech_l0.1__s1",
+  "Qwen3-8B__vanilla_bf16__s1",
+  "Qwen3-8B__mech_randheads_pool0_l0.1__s1",
+  "Qwen3-8B__base"
+ ],
+ "stages": {
+  "hds": "slurm/hd001_attribute.sbatch MODE=full SRC_DATA=tr006k SRC_RUN=TR-007 (100 notes), readout read_attribution.py --contrast -> HD-S-<arm>/head_sets_contrast.json",
+  "m4": "slurm/hd001_knockin.sbatch SRC_DATA=dtk SRC_RUN=TR-008 SPLIT=test --no-attr --bins 8,40 --sets HD-S-<arm>/head_sets_contrast.json -> M6-<arm>/faithfulness2.json (150 notes)"
+ },
+ "readers": {
+  "primary": "scripts/m4_paired.py --artifacts artifacts --prefix M6- --kind P2C --k 40 --min-range 1.0 --cluster-notes --pairs Qwen3-8B__mech_l0.1__s0:Qwen3-8B__vanilla_bf16__s0,Qwen3-8B__mech_l0.1__s1:Qwen3-8B__vanilla_bf16__s1",
+  "descriptive": "the same with --k 8; MISTILL vs RandHeads pool 0 at k 40 and 8; scripts/read_m4.py --prefix M6- for the levels (medians, random floors) incl. M6-Qwen3-8B__base"
+ },
+ "reading": {
+  "primary_detected_if": "note-clustered bootstrap interval of MISTILL-8B − CoT-KD-8B (own-heads P2C recovery, k=40) lies above 0",
+  "gap": "1 − untrained-8B median recovery / teacher 0.847; the 4B's is 7% (0.788)",
+  "outcomes": "A gain detected; B not detected and gap <= 5%; C not detected and gap >= 7%; D incomplete -> inconclusive; 5–7%: reported as measured"
+ },
+ "read_before_fixing": "the 8B task / M1 / evidence-flip reads of 2026-10-31 (no own-heads read exists); the 4B cells of Table 3 / Table 45; nothing of this read's outputs exists",
+ "smoke": "M4 on Qwen3-8B__base, LIMIT 3 notes, 3 lanes, 1 H200 (memory + pace); its 3 notes are kept (resumable per note)",
+ "amendment_1": "2026-11-11T03:25:00-0500: two DESCRIPTIVE task reads for Qwen3-8B, added on the author's go (2026-11-11 ≈ 03:20 EST, \"Ok lets take your recommendation and run both\"), so that the 8B follow-up can state what distillation buys this student and whether MISTILL costs it the task. No rule changes; no outcome of Stages 1, 1b or 1b-λ depends on them. This stage's reading (stamp DT-006-8B-own-heads.md, item 5) excluded new task reads; this amendment lifts that exclusion for exactly the two reads below, and nothing else. (1) POST-HOC PAIRED READ. Stage 1 read the six trained arms' test evals as seed means only (2026-10-31: MISTILL(0.1) 0.140 ± 0.002, CoT-KD 0.155 ± 0.010, RandHeads 0.128 ± 0.001); the paired statistic was never computed, and it is computed here after those means were seen, so it is labelled post-hoc. First each of the six evals (jobs 1594736–41, logs s1e_<run>.<job>.{out,err}) is checked by scripts/dt006/verify_val_icd.py (sha256 5eca130d…, written later for Stage 1b-λ) through scripts/dt006/stage1b_verify_test_8b.sh (sha256 a06d3162…): split test, 150 ids once each, vLLM decoding T 0.6 / top-p 0.95 / top-k 20 / 16,384 new tokens / eval seed 0 / YaRN 2.0, the model path, per-id seeds, token counts, M1 present, no vLLM-failure or HF-fallback line in its logs; record artifacts/DT-001/eval/_verify/<run>_test.json. Then scripts/dt006/stage1b_read_task_8b.sh (sha256 855cd576…) with REF=vanilla_bf16: scripts/read_dt.py (the paper's Table 2 reader, unchanged, sha256 d14549f5…; src/mistill/metrics.py 0bd29047…) over CoT-KD, MISTILL(0.1) and RandHeads(0.1), both seeds, per note the seed-averaged difference against CoT-KD with its bootstrap 95% CI and Wilcoxon p, every paired metric; output artifacts/REBUTTAL/DT-006-8B/read_task_8b_vanilla_bf16.{md,json}. It runs only if all six records PASS. (2) THE UNTRAINED MODEL'S TEST EVAL. The untrained Qwen3-8B is evaluated once exactly as its trained arms were (~/stage1_8b_submit.sh's eval line, with their rtx-batch move of 2026-10-30 13:40): slurm/dt_eval.sbatch unchanged (sha256 e3c65951…) with OUT_ROOT=DT-001 RUN_NAME=Qwen3-8B__base__s0 MODEL_PATH=<durable>/models/Qwen3-8B SPLIT=test SRC_DATA=dtk SRC_RUN=TR-008 THINKING=1 EVENT_MODE=char YARN_FACTOR=2.0 (vLLM as above), AICR RTX Pro 6000 (rtx-batch; 1 GPU, 7 CPUs, 96G, 8 h; nodes <node>, <node>, <node> excluded, as for the trained evals). Before submission, the untrained directory and all six trained final/ directories were shown on synthetic text only (scripts/dt006/stage1b_tokcheck_8b.py, sha256 9dd83c48…, AICR cpu) to render the eval's chat prompt identically, as scripts/vllm_generate.py calls the template (one user message, add_generation_prompt, enable_thinking), and to tokenize it to the same ids (rendered 4ac8f015…, ids 4233217e…, 54 tokens), with the same chat template (sha256 a55ee1b1…, 4,168 characters). The trained directories hold that template in chat_template.jinja, as transformers 5 saves it. The check's first run read only tokenizer_config.json and flagged that empty field, while rendering and ids were already identical; it was fixed (1cc1911) and rerun, PASS. generation_config.json differs only in transformers_version. The eval enters only after stage1b_verify_test_8b.sh PASSes on it (log prefix s1btest). Then stage1b_read_task_8b.sh with REF=base: every trained arm (both seeds averaged per note) against the untrained model, the form of the paper's DT-000 base rows and of Stage 1c's amendment 18 (untrained Llama-3.1-8B 0.020, DeepSeek-R1-Distill-Llama-8B 0.065); output artifacts/REBUTTAL/DT-006-8B/read_task_8b_base.{md,json}. Both reads are reported in full whatever they show. Nothing enters the paper or a response unreviewed by the author."
+}

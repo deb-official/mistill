@@ -1,0 +1,24 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-007 evidence attention, the per-arm levels: means over each arm's evaluable documents; ranges over the three seeds
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+ & \multicolumn{2}{c}{CodiEsp-X (zero-shot)} & \multicolumn{2}{c}{MDACE (in domain)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+model (its own chapter-decision heads) & lift & absolute share & lift & absolute share \\
+\midrule
+teacher's prose-time heads$^{\dagger}$ & \NEaCxLvlTeacherLift & \NEaCxLvlTeacherAbs & \NEaMdLvlTeacherLift & \NEaMdLvlTeacherAbs \\
+untrained \qwenfour{} & \NEaCxLiftLvlBase & \NEaCxAbsLvlBase & \NEaMdLiftLvlBase & \NEaMdAbsLvlBase \\
+\mistill{} (bf16) & \NEaCxLiftLvlMistillRange & \NEaCxAbsLvlMistillRange & \NEaMdLiftLvlMistillRange & \NEaMdAbsLvlMistillRange \\
+\vanillakd{} (bf16) & \NEaCxLiftLvlCotKdRange & \NEaCxAbsLvlCotKdRange & \NEaMdLiftLvlCotKdRange & \NEaMdAbsLvlCotKdRange \\
+\randheads{} & \NEaCxLiftLvlRandHeadsRange & \NEaCxAbsLvlRandHeadsRange & \NEaMdLiftLvlRandHeadsRange & \NEaMdAbsLvlRandHeadsRange \\
+\mistill{} without the window term$^{\ddagger}$ & \NEaCxLiftLvlNoWin & \NEaCxAbsLvlNoWin & \NEaMdLiftLvlNoWin & \NEaMdAbsLvlNoWin \\
+\mistill{} (fp32, $\lambda$ 0.01) & \NEaCxLiftLvlMistillFpRange & \NEaCxAbsLvlMistillFpRange & \NEaMdLiftLvlMistillFpRange & \NEaMdAbsLvlMistillFpRange \\
+\vanillakd{} (fp32) & \NEaCxLiftLvlCotKdFpRange & \NEaCxAbsLvlCotKdFpRange & \NEaMdLiftLvlCotKdFpRange & \NEaMdAbsLvlCotKdFpRange \\
+\bottomrule
+\end{tabular}

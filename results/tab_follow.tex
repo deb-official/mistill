@@ -1,0 +1,22 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. F follow-through table (tab:app-follow). read_follow_through.py over REBUTTAL/W3.3/teacher: 750 chapter mentions with a window locus, 100 notes;
+%% medians over mentions (nats); ratio = median of dN / dF over mentions whose forced drop is at least 1 nat.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Set mean-ablated & \genhead{forced drop at the locus}{window only} & \genhead{natural drop at the code}{window only: median (mean)} & \genhead{natural drop}{window $\to$ code} & \genhead{ratio natural / forced}{(mentions with $\ge 1$ nat)} & flipped \\
+\midrule
+prose-time top-8 & +3.27 & +0.65 (+1.11) & +3.45 & 0.22 (648) & 2.9\% \\
+prose-time top-16 & +4.46 & +0.84 (+1.37) & +4.50 & 0.23 (686) & 4.0\% \\
+emission top-16 & +0.45 & +0.27 (+0.37) & +5.40 & 0.40 (134) & 0.3\% \\
+random-16 & \ensuremath{-}0.01 & \ensuremath{-}0.01 (\ensuremath{-}0.03) & +0.10 & 0.08 (5) & 0.0\% \\
+prose-time bottom-16 & \ensuremath{-}0.17 & +0.41 (+0.54) & \ensuremath{-}0.19 & 0.50 (117) & 1.5\% \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

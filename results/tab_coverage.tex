@@ -1,0 +1,35 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. H coverage table (tab:app-coverage). Top: event_coverage.py over DT-001/targets_mech_dtk (493 training notes), the
+%% student tokenizer in the mode the runs used (SmolLM3-3B token, Qwen3-4B char = the teacher's). Bottom: faithfulness2.json
+%% donor.usable_frac per cell (events whose all-heads minus corrupted margin exceeds 1 nat).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c cc c@{}}
+\toprule
+ & teacher & \qwenfour{} kept & \smol{} kept & \\
+Event & events & (share) & (share) & \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Teacher events over the 493 training notes, and the share each student's tokenizer realizes as one decision}} \\
+\Pone & 20{,}501 & 20{,}501 (100\%) & 20{,}500 (100\%) \\
+\Ptwo & 77{,}027 & 77{,}027 (100\%) & 41{,}067 (53\%) \\
+\Ptwoc & 57{,}584 & 57{,}584 (100\%) & 41{,}824 (73\%) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Knock-in denominator: share of events above the 1-nat range gate (all-heads minus corrupted margin), per cell family}} \\
+teacher, full inventory (HD-001) & \multicolumn{2}{c}{\Pone{} 1.00} & \Ptwo{} 0.91 & \Ptwoc{} 0.71 \\
+teacher, shortlist (HD-002) & \multicolumn{2}{c}{\Pone{} 0.99} & \Ptwo{} 0.92 & \Ptwoc{} 0.73 \\
+\qwenfour{} base & \multicolumn{2}{c}{\Pone{} 0.95} & \Ptwo{} 0.81 & \Ptwoc{} 0.64 \\
+\qwenfour{} \mistill{} s0 & \multicolumn{2}{c}{\Pone{} 0.98} & \Ptwo{} 0.85 & \Ptwoc{} 0.68 \\
+\qwenfour{} \vanillakd{} (bf16) s0 & \multicolumn{2}{c}{\Pone{} 0.98} & \Ptwo{} 0.85 & \Ptwoc{} 0.64 \\
+\qwenfour{} \vanillakd{} (fp32) s0 & \multicolumn{2}{c}{\Pone{} 0.99} & \Ptwo{} 0.87 & \Ptwoc{} 0.66 \\
+\smol{} base & \multicolumn{2}{c}{\Pone{} 0.93} & \Ptwo{} 0.73 & \Ptwoc{} 0.56 \\
+\smol{} \mistill{} s0 & \multicolumn{2}{c}{\Pone{} 0.97} & \Ptwo{} 0.81 & \Ptwoc{} 0.60 \\
+\smol{} \vanillakd{} (bf16) s0 & \multicolumn{2}{c}{\Pone{} 0.97} & \Ptwo{} 0.81 & \Ptwoc{} 0.61 \\
+\smol{} \vanillakd{} (fp32) s0 & \multicolumn{2}{c}{\Pone{} 0.98} & \Ptwo{} 0.85 & \Ptwoc{} 0.65 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

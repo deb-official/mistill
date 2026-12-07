@@ -1,0 +1,37 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Table 3 as printed in the main text (tab:mech). One row per arm: the MEAN over its seeds of the per-seed MEDIANS
+%% over notes (read_m4.py k = 40 knock-in; read_mech.py M2 lift of the own top-16 P2C heads; read_shares.py prefix
+%% share), with the between-seed sd (ddof 1) inline; random floors in parentheses are seed means. Single-seed rows
+%% carry \seedmark{1}. The per-seed rows and the seed-matched comparisons are tab_mech.tex (appendix); arms in
+%% MECH_MAIN_SKIP (RandHeads: the ablation figure shows it) are appendix-only.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c ccc cc@{}}
+\toprule
+ & & \multicolumn{3}{c}{own-heads recovery (M4), top-40} & \multicolumn{2}{c}{read side (\Ptwoc)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Arm & Seeds & \genhead{\textbf{\Ptwoc}}{(floor)} & \Ptwo & \Pone & \genhead{M2 lift}{(floor)} & \genhead{prefix}{share} \\
+\midrule
+Teacher (\teacher; shortlist run HD-002) &  & 0.847\,{\scriptsize(0.015)} & 0.821 & 0.915 & 3.38\,{\scriptsize(1.95)} & 0.260 \\
+\midrule
+\multicolumn{7}{@{}l}{\qwenfour} \\
+Base\seedmark{1} & 1 & 0.788\,{\scriptsize(0.030)} & 0.815 & 0.946 & 2.56\,{\scriptsize(1.17)} & 0.185 \\
+\vanillakd{} (bf16) & 3 & 0.839{\scriptsize$\pm$.007}\,{\scriptsize(0.037)} & 0.758{\scriptsize$\pm$.007} & 0.952{\scriptsize$\pm$.000} & 3.48{\scriptsize$\pm$.12}\,{\scriptsize(1.58)} & 0.188{\scriptsize$\pm$.001} \\
+\mistill{} (bf16) & 3 & 0.872{\scriptsize$\pm$.002}\,{\scriptsize(0.025)} & 0.735{\scriptsize$\pm$.001} & 0.956{\scriptsize$\pm$.002} & 3.63{\scriptsize$\pm$.06}\,{\scriptsize(1.60)} & 0.269{\scriptsize$\pm$.007} \\
+\vanillakd{} (fp32) & 3 & 0.859{\scriptsize$\pm$.028}\,{\scriptsize(0.036)} & 0.725{\scriptsize$\pm$.053} & 0.946{\scriptsize$\pm$.002} & 3.44{\scriptsize$\pm$.32}\,{\scriptsize(1.33)} & 0.208{\scriptsize$\pm$.024} \\
+\mistill{} (fp32, $\lambda$ 0.1) & 3 & 0.852{\scriptsize$\pm$.017}\,{\scriptsize(0.024)} & 0.782{\scriptsize$\pm$.023} & 0.949{\scriptsize$\pm$.000} & 3.01{\scriptsize$\pm$.14}\,{\scriptsize(1.89)} & 0.349{\scriptsize$\pm$.012} \\
+\mistill{} (fp32, $\lambda$ 0.01) & 3 & 0.894{\scriptsize$\pm$.003}\,{\scriptsize(0.032)} & 0.680{\scriptsize$\pm$.009} & 0.949{\scriptsize$\pm$.002} & 3.41{\scriptsize$\pm$.21}\,{\scriptsize(1.30)} & 0.341{\scriptsize$\pm$.003} \\
+\midrule
+\multicolumn{7}{@{}l}{\smol} \\
+Base\seedmark{1} & 1 & 0.416\,{\scriptsize(0.107)} & 0.809 & 0.985 & 3.57\,{\scriptsize(1.51)} & 0.121 \\
+\vanillakd{} (bf16)\seedmark{1} & 1 & 0.476\,{\scriptsize(0.098)} & 0.867 & 0.985 & 3.29\,{\scriptsize(1.39)} & 0.151 \\
+\mistill{} (bf16) & 3 & 0.771{\scriptsize$\pm$.020}\,{\scriptsize(0.123)} & 0.864{\scriptsize$\pm$.006} & 1.005{\scriptsize$\pm$.001} & 2.65{\scriptsize$\pm$.00}\,{\scriptsize(1.33)} & 0.441{\scriptsize$\pm$.002} \\
+\vanillakd{} (fp32) & 2 & 0.532{\scriptsize$\pm$.012}\,{\scriptsize(0.101)} & 0.724{\scriptsize$\pm$.015} & 0.976{\scriptsize$\pm$.003} & 3.81{\scriptsize$\pm$.08}\,{\scriptsize(1.49)} & 0.172{\scriptsize$\pm$.011} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

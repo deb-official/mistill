@@ -1,0 +1,24 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. E key-side intervention (tab:app-keyabl). read_key_intervene.py over REBUTTAL/S2-A/teacher: at the decision token the named head cannot attend
+%% to the named keys (removed from its softmax, renormalized); D = m_reference - m_masked with an empty-mask reference; E = the head's
+%% mean-ablation effect; the control blocks the same number of matched tokens (other chapters' whole lines / other codes' whole mentions).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l l c c c c c@{}}
+\toprule
+Head & event; named keys & \genhead{head effect $E$}{median / mean (share $> 0.1$)} & \genhead{named keys blocked}{median / mean} & \genhead{matched control}{median / mean} & \genhead{share of $E$}{median (events)} & \genhead{named $-$ control, per note}{mean [95\% CI]; higher/lower; $p$} \\
+\midrule
+region reader \head{26}{36} & \Pone; the emitted chapter's lines & +0.37 / +0.41 (74\%) & +0.12 / +0.25 & +0.00 / +0.00 & 0.33 (1{,}524) & \genstack{\pci{+0.28}{+0.25}{+0.31}}{100/0, $p$ \ensuremath{2{\times}10^{-30}}} \\
+region reader \head{28}{21} & \Pone; the emitted chapter's lines & +0.22 / +0.28 (61\%) & +0.24 / +0.41 & +0.00 / \ensuremath{-}0.01 & 0.70 (1{,}269) & \genstack{\pci{+0.46}{+0.42}{+0.50}}{100/0, $p$ \ensuremath{2{\times}10^{-30}}} \\
+near-miss loop-back \head{30}{11} & \Ptwoc; earlier mentions of the sibling & +0.12 / +0.27 (59\%) & +0.25 / +0.44 & +0.00 / \ensuremath{-}0.01 & 1.00 (777) & \genstack{\pci{+0.45}{+0.39}{+0.51}}{92/0, $p$ \ensuremath{4{\times}10^{-28}}} \\
+\head{38}{39} & \Ptwoc; earlier mentions of the sibling & +0.00 / +0.12 (42\%) & +0.00 / +0.12 & +0.00 / \ensuremath{-}0.01 & 0.89 (558) & \genstack{\pci{+0.13}{+0.11}{+0.15}}{88/0, $p$ \ensuremath{6{\times}10^{-27}}} \\
+\head{30}{11} $+$ \head{38}{39} & \Ptwoc; earlier mentions of the sibling & +0.12 / +0.40 (63\%) & +0.25 / +0.56 & +0.00 / \ensuremath{-}0.02 & 1.00 (831) & \genstack{\pci{+0.58}{+0.51}{+0.66}}{92/0, $p$ \ensuremath{4{\times}10^{-28}}} \\
+\head{30}{11} $+$ \head{38}{39} & \Ptwoc; the sibling's inventory line (secondary) & +0.12 / +0.40 (63\%) & +0.00 / +0.00 & +0.00 / +0.00 & 0.00 (858) & \genstack{\pci{+0.00}{+0.00}{+0.01}}{47/27, $p$ 0.03} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

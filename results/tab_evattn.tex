@@ -1,0 +1,54 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-007 evidence attention, the contrasts: B2_RESULT_test250.json (evidence_heads_b2_read.py) and E/E_RESULT_mdace.json b2 (mdace_read.py); means over documents with 95 % bootstraps over documents; n = the comparison's common support
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r c c@{}}
+\toprule
+contrast & $n$ & mean [95\% CI] & docs $+$\,/\,$-$ \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{CodiEsp-X, the test documents (zero-shot; own heads ranked on b0)}} \\
+\multicolumn{4}{@{}l}{own chapter-decision heads, the window: lift of the evidence windows} \\
+\quad \mistill{} $-$ \vanillakd{} (primary) & \NEaCxLiftMcN & \pci{\NEaCxLiftMcMean}{\NEaCxLiftMcLo}{\NEaCxLiftMcHi} & \NEaCxLiftMcAbove{} / \NEaCxLiftMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaCxLiftMrN & \pci{\NEaCxLiftMrMean}{\NEaCxLiftMrLo}{\NEaCxLiftMrHi} & \NEaCxLiftMrAbove{} / \NEaCxLiftMrBelow \\
+\quad \mistill{} s0 $-$ no-window s0 & \NEaCxLiftMwN & \pci{\NEaCxLiftMwMean}{\NEaCxLiftMwLo}{\NEaCxLiftMwHi} & \NEaCxLiftMwAbove{} / \NEaCxLiftMwBelow \\
+\quad fp32 \mistill{} $-$ fp32 \vanillakd{} & \NEaCxLiftMfN & \pci{\NEaCxLiftMfMean}{\NEaCxLiftMfLo}{\NEaCxLiftMfHi} & \NEaCxLiftMfAbove{} / \NEaCxLiftMfBelow \\
+\multicolumn{4}{@{}l}{own chapter-decision heads, the window: absolute share on the evidence windows} \\
+\quad \mistill{} $-$ \vanillakd{} & \NEaCxAbsMcN & \pci{\NEaCxAbsMcMean}{\NEaCxAbsMcLo}{\NEaCxAbsMcHi} & \NEaCxAbsMcAbove{} / \NEaCxAbsMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaCxAbsMrN & \pci{\NEaCxAbsMrMean}{\NEaCxAbsMrLo}{\NEaCxAbsMrHi} & \NEaCxAbsMrAbove{} / \NEaCxAbsMrBelow \\
+\quad \mistill{} s0 $-$ no-window s0 & \NEaCxAbsMwN & \pci{\NEaCxAbsMwMean}{\NEaCxAbsMwLo}{\NEaCxAbsMwHi} & \NEaCxAbsMwAbove{} / \NEaCxAbsMwBelow \\
+\multicolumn{4}{@{}l}{own chapter-decision heads, the window: note share} \\
+\quad \mistill{} $-$ \vanillakd{} & \NEaCxNoteMcN & \pci{\NEaCxNoteMcMean}{\NEaCxNoteMcLo}{\NEaCxNoteMcHi} & \NEaCxNoteMcAbove{} / \NEaCxNoteMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaCxNoteMrN & \pci{\NEaCxNoteMrMean}{\NEaCxNoteMrLo}{\NEaCxNoteMrHi} & \NEaCxNoteMrAbove{} / \NEaCxNoteMrBelow \\
+\multicolumn{4}{@{}l}{own heads at the contrastive decision (\Ptwoc{} events): lift} \\
+\quad \mistill{} $-$ \vanillakd{} & \NEaCxPcMcN & \pci{\NEaCxPcMcMean}{\NEaCxPcMcLo}{\NEaCxPcMcHi} & \NEaCxPcMcAbove{} / \NEaCxPcMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaCxPcMrN & \pci{\NEaCxPcMrMean}{\NEaCxPcMrLo}{\NEaCxPcMrHi} & \NEaCxPcMrAbove{} / \NEaCxPcMrBelow \\
+\multicolumn{4}{@{}l}{other pools, the window} \\
+\quad supervised pool, lift: \mistill{} $-$ \vanillakd{} & \NEaCxSupMcN & \pci{\NEaCxSupMcMean}{\NEaCxSupMcLo}{\NEaCxSupMcHi} & \NEaCxSupMcAbove{} / \NEaCxSupMcBelow \\
+\quad supervised pool, note share: \mistill{} $-$ \vanillakd{} & \NEaCxSupNoteMcN & \pci{\NEaCxSupNoteMcMean}{\NEaCxSupNoteMcLo}{\NEaCxSupNoteMcHi} & \NEaCxSupNoteMcAbove{} / \NEaCxSupNoteMcBelow \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{MDACE (in domain; own heads from the main study's ranking)}} \\
+\multicolumn{4}{@{}l}{own chapter-decision heads, the window: lift of the evidence windows} \\
+\quad \mistill{} $-$ \vanillakd{} (primary) & \NEaMdLiftMcN & \pci{\NEaMdLiftMcMean}{\NEaMdLiftMcLo}{\NEaMdLiftMcHi} & \NEaMdLiftMcAbove{} / \NEaMdLiftMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaMdLiftMrN & \pci{\NEaMdLiftMrMean}{\NEaMdLiftMrLo}{\NEaMdLiftMrHi} & \NEaMdLiftMrAbove{} / \NEaMdLiftMrBelow \\
+\quad \mistill{} s0 $-$ no-window s0 & \NEaMdLiftMwN & \pci{\NEaMdLiftMwMean}{\NEaMdLiftMwLo}{\NEaMdLiftMwHi} & \NEaMdLiftMwAbove{} / \NEaMdLiftMwBelow \\
+\quad fp32 \mistill{} $-$ fp32 \vanillakd{} & \NEaMdLiftMfN & \pci{\NEaMdLiftMfMean}{\NEaMdLiftMfLo}{\NEaMdLiftMfHi} & \NEaMdLiftMfAbove{} / \NEaMdLiftMfBelow \\
+\multicolumn{4}{@{}l}{own chapter-decision heads, the window: absolute share on the evidence windows} \\
+\quad \mistill{} $-$ \vanillakd{} & \NEaMdAbsMcN & \pci{\NEaMdAbsMcMean}{\NEaMdAbsMcLo}{\NEaMdAbsMcHi} & \NEaMdAbsMcAbove{} / \NEaMdAbsMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaMdAbsMrN & \pci{\NEaMdAbsMrMean}{\NEaMdAbsMrLo}{\NEaMdAbsMrHi} & \NEaMdAbsMrAbove{} / \NEaMdAbsMrBelow \\
+\quad \mistill{} s0 $-$ no-window s0 & \NEaMdAbsMwN & \pci{\NEaMdAbsMwMean}{\NEaMdAbsMwLo}{\NEaMdAbsMwHi} & \NEaMdAbsMwAbove{} / \NEaMdAbsMwBelow \\
+\multicolumn{4}{@{}l}{own chapter-decision heads, the window: note share} \\
+\quad \mistill{} $-$ \vanillakd{} & \NEaMdNoteMcN & \pci{\NEaMdNoteMcMean}{\NEaMdNoteMcLo}{\NEaMdNoteMcHi} & \NEaMdNoteMcAbove{} / \NEaMdNoteMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaMdNoteMrN & \pci{\NEaMdNoteMrMean}{\NEaMdNoteMrLo}{\NEaMdNoteMrHi} & \NEaMdNoteMrAbove{} / \NEaMdNoteMrBelow \\
+\multicolumn{4}{@{}l}{own heads at the contrastive decision (\Ptwoc{} events): lift} \\
+\quad \mistill{} $-$ \vanillakd{} & \NEaMdPcMcN & \pci{\NEaMdPcMcMean}{\NEaMdPcMcLo}{\NEaMdPcMcHi} & \NEaMdPcMcAbove{} / \NEaMdPcMcBelow \\
+\quad \mistill{} $-$ \randheads{} & \NEaMdPcMrN & \pci{\NEaMdPcMrMean}{\NEaMdPcMrLo}{\NEaMdPcMrHi} & \NEaMdPcMrAbove{} / \NEaMdPcMrBelow \\
+\multicolumn{4}{@{}l}{other pools, the window} \\
+\quad CodiEsp-ranked own heads, lift: \mistill{} $-$ \vanillakd{} & \NEaMdCxhMcN & \pci{\NEaMdCxhMcMean}{\NEaMdCxhMcLo}{\NEaMdCxhMcHi} & \NEaMdCxhMcAbove{} / \NEaMdCxhMcBelow \\
+\quad supervised pool, lift: \mistill{} $-$ \vanillakd{} & \NEaMdSupMcN & \pci{\NEaMdSupMcMean}{\NEaMdSupMcLo}{\NEaMdSupMcHi} & \NEaMdSupMcAbove{} / \NEaMdSupMcBelow \\
+\quad supervised pool, note share: \mistill{} $-$ \vanillakd{} & \NEaMdSupNoteMcN & \pci{\NEaMdSupNoteMcMean}{\NEaMdSupNoteMcLo}{\NEaMdSupNoteMcHi} & \NEaMdSupNoteMcAbove{} / \NEaMdSupNoteMcBelow \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,34 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. E near-miss edits, students (tab:app-nearmiss-students). w32_seeded_transfer.py: per note, the mean edit effect over the three
+%% replacements on the events both arms share; treated - control per seed pair; pooled with the note as the cluster (mean over the pairs of each
+%% note's difference; sign test over notes; bootstrap-over-notes CI). The 150 test notes, teacher-forced on the teacher's traces.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c l c@{}}
+\toprule
+Pair (treated $-$ control) & \genhead{seed}{pairs} & per seed pair: per-note $\Delta$ (notes higher / $n$) & \genhead{note-clustered}{$\Delta$ [95\% CI]; higher/lower; $p$} \\
+\midrule
+\multicolumn{4}{@{}l}{\qwenfour} \\
+\qwenfour, bf16 pair: \mistill{} $-$ \vanillakd{} (bf16) & 3 & +0.30 (146/150); +0.28 (147/150); +0.28 (144/150) & \genstackiii{\pci{+0.29}{+0.26}{+0.31}}{147/3}{$p$ \ensuremath{8{\times}10^{-40}}} \\
+\quad \mistill{} $-$ untrained & 3 & +0.22 (115/149); +0.22 (114/150); +0.22 (114/150) & \genstackiii{\pci{+0.22}{+0.16}{+0.28}}{116/34}{$p$ \ensuremath{10^{-11}}} \\
+\quad \vanillakd{} (bf16) $-$ untrained & 3 & \ensuremath{-}0.08 (58/149); \ensuremath{-}0.06 (57/148); \ensuremath{-}0.07 (58/150) & \genstackiii{\pci{\ensuremath{-}0.07}{\ensuremath{-}0.12}{\ensuremath{-}0.02}}{57/93}{$p$ 0.004} \\
+\qwenfour, fp32 pair at $\lambda$ 0.1: \mistill{} $-$ \vanillakd & 3 & \ensuremath{-}0.24 (24/150); \ensuremath{-}0.21 (24/148); \ensuremath{-}0.20 (29/149) & \genstackiii{\pci{\ensuremath{-}0.22}{\ensuremath{-}0.25}{\ensuremath{-}0.18}}{26/124}{$p$ \ensuremath{2{\times}10^{-16}}} \\
+\quad \mistill{} (fp32) $-$ untrained & 3 & \ensuremath{-}0.10 (59/149); \ensuremath{-}0.07 (67/150); \ensuremath{-}0.07 (71/150) & \genstackiii{\pci{\ensuremath{-}0.08}{\ensuremath{-}0.15}{\ensuremath{-}0.01}}{67/83}{$p$ 0.22} \\
+\quad \vanillakd{} (fp32) $-$ untrained & 3 & +0.13 (95/148); +0.14 (97/150); +0.13 (93/150) & \genstackiii{\pci{+0.13}{+0.08}{+0.20}}{94/56}{$p$ 0.002} \\
+\qwenfour, fp32 pair at $\lambda$ 0.01 (selected for fp32): \mistill{} $-$ \vanillakd & 1 & +0.06 (115/148) & \genstackiii{\pci{+0.06}{+0.05}{+0.07}}{115/33}{$p$ \ensuremath{8{\times}10^{-12}}} \\
+\quad \mistill{} (fp32, $\lambda$ 0.01) $-$ \mistill{} (fp32, $\lambda$ 0.1) & 1 & +0.30 (135/150) & \genstackiii{\pci{+0.30}{+0.26}{+0.34}}{135/15}{$p$ \ensuremath{3{\times}10^{-25}}} \\
+\midrule
+\multicolumn{4}{@{}l}{\smol} \\
+\smol: \mistill{} $-$ \vanillakd{} (bf16) & 1 & \ensuremath{-}0.16 (37/148) & \genstackiii{\pci{\ensuremath{-}0.16}{\ensuremath{-}0.20}{\ensuremath{-}0.12}}{37/111}{$p$ \ensuremath{9{\times}10^{-10}}} \\
+\smol: \mistill{} $-$ \vanillakd{} (fp32) & 2 & \ensuremath{-}0.54 (7/150); \ensuremath{-}0.48 (11/150) & \genstackiii{\pci{\ensuremath{-}0.51}{\ensuremath{-}0.56}{\ensuremath{-}0.46}}{10/140}{$p$ \ensuremath{2{\times}10^{-30}}} \\
+\quad \mistill{} $-$ untrained & 2 & +0.34 (118/150); +0.33 (115/150) & \genstackiii{\pci{+0.34}{+0.27}{+0.40}}{116/34}{$p$ \ensuremath{10^{-11}}} \\
+\quad \vanillakd{} (fp32) $-$ untrained & 2 & +0.88 (147/150); +0.81 (147/150) & \genstackiii{\pci{+0.85}{+0.77}{+0.92}}{147/3}{$p$ \ensuremath{8{\times}10^{-40}}} \\
+\quad \vanillakd{} (bf16) $-$ untrained & 1 & +0.50 (139/150) & \genstack{+0.50}{139/11, $p$ \ensuremath{2{\times}10^{-29}}} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

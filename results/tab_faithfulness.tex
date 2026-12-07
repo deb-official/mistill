@@ -1,0 +1,31 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Table 10 (tab:faithfulness-app). HD-001/faithfulness2.json: global top-k / random-k / global bottom-k, median over notes of per-note
+%% means; 'notes' = notes on which the global set beats random (sign-test counts; P1 and P2 of 100 /
+%% 100 notes, P2C of 92).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}r cccc cccc cccc@{}}
+\toprule
+ & \multicolumn{4}{c}{\Pone{} (chapter)} & \multicolumn{4}{c}{\Ptwo{} (character)} & \multicolumn{4}{c}{\Ptwoc{} (contrastive)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+$k$ & global & random & bottom & notes & global & random & bottom & notes & global & random & bottom & notes \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{Necessity: share of the clean margin destroyed by mean-ablating the set ($>1$: decision flipped)}} \\
+3 & 0.24 & 0.00 & \ensuremath{-}0.15 & 92 & 0.41 & 0.01 & \ensuremath{-}0.04 & 95 & 0.26 & 0.00 & \ensuremath{-}0.06 & 90 \\
+8 & 0.62 & 0.00 & \ensuremath{-}0.36 & 95 & 0.78 & 0.00 & \ensuremath{-}0.18 & 98 & 0.63 & 0.00 & \ensuremath{-}0.06 & 90 \\
+16 & 0.88 & 0.02 & \ensuremath{-}0.05 & 97 & 1.10 & 0.06 & 0.11 & 97 & 0.72 & \ensuremath{-}0.01 & \ensuremath{-}0.12 & 90 \\
+40 & 1.24 & 0.04 & 0.89 & 100 & 1.61 & 0.06 & 0.76 & 97 & 0.86 & 0.04 & \ensuremath{-}0.50 & 90 \\
+100 & 1.60 & 0.09 & 1.57 & 100 & 2.21 & 0.26 & 1.41 & 99 & 0.89 & 0.07 & \ensuremath{-}0.16 & 90 \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{Sufficiency by knock-in: share of the clean decision restored in another patient's context}} \\
+3 & 0.16 & 0.00 & \ensuremath{-}0.16 & 100 & 0.24 & 0.00 & \ensuremath{-}0.45 & 100 & 0.05 & 0.00 & \ensuremath{-}0.33 & 80 \\
+8 & 0.67 & 0.00 & \ensuremath{-}0.28 & 100 & 0.48 & 0.01 & \ensuremath{-}0.54 & 100 & 0.69 & 0.00 & \ensuremath{-}0.54 & 92 \\
+16 & 0.76 & 0.02 & \ensuremath{-}0.48 & 100 & 0.64 & 0.01 & \ensuremath{-}0.63 & 100 & 0.73 & 0.00 & \ensuremath{-}0.56 & 92 \\
+40 & 0.86 & 0.04 & \ensuremath{-}0.30 & 100 & 0.79 & 0.02 & \ensuremath{-}0.81 & 100 & 0.85 & 0.02 & \ensuremath{-}0.63 & 92 \\
+100 & 0.96 & 0.09 & \ensuremath{-}0.33 & 100 & 0.89 & 0.05 & \ensuremath{-}0.80 & 100 & 0.94 & 0.05 & \ensuremath{-}0.78 & 92 \\
+\bottomrule
+\end{tabular}

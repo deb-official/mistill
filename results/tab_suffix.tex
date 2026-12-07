@@ -1,0 +1,20 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. F suffix table (tab:app-suffix). The locus walk-back (prose_locus.py) with suffixes D and A on 30 of the 100 notes (REBUTTAL/S2-E) against the
+%% paper's suffix-B records (HD-001/<note>/locus.jsonl) on the same notes; per-mention records matched by (note, position).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l cccc c c@{}}
+\toprule
+Forcing suffix & window & inherited & probe fails & at $q$ & \genhead{window: median $d$}{(IQR; $n$)} & \genhead{vs B: category agrees;}{median $|\Delta d|$ (within 8)} \\
+\midrule
+B ``\texttt{\textbackslash nSo the code here is}'' (the paper's) & 36.1\% & 29.7\% & 31.7\% & 2.3\% & 7 (3--21; $n$ 671) & --- \\
+D ``\texttt{\ The corresponding ICD-10-CM code is}'' & 43.2\% & 28.7\% & 27.1\% & 0.6\% & 8 (4--20; $n$ 804) & 80.1\%; 1 (85\%) \\
+A (the pilot's weakest) & 43.6\% & 22.5\% & 31.1\% & 2.3\% & 7 (3--18; $n$ 812) & 79.4\%; 1 (85\%) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

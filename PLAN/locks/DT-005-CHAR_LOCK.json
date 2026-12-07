@@ -1,0 +1,135 @@
+{
+ "fixed_at": "2026-10-28T05:08:22-0400",
+ "written_by": "scripts/dt005/char_lock.py",
+ "code_commit": "91b8bc0880510d51e9980cb3e53a4f78ad923b66",
+ "code_sha256": {
+  "src/mistill/tasks/labelset.py": "545f300443f61c5ea2beb0b1bde2eb8a65cfc3e6741f737b459b61dac2e7700d",
+  "src/mistill/tasks/bigcodebench.py": "348046b63c02ada37235ea198bc5971eb64f65f8c195bd08c89f67927503fca0",
+  "src/mistill/tasks/__init__.py": "9dfd96b1e806391d3680124de4886e59b4aba524be36c26d56386c8456792618",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/dt005/screen_causal_read.py": "7829478c5ee4968072340ce488f4e8cfba518335f62bb42798b034dc0e57c5e0",
+  "scripts/dt005/screen_readback.py": "863c5eb10d5c79e0723dee9af622417468e11cc2d76d256aab7eb42d4d47b492",
+  "scripts/dt005/readback_paired.py": "c45aba0c0b896276b23038b2c24d0a4b7a5c8670150fd2b3d91b5e76e69818d5",
+  "scripts/dt005/null_view.py": "a191e79de8250d4916f03c2cceedb7206d1d5fe05895895dedb430a885789702",
+  "scripts/dt005/gate2_confirm.sbatch": "47a75bb4214a4a1cbec44baba78e64543075605f77cda7c26109872eb824798b",
+  "scripts/dt005/dt005_stageb.sbatch": "5223294cf89751f0cc3b994d01ed5c50fa36d731c7a8a0a4c85e207e20170475"
+ },
+ "gate1": {
+  "eurlex_to_r1": {
+   "verdict": "CALIBRATED",
+   "checks": {
+    "interval_above_0": true,
+    "both_halves_positive": true,
+    "ceiling_median_lt_0.05": true,
+    "evaluable_events_ge_50pct": true
+   },
+   "ranked_minus_random": [
+    0.38991106687435834,
+    0.30356047724982527,
+    0.4793076744523995
+   ],
+   "split_halves": [
+    0.34024681058768125,
+    0.4395753231610355
+   ],
+   "inputs_beat_random": 69,
+   "inputs_evaluable": 76,
+   "inputs_run": 80,
+   "events_evaluable": 476,
+   "events": 580,
+   "ceiling_abs_median": 0.0,
+   "median_recovery_k40": [
+    0.40087525638154015,
+    0.3225533455182441,
+    0.48268372701053236
+   ],
+   "necessity_k40": [
+    1.0111092163793465,
+    0.8748609697395658,
+    1.1622912887224668
+   ]
+  },
+  "bigcodebench_tci_r1": {
+   "verdict": "CALIBRATED",
+   "checks": {
+    "interval_above_0": true,
+    "both_halves_positive": true,
+    "ceiling_median_lt_0.05": true,
+    "evaluable_events_ge_50pct": true
+   },
+   "ranked_minus_random": [
+    0.3148439576796613,
+    0.2716951884292005,
+    0.35996177020105435
+   ],
+   "split_halves": [
+    0.3456433452862337,
+    0.2825046006927602
+   ],
+   "inputs_beat_random": 40,
+   "inputs_evaluable": 41,
+   "inputs_run": 80,
+   "events_evaluable": 193,
+   "events": 196,
+   "ceiling_abs_median": 0.0,
+   "median_recovery_k40": [
+    0.3226291316075434,
+    0.2808604982862397,
+    0.3668630725685089
+   ],
+   "necessity_k40": [
+    0.4415470797686773,
+    0.3722828454563407,
+    0.5191304542362161
+   ]
+  }
+ },
+ "tasks": {
+  "eurlex_to_r1": {
+   "extractor": "eurlex_to_r1",
+   "site": "trace (first mention)",
+   "ranking_batch": "b0",
+   "ranking_manifest_sha256": "3ef8d6ec51ce289732a66b4fb5a255a3802015822cadc59c18b0e7feff1dd0ca",
+   "head_sets": "eurlex_to_r1/HD-rank-b0/head_sets_contrast_trace.json",
+   "head_sets_sha256": "a80dd5c86a3c7821fac3f8acf9f382060beabf23c60abca134fb5d8911ee2be6",
+   "ranking_inputs_rule": "inputs without a NULL baseline left out of the contrast (null_view.py), counted",
+   "fresh_inputs": "eurlex57k/screen/conf",
+   "fresh_manifest_sha256": "2d06527900a454b2eab6993f627bf154cfeafe2bae4b706b9606e52ffea64942",
+   "budgets": {
+    "primary_k": 40,
+    "continuity_k": 8,
+    "sufficiency_k": 100
+   },
+   "controls": "count-matched random heads per budget (the pass's seeded draw), the ranked bottom-k, the all-heads knock-in (ceiling)",
+   "donor_rule": "same-kind, a different target (eurlex_to_r1)",
+   "evaluability": "all-heads - corrupt >= 1 nat (min_range 1.0)",
+   "estimands": "per input the mean recovery (patched - corrupt) / (all - corrupt) over its evaluable events; the median over inputs; ranked - random paired by input (bootstrap 10,000, seed 0); necessity (clean - ablated) / |clean|; the inputs above random; full and evaluable denominators",
+   "readback": "P2C top-40 / P2C bottom-40 / P2 top-40 / 40 random heads; mass on Y's earlier namings (trace_alt, primary) and Y's candidate line (cand_alt); paired top - control by input (readback_paired.py)",
+   "native": "EURLEX: the teacher's micro-F1 against the frozen simple reference; programming: the teacher's pass@1 in the AICR sandbox"
+  },
+  "bigcodebench_tci_r1": {
+   "extractor": "bigcodebench_tci_r1",
+   "site": "trace (first mention)",
+   "ranking_batch": "b02",
+   "ranking_manifest_sha256": "c4deca6690b280692a2a6b18deaac0d13b8308b95780065ccce634528802275f",
+   "head_sets": "bigcodebench_tci_r1/HD-rank-b02/head_sets_contrast_trace.json",
+   "head_sets_sha256": "27c70a1039a34dce41df7f1c7aa5eacca31fea9a42c1f80638a7a1b3d1d754be",
+   "ranking_inputs_rule": "inputs without a NULL baseline left out of the contrast (null_view.py), counted",
+   "fresh_inputs": "bigcodebench/screen/conf",
+   "fresh_manifest_sha256": "caa4ffcb231043428010262b103f5e38f0d15493730bcb51ad9715b81113c217",
+   "budgets": {
+    "primary_k": 40,
+    "continuity_k": 8,
+    "sufficiency_k": 100
+   },
+   "controls": "count-matched random heads per budget (the pass's seeded draw), the ranked bottom-k, the all-heads knock-in (ceiling)",
+   "donor_rule": "the clinical rule: P2 <-> P2C, a different target",
+   "evaluability": "all-heads - corrupt >= 1 nat (min_range 1.0)",
+   "estimands": "per input the mean recovery (patched - corrupt) / (all - corrupt) over its evaluable events; the median over inputs; ranked - random paired by input (bootstrap 10,000, seed 0); necessity (clean - ablated) / |clean|; the inputs above random; full and evaluable denominators",
+   "readback": "P2C top-40 / P2C bottom-40 / P2 top-40 / 40 random heads; mass on Y's earlier namings (trace_alt, primary) and Y's candidate line (cand_alt); paired top - control by input (readback_paired.py)",
+   "native": "EURLEX: the teacher's micro-F1 against the frozen simple reference; programming: the teacher's pass@1 in the AICR sandbox"
+  }
+ }
+}

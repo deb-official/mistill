@@ -1,0 +1,31 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-007 the deletion test, the contrasts: D1_RESULT_test250.json (evidence_delete_read.py) and E/E_RESULT_mdace.json d1 (mdace_read.py); means over documents with 95 % bootstraps over documents; n = the comparison's common support
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r c c@{}}
+\toprule
+contrast & $n$ & mean [95\% CI] & docs $+$\,/\,$-$ \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{CodiEsp-X, the test documents}} \\
+\quad \mistill{} $-$ \vanillakd{} (primary) & \NEdCxDeltaMcN & \pci{\NEdCxDeltaMcMean}{\NEdCxDeltaMcLo}{\NEdCxDeltaMcHi} & \NEdCxDeltaMcAbove{} / \NEdCxDeltaMcBelow \\
+\quad\quad per seed pair, the median &  & \NEdCxDeltaMcPairZero{} / \NEdCxDeltaMcPairOne{} / \NEdCxDeltaMcPairTwo &  \\
+\quad \mistill{} $-$ \randheads{} & \NEdCxDeltaMrN & \pci{\NEdCxDeltaMrMean}{\NEdCxDeltaMrLo}{\NEdCxDeltaMrHi} & \NEdCxDeltaMrAbove{} / \NEdCxDeltaMrBelow \\
+\quad \mistill{} s0 $-$ no-window s0 & \NEdCxDeltaMwN & \pci{\NEdCxDeltaMwMean}{\NEdCxDeltaMwLo}{\NEdCxDeltaMwHi} & \NEdCxDeltaMwAbove{} / \NEdCxDeltaMwBelow \\
+\quad fp32 \mistill{} $-$ fp32 \vanillakd{} & \NEdCxDeltaMfN & \pci{\NEdCxDeltaMfMean}{\NEdCxDeltaMfLo}{\NEdCxDeltaMfHi} & \NEdCxDeltaMfAbove{} / \NEdCxDeltaMfBelow \\
+\quad \Ptwoc{} events: \mistill{} $-$ \vanillakd{} & \NEdCxPcDeltaMcN & \pci{\NEdCxPcDeltaMcMean}{\NEdCxPcDeltaMcLo}{\NEdCxPcDeltaMcHi} & \NEdCxPcDeltaMcAbove{} / \NEdCxPcDeltaMcBelow \\
+\quad mediated part (descriptive): \mistill{} $-$ \vanillakd{} & \NEdCxMediatedMcN & \pci{\NEdCxMediatedMcMean}{\NEdCxMediatedMcLo}{\NEdCxMediatedMcHi} & \NEdCxMediatedMcAbove{} / \NEdCxMediatedMcBelow \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{MDACE}} \\
+\quad \mistill{} $-$ \vanillakd{} (primary) & \NEdMdDeltaMcN & \pci{\NEdMdDeltaMcMean}{\NEdMdDeltaMcLo}{\NEdMdDeltaMcHi} & \NEdMdDeltaMcAbove{} / \NEdMdDeltaMcBelow \\
+\quad\quad per seed pair, the median &  & \NEdMdDeltaMcPairZero{} / \NEdMdDeltaMcPairOne{} / \NEdMdDeltaMcPairTwo &  \\
+\quad \mistill{} $-$ \randheads{} & \NEdMdDeltaMrN & \pci{\NEdMdDeltaMrMean}{\NEdMdDeltaMrLo}{\NEdMdDeltaMrHi} & \NEdMdDeltaMrAbove{} / \NEdMdDeltaMrBelow \\
+\quad \mistill{} s0 $-$ no-window s0 & \NEdMdDeltaMwN & \pci{\NEdMdDeltaMwMean}{\NEdMdDeltaMwLo}{\NEdMdDeltaMwHi} & \NEdMdDeltaMwAbove{} / \NEdMdDeltaMwBelow \\
+\quad fp32 \mistill{} $-$ fp32 \vanillakd{} & \NEdMdDeltaMfN & \pci{\NEdMdDeltaMfMean}{\NEdMdDeltaMfLo}{\NEdMdDeltaMfHi} & \NEdMdDeltaMfAbove{} / \NEdMdDeltaMfBelow \\
+\quad \Ptwoc{} events: \mistill{} $-$ \vanillakd{} & \NEdMdPcDeltaMcN & \pci{\NEdMdPcDeltaMcMean}{\NEdMdPcDeltaMcLo}{\NEdMdPcDeltaMcHi} & \NEdMdPcDeltaMcAbove{} / \NEdMdPcDeltaMcBelow \\
+\quad mediated part (descriptive): \mistill{} $-$ \vanillakd{} & \NEdMdMediatedMcN & \pci{\NEdMdMediatedMcMean}{\NEdMdMediatedMcLo}{\NEdMdMediatedMcHi} & \NEdMdMediatedMcAbove{} / \NEdMdMediatedMcBelow \\
+\bottomrule
+\end{tabular}

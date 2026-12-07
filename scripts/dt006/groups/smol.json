@@ -1,0 +1,15 @@
+{
+ "_comment": "DT-006 §6c item 1: the SmolLM3-3B clinical students on CodiEsp (YaRN 1.0, token-mode events). Seeds do not match across arms, so every contrast is UNPAIRED: per input the mean over the 3 MISTILL seeds minus the mean over the comparison set. PRIMARY = MISTILL - bf16 CoT-KD s0; secondaries vs fp32 CoT-KD (s0 + s1 mean) and vs RandHeads s0; base-SmolLM3-3B = the untrained reference (descriptive).",
+ "groups": [
+  {"name": "smol_mistill_minus_bf16_cotkd", "paired": false, "primary": true,
+   "a": ["SmolLM3-3B__mech__s0", "SmolLM3-3B__mech__s1", "SmolLM3-3B__mech__s2"],
+   "b": ["SmolLM3-3B__vanilla_bf16__s0"]},
+  {"name": "smol_mistill_minus_fp32_cotkd", "paired": false,
+   "a": ["SmolLM3-3B__mech__s0", "SmolLM3-3B__mech__s1", "SmolLM3-3B__mech__s2"],
+   "b": ["SmolLM3-3B__vanilla__s0", "SmolLM3-3B__vanilla__s1"]},
+  {"name": "smol_mistill_minus_randheads", "paired": false,
+   "a": ["SmolLM3-3B__mech__s0", "SmolLM3-3B__mech__s1", "SmolLM3-3B__mech__s2"],
+   "b": ["SmolLM3-3B__mech_randheads_t1__s0"]}
+ ],
+ "reference": ["base-SmolLM3-3B"]
+}

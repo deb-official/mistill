@@ -1,0 +1,21 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. MQ per-checkpoint table (tab:app-mq-arms). F1 / valid from DT-004/eval_a100/*/metrics.json (one card type); P from REBUTTAL/B2/reads/behav.json;
+%% own-heads recovery = the per-arm MEANS over the common-support questions printed by m4_paired (recovery_*.md), the untrained student's from Stage 5.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}p{0.30\linewidth} p{0.17\linewidth} p{0.14\linewidth} p{0.14\linewidth} p{0.21\linewidth}@{}}
+\toprule
+Checkpoint & answer F1 (\texttt{mq\_eval}) & valid & $P$ (16 pairs) & own-heads recovery (common support) \\
+\midrule
+untrained Qwen3-4B & \NMQFBase & \NMQValidBase & \NMQPBase & \NMQRecBaseKi{} (Stage 5) \\
+\vanillakd{} s0 / s1 / s2 & \NMQFCotKdSZero / \NMQFCotKdSOne / \NMQFCotKdSTwo & \NMQValidCotKdSZero / \NMQValidCotKdSOne / \NMQValidCotKdSTwo & \NMQPCotKdSZero / \NMQPCotKdSOne / \NMQPCotKdSTwo & \NMQRecSZeroMeanB / \NMQRecSOneMeanB / \NMQRecSTwoMeanB \\
+\mistill{} ($\lambda$ \NMQLambda) s0 / s1 / s2 & \NMQFMistillSZero / \NMQFMistillSOne / \NMQFMistillSTwo & \NMQValidMistillSZero / \NMQValidMistillSOne / \NMQValidMistillSTwo & \NMQPMistillSZero / \NMQPMistillSOne / \NMQPMistillSTwo & \NMQRecSZeroMeanA / \NMQRecSOneMeanA / \NMQRecSTwoMeanA \\
+\randheads{} pool 0 ($\lambda$ \NMQLambda) s0 / s1 / s2 & \NMQFRandHeadsSZero / \NMQFRandHeadsSOne / \NMQFRandHeadsSTwo & \NMQValidRandHeadsSZero / \NMQValidRandHeadsSOne / \NMQValidRandHeadsSTwo & \NMQPRandHeadsSZero / \NMQPRandHeadsSOne / \NMQPRandHeadsSTwo & \NMQRecRandSZeroMeanB / \NMQRecRandSOneMeanB / \NMQRecRandSTwoMeanB \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

@@ -1,0 +1,10 @@
+{
+ "amendment": 4,
+ "created_at": "2026-10-26T22:54:38-0400",
+ "code_commit": "fda8f358f4f50e1237b864d70c2d5822f5844767",
+ "note": "gate weighting sensitivity reader, corrected: the equal-group column is the reader's recorded statistic",
+ "base_lock_sha256": "18172a199c74dd080b02c3a7513f26235f0140f5feddc42b95cafea99e80afc1",
+ "code_sha256": {
+  "scripts/dt004/gate_weighting_sensitivity.py": "bb674ca82c8a49ecc51530627ee60d2602e28ffd667a7ddf53aabc673bfa2d4b"
+ }
+}

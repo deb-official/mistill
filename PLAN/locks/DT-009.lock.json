@@ -1,0 +1,104 @@
+{
+ "campaign": "DT-009",
+ "what": "MISTILL on SmolLM3-3B with the teacher's ranked event pools replaced (uniform; random, two pools), attention scope and full scope",
+ "locked": "2026-11-16T04:34:39-0500",
+ "code_commit_at_lock": "7dcf3be032e21f3e2d4a1d9c990b4d37cc56bdd2",
+ "preregistration_commit": "443490c (outcomes of PLAN/DT-009-TEACHER-POOL.md Section 2, fixed before any control target existed)",
+ "code_sha256": {
+  "scripts/precompute_targets.py": "05211f7fe5ffbcd62bacdde2047f520d6ec1b8ae6405edcf1f132607896175c4",
+  "slurm/dt_targets_mech.sbatch": "d587146f090b96953a5a7f7784cc3e217abc2286cb52831601f26c2715479e77",
+  "scripts/dt009/target_divergence.py": "3f172756815e1b81c50b8f46497cdc2ccc45d6afec4745b2d137faddd5346963",
+  "tests/test_dt009_teacher_pools.py": "f68f85a1da740f484791158a5837d71da375acc1f56e15d53cbe357ea739658a",
+  "scripts/train_student.py": "75c6029684216bdc0b1f23156ef9f7216f7d370974d39e4cc026f8116b6b3098",
+  "src/mistill/mech.py": "fcefe2508d75d32c3f045abb5236739f23c0af2dce4e0f2445ad1f215c812cbe",
+  "src/mistill/targets.py": "0d9ec2184d2364d9be0dac700373f5d950eef4135e2ce2bb637234799c8098bf",
+  "src/mistill/attn_capture.py": "39cf362a9472fc39f2c6889f5c038f886e2c1d0db60741907f7e07102b8cd87f",
+  "slurm/dt001_grid.sh": "ef430f6870ee669ba5cde969a4c34963b3c98a46ad6ab1bc003e4930720e9103",
+  "slurm/dt_train.sbatch": "2ded69b1a74fafe47ce035ba752396bbf9a0384652602a72bc99802632d3015e",
+  "slurm/dt_train_body.sh": "844b07a98b01f922d913d4f366b1fedfeb333b572486880609e2ab5cbb616e16",
+  "slurm/dt_eval.sbatch": "e3c65951cb0a615606f40f6d614e43fd70c1982b66c653c82ee16dd3b267b31d",
+  "slurm/dt_eval_body.sh": "194c09f56a0d22f3a0b10496708f219bdf23d7b2bfafba277b0e29ab17137f08",
+  "slurm/dt001_s6_arm.sbatch": "23c42a643f1eadab509b0bfb1653fe8c13d9563fcf442c6c1e7fb9b07afed866",
+  "slurm/lambda_dt001_chain.sh": "176f444dd7fe004e1d9c07186d63217d557b5970dcbe26a894b132e1ac63ac7e",
+  "slurm/hd001_attribute.sbatch": "c39554e80b261ee30ca7677d8969ed62de71165a8c062913604b3ebb74a19ac1",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "scripts/read_m4.py": "79487e4fd416257d0c56695f68fb0ecc6c0e139c82e74a577933a60e5bde4a20",
+  "scripts/read_ablations.sh": "7474fa01d4ce433cdbcb2708c71213aed41452c645ef33e662470870c0553ccf"
+ },
+ "dt008_locked_code_unchanged": true,
+ "teacher_targets": {
+  "reference": "DT-001/targets_mech_dtk (k 40, tau_scale 1.0, window 8, event_mode char, yarn 4.0; head_sets_sha16 abd57373162091cb, locus_sets_sha16 48fbbf4c12947288; 493 notes)",
+  "passes": {
+   "tuni": "TEACHER_HEADS=uniform TGT_SUFFIX=_tuni",
+   "trand0": "TEACHER_HEADS=random TEACHER_POOL_SEED=0 TGT_SUFFIX=_trand0",
+   "trand1": "TEACHER_HEADS=random TEACHER_POOL_SEED=1 TGT_SUFFIX=_trand1"
+  },
+  "launcher": "SRC_DATA=dtk SRC_RUN=TR-008 OUT_NAME=DT-009 SPLIT=train HD_RUN=HD-002 [SHARD=i/n] sbatch slurm/dt_targets_mech.sbatch; each pass writes DT-009/targets_mech_dtk<suffix> (full scope) and DT-009/targets_mech_dtk<suffix>_attn (attention scope)"
+ },
+ "arms": {
+  "TU-A": [
+   "SmolLM3-3B__mech_tuniA_t1__s0",
+   "SmolLM3-3B__mech_tuniA_t1__s1",
+   "DT-009/targets_mech_dtk_tuni_attn"
+  ],
+  "TU-F": [
+   "SmolLM3-3B__mech_tuni_t1__s0",
+   "DT-009/targets_mech_dtk_tuni"
+  ],
+  "TR0-F": [
+   "SmolLM3-3B__mech_trand0_t1__s0",
+   "DT-009/targets_mech_dtk_trand0"
+  ],
+  "TR1-F": [
+   "SmolLM3-3B__mech_trand1_t1__s0",
+   "DT-009/targets_mech_dtk_trand1"
+  ]
+ },
+ "student_launcher": "STUDENT=SmolLM3-3B MODE=tier1 NAME_SUFFIX=<_tuniA_t1|_tuni_t1|_trand0_t1|_trand1_t1> TRAIN_LIMIT= LP1=0.1 LP2=0.1 SEEDS=<..> MECH_TARGETS=<dir> bash slurm/dt001_grid.sh",
+ "inputs_and_reference_cells": "as PLAN/locks/DT-008.lock.json (student head sets, model, M6 reference cells and evaluations on Explorer)",
+ "divergence_rule": "median KL(ranked || control) < 0.05 nats on both the P2 and the P2C rows = the control barely differs (scripts/dt009/target_divergence.py)",
+ "amendments": [
+  {
+   "n": 2,
+   "at": "2026-11-16 06:42 EST",
+   "before_any_student_trained": true,
+   "code_sha256": {
+    "scripts/dt009/splice_kept.py": "59263538382fbaf9c1af736f28102a91276117345f64f3bae17a7c504dc1c891",
+    "scripts/dt009/target_divergence.py": "885e5f28d6bf6eda5134efcfe452a7c5825ccf573edf92de3d2c872c84791ad3",
+    "scripts/precompute_targets.py": "05211f7fe5ffbcd62bacdde2047f520d6ec1b8ae6405edcf1f132607896175c4",
+    "scripts/train_student.py": "75c6029684216bdc0b1f23156ef9f7216f7d370974d39e4cc026f8116b6b3098",
+    "slurm/dt001_grid.sh": "ef430f6870ee669ba5cde969a4c34963b3c98a46ad6ab1bc003e4930720e9103"
+   },
+   "arms_mech_targets": {
+    "TU-A": "DT-009/targets_mech_dtk_tuni_attn_sp",
+    "TU-F": "DT-009/targets_mech_dtk_tuni_sp",
+    "TR0-F": "DT-009/targets_mech_dtk_trand0_sp",
+    "TR1-F": "DT-009/targets_mech_dtk_trand1_sp"
+   },
+   "splice": "python scripts/dt009/splice_kept.py --control <set> --stored DT-001/targets_mech_dtk --scope <attn for tuni_attn, full otherwise> --out <set>_sp (refuses unless the 493 stored ids are present)",
+   "divergence_read": "python scripts/dt009/target_divergence.py --ranked DT-001/targets_mech_dtk --control <raw set> [--control-attn tuni_attn] --require-notes 493 --out DT-009/divergence_<s>.json (on the RAW sets)",
+   "launch_guard": "submit a training only if its _sp directory holds the 493 stored ids and a mech_config.json with spliced_from",
+   "stored_targets_identical_on_both_clusters": "sha256 of the sorted per-file sha256 list = 1e4274be8f013d55038c2b9d9b62c5ff1bb7cb113e7e510078380ae5c830f1af (494 files)"
+  },
+  {
+   "n": 3,
+   "at": "2026-11-16 06:56 EST",
+   "before_any_student_trained": true,
+   "added_arms": {
+    "TR0-A": [
+     "SmolLM3-3B__mech_trand0A_t1__s0",
+     "DT-009/targets_mech_dtk_trand0_attn_sp"
+    ],
+    "TR1-A": [
+     "SmolLM3-3B__mech_trand1A_t1__s0",
+     "DT-009/targets_mech_dtk_trand1_attn_sp"
+    ]
+   },
+   "added_readings": {
+    "R-selection": "TR0-A and TR1-A both below every MISTILL seed (sign test p < 0.05 against each of s0, s1, s2 at k = 40)",
+    "N-attention": "TU-A s0, TU-A s1, TR0-A and TR1-A all level or above"
+   },
+   "unchanged": "Section 2's readings R-attention, R-full and N, read on their own cells"
+  }
+ ]
+}

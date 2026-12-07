@@ -1,0 +1,17 @@
+{
+ "amendment": 1,
+ "created_at": "2026-10-26T03:31:12-0400",
+ "code_commit": "42e2a257c1f9fab95f3920b1d10b3ff276928fc2",
+ "note": "Stage 6-7 checks and launchers, pinned before any mq_eval / EF-MQ / HD-S output",
+ "base_lock_sha256": "18172a199c74dd080b02c3a7513f26235f0140f5feddc42b95cafea99e80afc1",
+ "code_sha256": {
+  "scripts/dt004/verify_eval.py": "5ba79c79a4218ea37364d34af57b895e3469b12b8e756f51f00c7152117c531f",
+  "tests/test_dt004_verify_eval.py": "3c1f7da16d643febeff3bedd0577176ff950389d245662d0410b515ac4da90bd",
+  "scripts/dt004/select_view.py": "9e23236197871a219dfdba0f5e4413543f436218e14bff9e69867fa00a4ba2f3",
+  "scripts/dt004/config_parity.py": "1a0d9cd96348ca8bd9e2b6a3364421299b5b6e872fe539a62900bbfa130c152f",
+  "scripts/dt004/dt004_eval.sbatch": "e37243d22ffbc77091807e90cfe2a6b73fff8bdfca587f3e0534021e74be6ecd",
+  "scripts/dt004/dt004_hds.sbatch": "0eafa2b977ce0e03981af229f467b8fbbdb729f51d7d706a8266ee5d5eca15b7",
+  "scripts/dt004/dt004_efmq.sbatch": "92fe09872c6de8560b22e9b7149b1e4d8982361d0c675d497c2605c1d08fb31f",
+  "scripts/dt004/dt004_lock_amend.py": "4c803f797ab226800241b8d0758ea434a06d7158d7b3f77daa5a3689c90f322a"
+ }
+}

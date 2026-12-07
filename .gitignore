@@ -1,0 +1,43 @@
+# Data and experiment artifacts — never committed, only their checksums (see LOGBOOK.md)
+data/
+artifacts/
+runs/
+*.ckpt
+*.safetensors
+*.arrow
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Notebook outputs are a known identity-leak vector (paths, usernames, hostnames).
+# Strip before committing; see scripts/check_anonymity.sh
+*-checkpoint.ipynb
+
+# Env / secrets
+.env
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# The rules above end in / and so miss a symlink: data and artifacts are often links to a durable disk
+/data
+/artifacts
+
+# Site values (copy slurm/site.example.sh)
+slurm/site.local.sh
+
+# Private working files of a clone (the logbook, site files, notes; see CONTRIBUTING.md); never committed
+/local/
+CLAUDE.local.md
+.claude/

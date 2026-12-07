@@ -1,0 +1,8 @@
+{
+ "campaign": "DT-007 Stage D1 (PLAN/DT-007-EXPLAIN.md §6a)",
+ "fixed_by": "the author, by approval 2026-11-01 ~14:15 EST ('You have my go ahead', on the proposal: detected = interval above 0; meaningful = MISTILL - CoT-KD >= +0.03 of the clean margin, all three seed pairs positive)",
+ "primary": "bf16 MISTILL - bf16 CoT-KD, Delta = d_evidence - d_control at P1 (trace site), d_v = (m_ident - m_v) / max(|m_ident|, 1 nat); per document the mean over its P1 events; codiesp_transfer_read.mean_contrast over the three seed pairs",
+ "detected": "the input-bootstrap 95% interval above 0",
+ "meaningful": {"min_mean": 0.03, "every_seed_pair_median_positive": true},
+ "validity": "the teacher's Delta at P1 with its input-bootstrap interval above 0, read first; otherwise 'no target'"
+}

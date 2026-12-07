@@ -1,0 +1,101 @@
+{
+ "artifacts_lock": {
+  "campaign": "DT-004",
+  "created_at": "2026-10-24T17:40:08-0400",
+  "code_commit": "826bd10b5aa40b78f1ee08f27027fef73ffb61ed",
+  "references": {
+   "DT-004/LOCK.json": "a7161218dd6229c1e68f648b3aa3ab718b46749cec7b65ed413a32d78f3a4667",
+   "REBUTTAL/B2/ef_mq/FROZEN.txt": "f80321b1eb5c1190d561f063b1eb63f217671195dea3a7f2eb23cf0c86a9d9c1"
+  },
+  "note": "the implementation manifest of memo B2 \u00a71b (implementation gates); it does not change \u00a71b"
+ },
+ "rankings": {
+  "HD-MQ/head_sets_contrast_final.json": "38c71f2879ceabf9e81a9c8cd67f21a36364330f74dbcf10c9b896f210856de8",
+  "HD-MQ/CONTRAST_final.log": "9250332cc5ce353a0c7733dc746b45fb711ee5fc4f3fcc133fce963f85abf2a2",
+  "HD-MQ/KNOCKIN_final.log": "e3b2f644bbf946f46c78084dfc45c4341c32aa1033319ca522e184967c1fb4dd",
+  "HD-MQ-base/head_sets_contrast_final.json": "b2e9619fe7b00b7256cededbd7e1625aaac05bf84b66f50a4e59d2c467aeab36",
+  "HD-MQ-base/CONTRAST_final.log": "419943bd1f335832729fe8847d81ed73b8024568a747f3f770e89823cc3e66cf",
+  "HD-MQ-base/KNOCKIN_final.log": "a4e733c0cd5cd29d3c1d119af55c5f6b4d5724e0accec1c4affc603b24f4e45d"
+ },
+ "pools": {
+  "DT-004/pools/mistill_hd.json": "f402ce635eab66847fd91581e1f863464b519570f8134a1d5b0de90fc841609a",
+  "DT-004/pools/randheads_pool0.json": "839669f8bf9518d6e6ac1dc1ff6070e89fdad0eff514ca3f030152a875368558"
+ },
+ "targets": {
+  "targets_mq": {
+   "n_files": 2000,
+   "bytes": 310443610,
+   "sha256": "42fad0ba2b52f2222f9c9630fa343f52fbfe32ae53acc809e50946682ba287e7"
+  },
+  "targets_mq_mech": {
+   "n_files": 1921,
+   "bytes": 8193459,
+   "sha256": "1aa38fb0bef9bb429cfc25cfe6930fa88dcb884e1a2362f8d3b3d8b4a3640134"
+  }
+ },
+ "files": {
+  "DT-004/targets_mq_mech/no_events.json": "2957be43a881dfc5d60e1eb163e93630694518bf9d6509f4ffc1b211d768993d",
+  "DT-004/targets_mq_mech/mech_config.json": "5838612f43a4c37ecf1b0750c064b9f48e8610c975e7b4531f068f60ebed5727"
+ },
+ "traces": {
+  "TR-011-train2k": {
+   "n_files": 6003,
+   "bytes": 15059597,
+   "sha256": "8d3a952b5c4141a7c85dc16ef7e51b3ec51a940a62268fda5b65c088bd9a0c80"
+  },
+  "TR-011-rank": {
+   "n_files": 309,
+   "bytes": 780443,
+   "sha256": "6eacd787a07eb40fed2cdcf4740edc43567049c4994a8095d4c4aa9045acb0e8"
+  },
+  "TR-011-val": {
+   "n_files": 3612,
+   "bytes": 8603194,
+   "sha256": "b14d16fd78fdba41453475e2dde2c0fca9581c62554b87845df6ca5542ccfe8b"
+  },
+  "TR-011-pairs-orig": {
+   "n_files": 1157,
+   "bytes": 2878443,
+   "sha256": "0109b9383c998552eff7439789de7a10ac94f3ee5394c7303f69a0b331ffbb4a"
+  }
+ },
+ "code_sha256": {
+  "scripts/train_student.py": "75c6029684216bdc0b1f23156ef9f7216f7d370974d39e4cc026f8116b6b3098",
+  "scripts/eval_student.py": "d7883c00b53f7f052372a95d2875e2aab52730136a1d63b780600816777eff51",
+  "scripts/eval_mechanism.py": "3645592edd19adb7ef3f0f63fcdf8943c14b2dfbce956fd1c3ca8058e040d0e7",
+  "scripts/vllm_generate.py": "7e4c448d20afb45a18ba91676c5a6ceab7c1aa2c61a38c82ed175b46dcdbfabe",
+  "scripts/precompute_targets.py": "e68539c47a6bc7f7d23be99031683e3ce4ba868d5b75c0e3d2a3813bede4e331",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/read_knockin.py": "d925d403d0c0f09e7be065e5e4f5183e31bac13931da412e42da0968c64a9f15",
+  "scripts/select_lambda.py": "78a0704a16df91dc5186d8ea87d1b52c147c7f2de5c15126efd7cea14dc77286",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "scripts/rebuttal/read_ef.py": "f6bdcc9dea92bdbda91f46ca2f76805e7717dceb97793dcc345c02c09a6e393f",
+  "scripts/rebuttal/ef_common.py": "83ddb45ab4871f6f8934f1d62fc67f20808919fad224598bf106c7a9b125ee03",
+  "scripts/rebuttal/ef_draws.py": "f282e963f9c6c01a0283b95d129cd07078826795f05494fb82432119c333180a",
+  "scripts/rebuttal/ef_generate.py": "30bece534df5aedae03f913f5d3c9e674d3f7e0ae99109c72e6952988702e16e",
+  "scripts/rebuttal/ef_intervene_generate.py": "e6589d1711b460b8c50242e2ca5878c59bda917761f5c706f25c3752b133212f",
+  "scripts/rebuttal/ef_claims.py": "eb8d63b53040f60216c733315de016f1740a5836da4cbd1732e95f071cbb2bf2",
+  "scripts/dt004/dt004_stats.py": "41705f36cdf52b6d23d91b184b0d5c8c11f39a0c31a9ea2a8b76b925229fbcce",
+  "scripts/dt004/task_gate_read.py": "264855d5b087b251ec121c1d512dd83a21c094378b035b06226433e9d7601375",
+  "scripts/dt004/gp_read.py": "6fd1df74e1a5d3c41a3069d9925acd63efe5773da08138f4e0f3d5a0f6909b59",
+  "scripts/dt004/dt004_pools.py": "edcb4680637c4df06167cad3bec711cce5d5aacc300ae2bd9c95db02f1dc7c6b",
+  "scripts/dt004/dt004_traces.sbatch": "758dbfc79528bcdd162114c38cdbac26548dd057a2db979e10491262d9288fde",
+  "scripts/dt004/dt004_rank.sbatch": "6a1f3f784caa59398def9dc7916970c4e63d64ec5b41f3e4d5405ecc5d414380",
+  "scripts/dt004/dt004_targets.sbatch": "c33b4b6f50dbcc101ab9088abe9bc980aed1153b6ffae82328e19b86a66fbc58",
+  "scripts/dt004/dt004_artifacts_lock.py": "ae9c51e6734ee55ed497b3f6b28a7fc318f7f5572d2d30311994e7147188a0cf",
+  "scripts/dt004/dt004_train.sbatch": "200e96f0d6a8a2db755d09b6796b5df2a51c9af3fa652e63656d76e466ccdddc",
+  "scripts/dt004/mech_no_events.py": "1b55bc0821dd897d3ad0f69d4a73ba6c22cdb57281a140603aa48e8366d4cdeb",
+  "tests/test_dt004_corpus.py": "8bdbe071e214d3dd6f04430ba08c0835fe1097687aa83423d4706a0ca83f98d7",
+  "src/mistill/tasks/musique.py": "40946d626b06e6e78b911c234307a51da346ad533d363fa045083326b73508f1",
+  "src/mistill/mech.py": "fcefe2508d75d32c3f045abb5236739f23c0af2dce4e0f2445ad1f215c812cbe",
+  "src/mistill/targets.py": "65c99f14201d5576d5bb552de2afaf304a11ed4c56a3e7cb2256336e33e7a359",
+  "src/mistill/metrics.py": "0bd29047033fc2a65c80016c3e60c23b260834d5e54a77e5b228eb27821a56e0",
+  "tests/test_dt004_readers.py": "97f6825f2444a4209b6da3ae5de139d18557f30c5230d055cc99d219c2e387ae",
+  "tests/test_dt004_lock_rules.py": "69e57388f3ac89aea99d6602a218965372c3434c975c65ebf2bc27b2812ee9aa"
+ },
+ "pending": {
+  "CAUSAL_SETS.lock.json": "Stage 7, before any EF-MQ causal output"
+ }
+}

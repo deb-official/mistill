@@ -1,0 +1,31 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-006 zero-shot transfer, the per-arm levels: each arm's median over its own evaluable documents; seed ranges
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\providecommand{\genwrapl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\#2\end{tabular}}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+ & & \multicolumn{4}{c}{own top-$k$ recovery, median over each arm's documents} \\
+\cmidrule(l){3-6}
+setting & $k$ & \mistill{} & \vanillakd{} & \randheads{} & untrained \\
+\midrule
+\multicolumn{6}{@{}l}{\qwenfour{} students: ranges over the three seeds} \\
+CodiEsp-D b1 & 40 & \NZsBoneMedMistillRange & \NZsBoneMedCotKdRange & \NZsBoneMedRandHeadsRange & \NZsBoneMedBase \\
+\genwrapl{CodiEsp-D conf}{(fresh)} & 40 & \NZsConfMedMistillRange & \NZsConfMedCotKdRange & \NZsConfMedRandHeadsRange & \NZsConfMedBase \\
+\genwrapl{conf, English}{machine translation} & 40 & \NZsEnMedMistillRange & \NZsEnMedCotKdRange & \NZsEnMedRandHeadsRange & \NZsEnMedBase \\
+\midrule
+CodiEsp-D b1 & 8 & \NZsBoneKeightMedMistillRange & \NZsBoneKeightMedCotKdRange & \NZsBoneKeightMedRandHeadsRange & \NZsBoneKeightMedBase \\
+\genwrapl{CodiEsp-D conf}{(fresh)} & 8 & \NZsConfKeightMedMistillRange & \NZsConfKeightMedCotKdRange & \NZsConfKeightMedRandHeadsRange & \NZsConfKeightMedBase \\
+\genwrapl{conf, English}{machine translation} & 8 & \NZsEnKeightMedMistillRange & \NZsEnKeightMedCotKdRange & \NZsEnKeightMedRandHeadsRange & \NZsEnKeightMedBase \\
+\midrule
+\genwrapl{MuSiQue-Ans}{answer events} & 40 & \NZsMqMedMistillRange & \NZsMqMedCotKdRange & \NZsMqMedRandHeadsRange & \NZsMqMedBase \\
+\midrule
+\multicolumn{6}{@{}l}{\smol{} students: \mistill{} range over three seeds; others one run} \\
+CodiEsp-D b1 & 40 & \NZsSmolBoneMedMistillRange & \NZsSmolBoneMedCotKd & \NZsSmolBoneMedRandHeads & \NZsSmolBoneMedBase \\
+\genwrapl{CodiEsp-D conf}{(fresh)} & 40 & \NZsSmolConfMedMistillRange & \NZsSmolConfMedCotKd & \NZsSmolConfMedRandHeads & \NZsSmolConfMedBase \\
+\bottomrule
+\end{tabular}

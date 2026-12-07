@@ -1,0 +1,15 @@
+{
+ "_comment": "DT-006 §6c: the clinical Qwen3-4B students, the §6 groups (seed-paired). PRIMARY per axis = bf16 MISTILL - bf16 CoT-KD; MISTILL - RandHeads beside it; the fp32 pair the §6b item-3 secondary. base-Qwen3-4B = the untrained reference (descriptive).",
+ "groups": [
+  {"name": "bf16_mistill_minus_cotkd", "paired": true, "primary": true,
+   "a": ["Qwen3-4B__mech__s0", "Qwen3-4B__mech__s1", "Qwen3-4B__mech__s2"],
+   "b": ["Qwen3-4B__vanilla_bf16__s0", "Qwen3-4B__vanilla_bf16__s1", "Qwen3-4B__vanilla_bf16__s2"]},
+  {"name": "mistill_minus_randheads", "paired": true,
+   "a": ["Qwen3-4B__mech__s0", "Qwen3-4B__mech__s1", "Qwen3-4B__mech__s2"],
+   "b": ["Qwen3-4B__mech_randheads_pool0_l0.3__s0", "Qwen3-4B__mech_randheads_pool0_l0.3__s1", "Qwen3-4B__mech_randheads_pool0_l0.3__s2"]},
+  {"name": "fp32_mistill_minus_cotkd", "paired": true,
+   "a": ["Qwen3-4B__mech_fp32_l0.01__s0", "Qwen3-4B__mech_fp32_l0.01__s1", "Qwen3-4B__mech_fp32_l0.01__s2"],
+   "b": ["Qwen3-4B__vanilla__s0", "Qwen3-4B__vanilla__s1", "Qwen3-4B__vanilla__s2"]}
+ ],
+ "reference": ["base-Qwen3-4B"]
+}

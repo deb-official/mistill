@@ -1,0 +1,28 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-007 the deletion test, the per-arm levels: D1_RESULT_test250.json and E/E_RESULT_mdace.json d1; means over documents; ranges over the three seeds
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+ & CodiEsp-X (zero-shot) & MDACE (in domain) \\
+\midrule
+\multicolumn{3}{@{}l}{$\Delta$ at the chapter decision (share of the clean margin)} \\
+\quad teacher & \NEdCxDeltaLvlTeacher & \NEdMdDeltaLvlTeacher \\
+\quad untrained \qwenfour{} & \NEdCxDeltaLvlBase & \NEdMdDeltaLvlBase \\
+\quad \mistill{} (bf16) & \NEdCxDeltaLvlMistillRange & \NEdMdDeltaLvlMistillRange \\
+\quad \vanillakd{} (bf16) & \NEdCxDeltaLvlCotKdRange & \NEdMdDeltaLvlCotKdRange \\
+\quad \randheads{} & \NEdCxDeltaLvlRandHeadsRange & \NEdMdDeltaLvlRandHeadsRange \\
+\quad \mistill{} without the window term$^{\ddagger}$ & \NEdCxDeltaLvlNoWin & \NEdMdDeltaLvlNoWin \\
+\quad \mistill{} (fp32, $\lambda$ 0.01) & \NEdCxDeltaLvlMistillFpRange & \NEdMdDeltaLvlMistillFpRange \\
+\quad \vanillakd{} (fp32) & \NEdCxDeltaLvlCotKdFpRange & \NEdMdDeltaLvlCotKdFpRange \\
+\midrule
+\multicolumn{3}{@{}l}{$\Delta$ with the own \Pone{} heads ablated (teacher: its prose-time set); descriptive} \\
+\quad teacher & \NEdCxAblLvlTeacher & \NEdMdAblLvlTeacher \\
+\quad \mistill{} (bf16) & \NEdCxAblLvlMistillRange & \NEdMdAblLvlMistillRange \\
+\quad \vanillakd{} (bf16) & \NEdCxAblLvlCotKdRange & \NEdMdAblLvlCotKdRange \\
+\bottomrule
+\end{tabular}

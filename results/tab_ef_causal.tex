@@ -1,0 +1,30 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Evidence-flip causal table (tab:app-ef-causal). DT-003 A1 Stage 7: ef_intervene_generate.py (HF generate, decode-regime KeyMask on the nominated heads' access to the
+%% evidence-key positions (target) or token-matched non-evidence positions on the same heads (sham); N 4; REBUTTAL/A1/efconf/hf/<arm>/, merged shards); readers
+%% ef_read.sh, read_ef_extra.py --hf, the 29-case sensitivity via approval_ledger.sensitivity29.csv.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l l c c c c c@{}}
+\toprule
+Checkpoint & nominated set & HF clean $D$ [95\% CI] & sham $\Delta D$ & target $\Delta D$ & target $-$ sham & \genhead{target $-$ sham,}{29 cases} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{HF \texttt{generate}, decode regime after a clean prefill; $\Delta D = D_{\mathrm{clean}} - D_{\mathrm{masked}}$; 33 cases (29 in the sensitivity); case-clustered 95\% intervals}} \\
+Teacher (\teacher) & named pair \head{30}{11} + \head{38}{39} & \pci{+0.413}{+0.277}{+0.538} & \ensuremath{-}0.064 [\ensuremath{-}0.140, +0.008] & \ensuremath{-}0.087 [\ensuremath{-}0.163, \ensuremath{-}0.011] & \textbf{\ensuremath{-}0.023} [\ensuremath{-}0.091, +0.045] & \ensuremath{-}0.026 [\ensuremath{-}0.099, +0.048] \\
+ & own top-40 (HD-002) & \pci{+0.413}{+0.277}{+0.538} & \ensuremath{-}0.049 [\ensuremath{-}0.114, +0.015] & \ensuremath{-}0.019 [\ensuremath{-}0.102, +0.061] & \textbf{+0.030} [\ensuremath{-}0.049, +0.106] & +0.047 [\ensuremath{-}0.034, +0.134] \\
+\mistill{} (bf16) s0 & own top-40 (HD-S) & \pci{+0.254}{+0.167}{+0.341} & +0.095 [+0.019, +0.170] & +0.098 [+0.019, +0.182] & \textbf{+0.004} [\ensuremath{-}0.068, +0.076] & +0.000 [\ensuremath{-}0.078, +0.082] \\
+\vanillakd{} (bf16) s0 & own top-40 (HD-S) & \pci{+0.201}{+0.140}{+0.261} & +0.011 [\ensuremath{-}0.045, +0.072] & +0.053 [\ensuremath{-}0.011, +0.114] & \textbf{+0.042} [\ensuremath{-}0.011, +0.095] & +0.034 [\ensuremath{-}0.026, +0.091] \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{The training-benefit interaction on the own top-40 ($G = D_{\mistill} - D_{\vanillakd}$, bf16 seed 0)}} \\
+$G$ under clean / sham / target &  & \multicolumn{5}{l}{+0.053 [\ensuremath{-}0.011, +0.117] / \ensuremath{-}0.030 [\ensuremath{-}0.102, +0.042] / +0.008 [\ensuremath{-}0.057, +0.072]} \\
+$L = G_{\mathrm{sham}} - G_{\mathrm{target}}$ &  & \multicolumn{5}{l}{\textbf{\ensuremath{-}0.038} [\ensuremath{-}0.121, +0.045] (9 / 16 cases, $p$ 0.23; SD 0.251, detectable 0.122); 29-case sensitivity \ensuremath{-}0.034 [\ensuremath{-}0.129, +0.060]} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Execution-path offset: $D$(vLLM path) $-$ $D$(HF clean), paired per case}} \\
+teacher / \mistill{} s0 / \vanillakd{} s0 &  & \multicolumn{5}{l}{+0.098 [+0.019, +0.174] ($p$ 0.03) / \ensuremath{-}0.011 [\ensuremath{-}0.102, +0.083] / +0.004 [\ensuremath{-}0.068, +0.080]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

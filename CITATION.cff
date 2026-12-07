@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "MISTILL"
+repository-code: "https://github.com/deb-official/mistill"
+url: "https://arxiv.org/abs/2606.06840"
+license: Apache-2.0
+authors:
+  - family-names: "Saha Roy"
+    given-names: "Debjyoti"
+preferred-citation:
+  type: article
+  title: "Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces"
+  authors:
+    - family-names: "Saha Roy"
+      given-names: "Debjyoti"
+  journal: "arXiv preprint arXiv:2606.06840"
+  year: 2026
+  doi: "10.48550/arXiv.2606.06840"
+  url: "https://arxiv.org/abs/2606.06840"

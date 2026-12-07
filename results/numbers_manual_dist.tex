@@ -1,0 +1,653 @@
+% Hand-maintained numbers for the distillation appendices (App. H--M, sections/appendix_dist.tex) that
+% mistill/scripts/paper_numbers.py does not produce: the selection stage on the validation notes, training cost,
+% training-loss trajectories, instrument checks, the withdrawn 20-note readings and the head-overlap counts.
+% One macro per number, named \NMD<CamelCase>. Each is preceded by its source: the line in the mistill walkthrough or
+% plan at repo 3b1318b (WALKTHROUGH/DISTILLATION.md, PLAN/DT-000-BASELINES.md, PLAN/DT-001-MISTILL.md), the run record
+% in LOGBOOK.md (line numbers as of 2026-09-24) where one states it, and the artifact where it was checked. If the
+% pipeline later emits one of these, switch the prose to the pipeline macro and delete the entry here.
+% Loaded by main_iclr.tex after sections/numbers_manual.tex.
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. H -- selection stage on the 100 validation notes (DT-001 sec. 2.3): Qwen3-4B, 100 training notes, 2 epochs
+% ---------------------------------------------------------------------------------------------------------------
+% Untrained Qwen3-4B, validation micro-F1 (0.0758). WALKTHROUGH/DISTILLATION.md:913; PLAN/DT-001-MISTILL.md:375, :448; LOGBOOK.md:3805. Underlying: artifacts/DT-001/eval/Qwen3-4B__base__val/ (not re-read).
+\newcommand{\NMDSelBaseMicroF}{0.076}
+% Untrained Qwen3-4B, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:913; PLAN/DT-001-MISTILL.md:375.
+\newcommand{\NMDSelBaseValid}{0.99}
+% Untrained Qwen3-4B, M1 P(margin > 0) at P1 events, validation. WALKTHROUGH/DISTILLATION.md:905, :937; PLAN/DT-001-MISTILL.md:408; LOGBOOK.md:3807.
+\newcommand{\NMDSelBaseMOnePOne}{0.815}
+% Untrained Qwen3-4B, M1 at P2 events, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409; LOGBOOK.md:3807.
+\newcommand{\NMDSelBaseMOnePTwo}{0.647}
+% Untrained Qwen3-4B, M1 at P2C events, validation. WALKTHROUGH/DISTILLATION.md:913, :936; PLAN/DT-001-MISTILL.md:375, :407; LOGBOOK.md:3807.
+\newcommand{\NMDSelBaseMOnePTwoC}{0.752}
+% Untrained Qwen3-4B, micro-F1 on completed answers, validation. PLAN/DT-001-MISTILL.md:383; LOGBOOK.md:3909.
+\newcommand{\NMDSelBaseCompletedMicroF}{0.077}
+% Teacher (Qwen3-14B) M1 at P1 on its own validation traces (TR-007), the gap anchor. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408, :436. Underlying: artifacts/DT-001/eval/Qwen3-14B__teacher__val/ (not re-read).
+\newcommand{\NMDSelTeacherMOnePOne}{0.887}
+% Teacher M1 at P2 on its own validation traces. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409, :436.
+\newcommand{\NMDSelTeacherMOnePTwo}{0.750}
+% Teacher M1 at P2C on its own validation traces. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407, :436.
+\newcommand{\NMDSelTeacherMOnePTwoC}{0.807}
+% Vanilla CoT-KD on the same 100 notes (vanilla-100), SZero, validation micro-F1 (0.1012). WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405; LOGBOOK.md:3859.
+\newcommand{\NMDSelVanillaSZeroMicroF}{0.101}
+% Vanilla CoT-KD on the same 100 notes (vanilla-100), SOne, validation micro-F1 (0.0924). WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelVanillaSOneMicroF}{0.092}
+% Vanilla CoT-KD on the same 100 notes (vanilla-100), STwo, validation micro-F1 (0.0906). WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelVanillaSTwoMicroF}{0.091}
+% Vanilla-100, mean validation micro-F1 over seeds 0-2. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelVanillaMicroF}{0.095}
+% Vanilla-100, between-seed sd of validation micro-F1. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelVanillaMicroFSd}{0.006}
+% Vanilla-100, SZero, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:935; PLAN/DT-001-MISTILL.md:406.
+\newcommand{\NMDSelVanillaSZeroValid}{0.90}
+% Vanilla-100, SOne, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:935; PLAN/DT-001-MISTILL.md:406.
+\newcommand{\NMDSelVanillaSOneValid}{0.95}
+% Vanilla-100, STwo, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:935; PLAN/DT-001-MISTILL.md:406.
+\newcommand{\NMDSelVanillaSTwoValid}{0.91}
+% Vanilla-100, SZero, M1 at P2C, validation. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelVanillaSZeroMOnePTwoC}{0.752}
+% Vanilla-100, SOne, M1 at P2C, validation. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelVanillaSOneMOnePTwoC}{0.751}
+% Vanilla-100, STwo, M1 at P2C, validation. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelVanillaSTwoMOnePTwoC}{0.752}
+% Vanilla-100, SZero, M1 at P1, validation. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelVanillaSZeroMOnePOne}{0.839}
+% Vanilla-100, SOne, M1 at P1, validation. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelVanillaSOneMOnePOne}{0.837}
+% Vanilla-100, STwo, M1 at P1, validation. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelVanillaSTwoMOnePOne}{0.840}
+% Vanilla-100, share of the untrained-to-teacher M1 P1 gap closed. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelVanillaMOnePOneGapPct}{33\%}
+% Vanilla-100, SZero, M1 at P2, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelVanillaSZeroMOnePTwo}{0.665}
+% Vanilla-100, SOne, M1 at P2, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelVanillaSOneMOnePTwo}{0.664}
+% Vanilla-100, STwo, M1 at P2, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelVanillaSTwoMOnePTwo}{0.671}
+% Vanilla-100, M2 region lift of the supervised heads (top-16 median), range over seeds 0-2, POne. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3970.
+\newcommand{\NMDSelVanillaMTwoLiftPOne}{2.01--2.09}
+% Vanilla-100, M2 region lift of the supervised heads (top-16 median), range over seeds 0-2, PTwo. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3970.
+\newcommand{\NMDSelVanillaMTwoLiftPTwo}{3.29--3.31}
+% Vanilla-100, M2 region lift of the supervised heads (top-16 median), range over seeds 0-2, PTwoC. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3970.
+\newcommand{\NMDSelVanillaMTwoLiftPTwoC}{2.61--2.68}
+% MISTILL as selected (attention + interaction, lambda 0.1), SZero, validation micro-F1 (0.1097). WALKTHROUGH/DISTILLATION.md:917, :934; PLAN/DT-001-MISTILL.md:379, :405; LOGBOOK.md:3893.
+\newcommand{\NMDSelMistillSZeroMicroF}{0.110}
+% MISTILL as selected (attention + interaction, lambda 0.1), SOne, validation micro-F1 (0.0986). WALKTHROUGH/DISTILLATION.md:917, :934; PLAN/DT-001-MISTILL.md:379, :405.
+\newcommand{\NMDSelMistillSOneMicroF}{0.099}
+% MISTILL as selected (attention + interaction, lambda 0.1), STwo, validation micro-F1 (0.1034). WALKTHROUGH/DISTILLATION.md:917, :934; PLAN/DT-001-MISTILL.md:379, :405.
+\newcommand{\NMDSelMistillSTwoMicroF}{0.103}
+% MISTILL (lambda 0.1), mean validation micro-F1 over seeds 0-2. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:379, :405.
+\newcommand{\NMDSelMistillMicroF}{0.104}
+% MISTILL (lambda 0.1), between-seed sd of validation micro-F1. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelMistillMicroFSd}{0.006}
+% MISTILL (lambda 0.1), SZero, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:917, :935; PLAN/DT-001-MISTILL.md:406.
+\newcommand{\NMDSelMistillSZeroValid}{0.92}
+% MISTILL (lambda 0.1), SOne, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:917, :935; PLAN/DT-001-MISTILL.md:406.
+\newcommand{\NMDSelMistillSOneValid}{0.91}
+% MISTILL (lambda 0.1), STwo, validation answer-valid rate. WALKTHROUGH/DISTILLATION.md:917, :935; PLAN/DT-001-MISTILL.md:406.
+\newcommand{\NMDSelMistillSTwoValid}{0.97}
+% MISTILL (lambda 0.1), SZero, M1 at P2C, validation. WALKTHROUGH/DISTILLATION.md:917, :936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelMistillSZeroMOnePTwoC}{0.773}
+% MISTILL (lambda 0.1), SOne, M1 at P2C, validation. WALKTHROUGH/DISTILLATION.md:917, :936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelMistillSOneMOnePTwoC}{0.772}
+% MISTILL (lambda 0.1), STwo, M1 at P2C, validation. WALKTHROUGH/DISTILLATION.md:917, :936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelMistillSTwoMOnePTwoC}{0.772}
+% MISTILL (lambda 0.1), share of the untrained-to-teacher M1 P2C gap closed. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelMistillMOnePTwoCGapPct}{37\%}
+% MISTILL (lambda 0.1), SZero, M1 at P1, validation. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelMistillSZeroMOnePOne}{0.832}
+% MISTILL (lambda 0.1), SOne, M1 at P1, validation. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelMistillSOneMOnePOne}{0.831}
+% MISTILL (lambda 0.1), STwo, M1 at P1, validation. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelMistillSTwoMOnePOne}{0.832}
+% MISTILL (lambda 0.1), share of the M1 P1 gap closed. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelMistillMOnePOneGapPct}{24\%}
+% MISTILL (lambda 0.1), SZero, M1 at P2, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelMistillSZeroMOnePTwo}{0.663}
+% MISTILL (lambda 0.1), SOne, M1 at P2, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelMistillSOneMOnePTwo}{0.663}
+% MISTILL (lambda 0.1), STwo, M1 at P2, validation. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelMistillSTwoMOnePTwo}{0.667}
+% MISTILL (lambda 0.1), M2 region lift of the supervised heads (top-16 median), range over seeds, POne. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3970.
+\newcommand{\NMDSelMistillMTwoLiftPOne}{2.28--2.33}
+% MISTILL (lambda 0.1), M2 region lift of the supervised heads (top-16 median), range over seeds, PTwo. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3970.
+\newcommand{\NMDSelMistillMTwoLiftPTwo}{3.56--3.58}
+% MISTILL (lambda 0.1), M2 region lift of the supervised heads (top-16 median), range over seeds, PTwoC. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3970.
+\newcommand{\NMDSelMistillMTwoLiftPTwoC}{2.84--2.89}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. H -- selection stage, MISTILL (lambda 0.1) minus vanilla-100, seed-matched, pooled over 3 seed pairs (300 note-pairs), scripts/pilot_compare.py pooled
+% ---------------------------------------------------------------------------------------------------------------
+% Note-pairs with MISTILL higher on per-note micro-F1. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelPairTaskHigher}{116}
+% Note-pairs with MISTILL lower. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelPairTaskLower}{86}
+% Tied note-pairs. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelPairTaskTies}{98}
+% Two-sided sign test p (0.041). WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelPairTaskP}{0.04}
+% Mean per-note micro-F1 difference. WALKTHROUGH/DISTILLATION.md:934; PLAN/DT-001-MISTILL.md:405.
+\newcommand{\NMDSelPairTaskMean}{+0.012}
+% M1 P2C, note-pairs with MISTILL higher. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelPairMOnePTwoCHigher}{202}
+% M1 P2C, note-pairs with MISTILL lower. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelPairMOnePTwoCLower}{31}
+% M1 P2C, sign test p. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelPairMOnePTwoCP}{\ensuremath{<10^{-4}}}
+% M1 P2C, mean per-note difference. WALKTHROUGH/DISTILLATION.md:936; PLAN/DT-001-MISTILL.md:407.
+\newcommand{\NMDSelPairMOnePTwoCMean}{+0.024}
+% M1 P1, note-pairs with MISTILL higher ("lower on 100, higher on 42"). WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelPairMOnePOneHigher}{42}
+% M1 P1, note-pairs with MISTILL lower. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelPairMOnePOneLower}{100}
+% M1 P1, sign test p. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelPairMOnePOneP}{\ensuremath{<10^{-4}}}
+% M1 P1, mean per-note difference. WALKTHROUGH/DISTILLATION.md:937; PLAN/DT-001-MISTILL.md:408.
+\newcommand{\NMDSelPairMOnePOneMean}{\ensuremath{-}0.007}
+% M1 P2, first count as printed ("105 / 146", higher / lower; mean negative). WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelPairMOnePTwoHigher}{105}
+% M1 P2, second count as printed. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelPairMOnePTwoLower}{146}
+% M1 P2, sign test p (0.011). WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelPairMOnePTwoP}{0.01}
+% M1 P2, mean per-note difference. WALKTHROUGH/DISTILLATION.md:938; PLAN/DT-001-MISTILL.md:409.
+\newcommand{\NMDSelPairMOnePTwoMean}{\ensuremath{-}0.003}
+% M2 lift of the supervised heads: notes (of 100) with MISTILL higher, range over the nine seed pairings. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3968.
+\newcommand{\NMDSelPairMTwoNotesRange}{78--99}
+% M2 lift: median per-note difference, range over the nine seed pairings. WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410; LOGBOOK.md:3968.
+\newcommand{\NMDSelPairMTwoDeltaRange}{+0.20 to +0.32}
+% M2 lift: largest sign-test p over the nine pairings ("every one p < 1e-4"). WALKTHROUGH/DISTILLATION.md:939; PLAN/DT-001-MISTILL.md:410.
+\newcommand{\NMDSelPairMTwoP}{\ensuremath{<10^{-4}}}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. H -- selection stage: the write term and the lambda grid (Table tab:app-write, sec. H.3)
+% ---------------------------------------------------------------------------------------------------------------
+% Standardised (znote) write term, LambdaOne, seed 0, validation micro-F1. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378; LOGBOOK.md:3910.
+\newcommand{\NMDSelZnoteMicroFLambdaOne}{0.056}
+% Standardised (znote) write term, LambdaPointThree, seed 0, validation micro-F1. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378; LOGBOOK.md:3910.
+\newcommand{\NMDSelZnoteMicroFLambdaPointThree}{0.071}
+% Standardised (znote) write term, LambdaPointOne, seed 0, validation micro-F1. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378; LOGBOOK.md:3910.
+\newcommand{\NMDSelZnoteMicroFLambdaPointOne}{0.066}
+% Standardised write term, LambdaOne, answer-valid rate. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378.
+\newcommand{\NMDSelZnoteValidLambdaOne}{0.71}
+% Standardised write term, LambdaPointThree, answer-valid rate. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378.
+\newcommand{\NMDSelZnoteValidLambdaPointThree}{0.76}
+% Standardised write term, LambdaPointOne, answer-valid rate. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378.
+\newcommand{\NMDSelZnoteValidLambdaPointOne}{0.89}
+% Standardised write term, LambdaOne, M1 at P2C. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378.
+\newcommand{\NMDSelZnoteMOnePTwoCLambdaOne}{0.743}
+% Standardised write term, LambdaPointThree, M1 at P2C. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378.
+\newcommand{\NMDSelZnoteMOnePTwoCLambdaPointThree}{0.743}
+% Standardised write term, LambdaPointOne, M1 at P2C. WALKTHROUGH/DISTILLATION.md:916; PLAN/DT-001-MISTILL.md:378.
+\newcommand{\NMDSelZnoteMOnePTwoCLambdaPointOne}{0.750}
+% Attention + interaction at lambda 1, seed 0, validation micro-F1 (0.0862). WALKTHROUGH/DISTILLATION.md:917; PLAN/DT-001-MISTILL.md:379; LOGBOOK.md:3805, :3901.
+\newcommand{\NMDSelAttnInterMicroFLambdaOne}{0.086}
+% Attention + interaction at lambda 0.3, seed 0 (0.0736). WALKTHROUGH/DISTILLATION.md:917; PLAN/DT-001-MISTILL.md:379; LOGBOOK.md:3893, :3901.
+\newcommand{\NMDSelAttnInterMicroFLambdaPointThree}{0.074}
+% Attention + interaction at lambda 1, answer-valid rate. WALKTHROUGH/DISTILLATION.md:917; PLAN/DT-001-MISTILL.md:379.
+\newcommand{\NMDSelAttnInterValidLambdaOne}{0.75}
+% Attention + interaction at lambda 0.3, answer-valid rate. WALKTHROUGH/DISTILLATION.md:917; PLAN/DT-001-MISTILL.md:379.
+\newcommand{\NMDSelAttnInterValidLambdaPointThree}{0.83}
+% Attention + interaction at lambda 1, M1 at P2C. WALKTHROUGH/DISTILLATION.md:917; PLAN/DT-001-MISTILL.md:379; LOGBOOK.md:3807.
+\newcommand{\NMDSelAttnInterMOnePTwoCLambdaOne}{0.778}
+% Attention + interaction at lambda 0.3, M1 at P2C. WALKTHROUGH/DISTILLATION.md:917; PLAN/DT-001-MISTILL.md:379.
+\newcommand{\NMDSelAttnInterMOnePTwoCLambdaPointThree}{0.775}
+% Pre-registered 3x3 lambda grid (attention + write + interaction), lowest validation micro-F1. PLAN/DT-001-MISTILL.md:448; WALKTHROUGH/DISTILLATION.md:906.
+\newcommand{\NMDSelGridMicroFMin}{0.033}
+% The same grid, highest validation micro-F1 (the best cell). PLAN/DT-001-MISTILL.md:448; WALKTHROUGH/DISTILLATION.md:906, :915; LOGBOOK.md:3805.
+\newcommand{\NMDSelGridMicroFMax}{0.048}
+% Best pre-registered grid cell, answer-valid rate. WALKTHROUGH/DISTILLATION.md:915; PLAN/DT-001-MISTILL.md:377.
+\newcommand{\NMDSelPreregBestValid}{0.99}
+% Best pre-registered grid cell, M1 at P2C. WALKTHROUGH/DISTILLATION.md:915; PLAN/DT-001-MISTILL.md:377; LOGBOOK.md:3807.
+\newcommand{\NMDSelPreregBestMOnePTwoC}{0.766}
+% One-seed noise at pilot size: one seed replicated across clusters (0.1012 vs 0.0958). PLAN/DT-001-MISTILL.md:427, :449; LOGBOOK.md:3859.
+\newcommand{\NMDSelOneSeedNoiseMicroF}{0.005}
+% Mechanism terms vs the task loss at lambda 1 (phase losses ~5 against a CE of 0.55), about 10:1. PLAN/DT-001-MISTILL.md:384, :452.
+\newcommand{\NMDSelMechToCERatioLambdaOne}{10}
+% The same ratio at lambda 0.3, about 3x. PLAN/DT-001-MISTILL.md:452-453.
+\newcommand{\NMDSelMechToCERatioLambdaPointThree}{3}
+% Share of generations reaching the 16,384 cap at lambda 1 (on the notes whose discharge diagnosis was removed). WALKTHROUGH/DISTILLATION.md:921.
+\newcommand{\NMDSelCapRateLambdaOne}{27--29\%}
+% The same for vanilla-100. WALKTHROUGH/DISTILLATION.md:921-922.
+\newcommand{\NMDSelCapRateVanilla}{11\%}
+% The same for the untrained student. WALKTHROUGH/DISTILLATION.md:922.
+\newcommand{\NMDSelCapRateBase}{1\%}
+% Raw write term at lambda (1,1): fall of the P1 term over training (3.835 -> 0.278). WALKTHROUGH/DISTILLATION.md:903; PLAN/DT-001-MISTILL.md:217; LOGBOOK.md:3763.
+\newcommand{\NMDWriteRawPOneTermDrop}{93\%}
+% Raw write term: student-teacher correlation of c at the start (+0.111). WALKTHROUGH/DISTILLATION.md:904; PLAN/DT-001-MISTILL.md:218; LOGBOOK.md:3764.
+\newcommand{\NMDWriteRawCorrStart}{+0.11}
+% Raw write term: the same correlation at the end (-0.061). WALKTHROUGH/DISTILLATION.md:904; PLAN/DT-001-MISTILL.md:218; LOGBOOK.md:3764.
+\newcommand{\NMDWriteRawCorrEnd}{\ensuremath{-}0.06}
+% Raw write term at lambda (1,1): M1 at P1 after training (untrained 0.815). WALKTHROUGH/DISTILLATION.md:905; PLAN/DT-001-MISTILL.md:219; LOGBOOK.md:3807.
+\newcommand{\NMDWriteRawMOnePOneAfter}{0.300}
+% Standardised write term: student-teacher correlation of c. WALKTHROUGH/DISTILLATION.md:907; PLAN/DT-001-MISTILL.md:221; LOGBOOK.md:3866.
+\newcommand{\NMDWriteZnoteCorr}{+0.38}
+% Standardised write term at lambda 0.1: micro-F1 on completed answers. PLAN/DT-001-MISTILL.md:383; LOGBOOK.md:3909.
+\newcommand{\NMDWriteZnoteCompletedMicroF}{0.073}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. H -- dose-response (Table tab:app-dose): attention + interaction minus vanilla-100 seed 0, paired per note (99 validation notes with events in every phase); pilot_compare.py paired
+% ---------------------------------------------------------------------------------------------------------------
+% Dose table, lambda 0.1, M1 PTwoC: mean per-note difference. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePTwoCDelta}{+0.024}
+% Dose table, lambda 0.1, M1 PTwoC: notes higher. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePTwoCHigher}{69}
+% Dose table, lambda 0.1, M1 PTwoC: notes lower. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePTwoCLower}{11}
+% Dose table, lambda 0.1, M1 PTwoC: sign test p. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePTwoCP}{\ensuremath{<10^{-4}}}
+% Dose table, lambda 0.1, M1 POne: mean per-note difference. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePOneDelta}{\ensuremath{-}0.007}
+% Dose table, lambda 0.1, M1 POne: notes higher. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePOneHigher}{18}
+% Dose table, lambda 0.1, M1 POne: notes lower. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePOneLower}{33}
+% Dose table, lambda 0.1, M1 POne: sign test p. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointOnePOneP}{0.05}
+% Dose table, lambda 0.1, M1 PTwo: mean per-note difference. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934.
+\newcommand{\NMDDoseLambdaPointOnePTwoDelta}{\ensuremath{-}0.002}
+% Dose table, lambda 0.1, M1 PTwo: sign test p. PLAN/DT-001-MISTILL.md:392; LOGBOOK.md:3934.
+\newcommand{\NMDDoseLambdaPointOnePTwoP}{0.25}
+% Dose table, lambda 0.3, M1 PTwoC: mean per-note difference. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePTwoCDelta}{+0.034}
+% Dose table, lambda 0.3, M1 PTwoC: notes higher. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePTwoCHigher}{73}
+% Dose table, lambda 0.3, M1 PTwoC: notes lower. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePTwoCLower}{14}
+% Dose table, lambda 0.3, M1 PTwoC: sign test p. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePTwoCP}{\ensuremath{<10^{-4}}}
+% Dose table, lambda 0.3, M1 POne: mean per-note difference. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePOneDelta}{\ensuremath{-}0.015}
+% Dose table, lambda 0.3, M1 POne: notes higher. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePOneHigher}{15}
+% Dose table, lambda 0.3, M1 POne: notes lower. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePOneLower}{46}
+% Dose table, lambda 0.3, M1 POne: sign test p. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaPointThreePOneP}{\ensuremath{10^{-4}}}
+% Dose table, lambda 0.3, M1 PTwo: mean per-note difference. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935.
+\newcommand{\NMDDoseLambdaPointThreePTwoDelta}{\ensuremath{-}0.011}
+% Dose table, lambda 0.3, M1 PTwo: notes higher. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935.
+\newcommand{\NMDDoseLambdaPointThreePTwoHigher}{34}
+% Dose table, lambda 0.3, M1 PTwo: notes lower. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935.
+\newcommand{\NMDDoseLambdaPointThreePTwoLower}{56}
+% Dose table, lambda 0.3, M1 PTwo: sign test p. PLAN/DT-001-MISTILL.md:393; LOGBOOK.md:3935.
+\newcommand{\NMDDoseLambdaPointThreePTwoP}{0.03}
+% Dose table, lambda 1, M1 PTwoC: mean per-note difference. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePTwoCDelta}{+0.041}
+% Dose table, lambda 1, M1 PTwoC: notes higher. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePTwoCHigher}{67}
+% Dose table, lambda 1, M1 PTwoC: notes lower. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePTwoCLower}{16}
+% Dose table, lambda 1, M1 PTwoC: sign test p. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePTwoCP}{\ensuremath{<10^{-4}}}
+% Dose table, lambda 1, M1 POne: mean per-note difference. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePOneDelta}{\ensuremath{-}0.020}
+% Dose table, lambda 1, M1 POne: notes higher. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePOneHigher}{19}
+% Dose table, lambda 1, M1 POne: notes lower. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePOneLower}{48}
+% Dose table, lambda 1, M1 POne: sign test p. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936; WALKTHROUGH/DISTILLATION.md:924-925.
+\newcommand{\NMDDoseLambdaOnePOneP}{\ensuremath{5{\times}10^{-4}}}
+% Dose table, lambda 1, M1 PTwo: mean per-note difference. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936.
+\newcommand{\NMDDoseLambdaOnePTwoDelta}{\ensuremath{-}0.016}
+% Dose table, lambda 1, M1 PTwo: notes higher. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936.
+\newcommand{\NMDDoseLambdaOnePTwoHigher}{26}
+% Dose table, lambda 1, M1 PTwo: notes lower. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936.
+\newcommand{\NMDDoseLambdaOnePTwoLower}{64}
+% Dose table, lambda 1, M1 PTwo: sign test p. PLAN/DT-001-MISTILL.md:394; LOGBOOK.md:3936.
+\newcommand{\NMDDoseLambdaOnePTwoP}{\ensuremath{10^{-4}}}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. H -- implementation and training cost (R-D9)
+% ---------------------------------------------------------------------------------------------------------------
+% Supervised rows per training note, median (teacher mech targets, gate 0a). PLAN/DT-001-MISTILL.md:342-343; LOGBOOK.md:4676. Underlying: artifacts/DT-001/targets_mech_dtk/ (not re-read).
+\newcommand{\NMDRowsPerNoteMedian}{562}
+% Supervised rows per training note, maximum. PLAN/DT-001-MISTILL.md:343; LOGBOOK.md:4676.
+\newcommand{\NMDRowsPerNoteMax}{2{,}903}
+% Decision events per training note, median. PLAN/DT-001-MISTILL.md:342; LOGBOOK.md:4676.
+\newcommand{\NMDEventsPerNoteMedian}{255}
+% MISTILL step on the longest note, peak GiB (bf16 weights, flat in note size). PLAN/DT-001-MISTILL.md:247, :349; LOGBOOK.md:4712.
+\newcommand{\NMDMistillFitPeakGiB}{37.5}
+% MISTILL step time per note in the fit check, seconds. PLAN/DT-001-MISTILL.md:349; LOGBOOK.md:4712.
+\newcommand{\NMDMistillFitSecPerNote}{27}
+% Tier-1 MISTILL runs, logged peak GiB. PLAN/DT-001-MISTILL.md:515.
+\newcommand{\NMDMistillTierOnePeakGiB}{52}
+% Vanilla CoT-KD, 100 notes x 2 epochs, wall-clock minutes. PLAN/DT-001-MISTILL.md:1176.
+\newcommand{\NMDWallVanillaHundredNotesMin}{24--34}
+% MISTILL, 100 notes x 2 epochs, wall-clock minutes. PLAN/DT-001-MISTILL.md:1177; LOGBOOK.md:4275.
+\newcommand{\NMDWallMistillHundredNotesMin}{76--78}
+% MISTILL, 493 notes x 2 epochs on an H200. PLAN/DT-001-MISTILL.md:507, :1177; LOGBOOK.md:3462.
+\newcommand{\NMDWallMistillTierOne}{6\,h\,50\,min}
+% MISTILL minutes per 8-note step (3.1 alone, 3.3 with three jobs on one node; same on an RTX PRO 6000). PLAN/DT-001-MISTILL.md:437, :1177-1178; LOGBOOK.md:4451.
+\newcommand{\NMDMistillMinPerStep}{3.1--3.3}
+% Vanilla CoT-KD (fp32 master weights), 493 notes x 2 epochs, wall-clock hours. PLAN/DT-000-BASELINES.md:430, :460.
+\newcommand{\NMDWallVanillaTierOneHours}{3.0}
+% fp32-master MISTILL, memory needed on one GPU, GiB (hence split over two 80 GB GPUs). PLAN/DT-001-MISTILL.md:1134; WALKTHROUGH/DISTILLATION.md:1174; LOGBOOK.md:1760.
+\newcommand{\NMDMistillFpGiBOneGPU}{97}
+% Weight of L35H25 in the untrained Qwen3-4B top-40 pool (w^S), POne. Checked 2026-09-24 in artifacts/HD-S-Qwen3-4B/head_sets_contrast.json, [P1]["weights"]["40"]["w"]["L35H25"] (not stated in the walkthrough).
+\newcommand{\NMDQwenBasePoolTopWeightPOne}{0.742}
+% Weight of L35H25 in the untrained Qwen3-4B top-40 pool (w^S), PTwo. Checked 2026-09-24 in artifacts/HD-S-Qwen3-4B/head_sets_contrast.json, [P2]["weights"]["40"]["w"]["L35H25"] (not stated in the walkthrough).
+\newcommand{\NMDQwenBasePoolTopWeightPTwo}{0.569}
+% Weight of L35H25 in the untrained Qwen3-4B top-40 pool (w^S), PTwoC. Checked 2026-09-24 in artifacts/HD-S-Qwen3-4B/head_sets_contrast.json, [P2C]["weights"]["40"]["w"]["L35H25"] (not stated in the walkthrough).
+\newcommand{\NMDQwenBasePoolTopWeightPTwoC}{0.512}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. I -- baselines, precision, compute
+% ---------------------------------------------------------------------------------------------------------------
+% fp32 vanilla pilot (100 notes), training CE at the start. WALKTHROUGH/DISTILLATION.md:1157; PLAN/DT-001-MISTILL.md:1105; LOGBOOK.md:1863.
+\newcommand{\NMDCePilotFpStart}{0.536}
+% fp32 vanilla pilot, training CE at the end (step 25). WALKTHROUGH/DISTILLATION.md:1157; PLAN/DT-001-MISTILL.md:1105; LOGBOOK.md:1863.
+\newcommand{\NMDCePilotFpEnd}{0.419}
+% bf16 vanilla-100 seed 0 (same notes, recipe, seed, steps), training CE at the start. WALKTHROUGH/DISTILLATION.md:1157; PLAN/DT-001-MISTILL.md:1105; LOGBOOK.md:1863.
+\newcommand{\NMDCePilotBfStart}{0.532}
+% bf16 vanilla-100 seed 0, training CE at the end. WALKTHROUGH/DISTILLATION.md:1157; PLAN/DT-001-MISTILL.md:1105; LOGBOOK.md:1863.
+\newcommand{\NMDCePilotBfEnd}{0.478}
+% Teacher shortlist traces, median length in tokens. WALKTHROUGH/DISTILLATION.md:79; PLAN/DT-000-BASELINES.md:174; LOGBOOK.md:5365.
+\newcommand{\NMDTeacherTraceMedianTokens}{6.1k}
+% Teacher shortlist traces, 90th-percentile length in tokens. WALKTHROUGH/DISTILLATION.md:79, :517; PLAN/DT-000-BASELINES.md:174, :317; LOGBOOK.md:5365.
+\newcommand{\NMDTeacherTraceNinetiethTokens}{9.7k}
+% GOLD: training traces (of 500) whose teacher completion the 6,144-token cap truncated. WALKTHROUGH/DISTILLATION.md:516; PLAN/DT-000-BASELINES.md:296; LOGBOOK.md:5260.
+\newcommand{\NMDGoldTruncatedTraces}{200}
+% Baseline campaign (DT-000), cluster GPU-hours (plus rented H200 / GH200 time). PLAN/DT-000-BASELINES.md:470.
+\newcommand{\NMDComputeBaselineCampaignGPUHours}{245}
+% MISTILL campaign (DT-001), GPU-hours including rented ones. PLAN/DT-001-MISTILL.md:1172.
+\newcommand{\NMDComputeMistillCampaignGPUHours}{570}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. J -- metrics
+% ---------------------------------------------------------------------------------------------------------------
+% M1 P(margin > 0) at NULL events, lowest over the main-table arms (SmolLM3-3B feature-KD). WALKTHROUGH/DISTILLATION.md:331-341 (NULL pos column).
+\newcommand{\NMDMOneNullPosMin}{0.011}
+% The same, highest (SmolLM3-3B base and MISTILL). WALKTHROUGH/DISTILLATION.md:331-341.
+\newcommand{\NMDMOneNullPosMax}{0.019}
+% Micro-F1 difference resolvable at 80% power with 150 paired test notes. WALKTHROUGH/DISTILLATION.md:91-92; PLAN/DT-000-BASELINES.md:349.
+\newcommand{\NMDPowerMdeMicroF}{0.025}
+% Qwen3-4B arms (of the 23 read, the three bf16 vanilla seeds included -- their top head is L34H30, 2026-09-25) in which L24H21
+% is the top near-miss loop-back head. WALKTHROUGH/DISTILLATION.md:897.
+\newcommand{\NMDQwenMThreeTopHeadArms}{17}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. K -- extended results
+% ---------------------------------------------------------------------------------------------------------------
+% fp32 vanilla (Qwen3-4B), share of the base-to-teacher micro-F1 gap recovered (teacher 0.227). WALKTHROUGH/DISTILLATION.md:363 (read_dt.py --teacher-f1 table).
+\newcommand{\NMDQwenVanillaGapClosed}{0.68}
+% GOLD, median M1 margin at P2 events (nats). WALKTHROUGH/DISTILLATION.md:506; PLAN/DT-000-BASELINES.md:313; LOGBOOK.md:5194.
+\newcommand{\NMDGoldMOnePTwoMedianMargin}{\ensuremath{-}1.04}
+% SmolLM3-3B vanilla seed 0, median M1 margin at P2 events (nats). WALKTHROUGH/DISTILLATION.md:507; PLAN/DT-000-BASELINES.md:314.
+\newcommand{\NMDSmolVanillaSZeroMOnePTwoMedianMargin}{+1.08}
+% Training CE on trace tokens, Qwen VanillaFp SZero, StepFive. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSZeroStepFive}{0.553}
+% Training CE on trace tokens, Qwen VanillaFp SZero, StepTwenty. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSZeroStepTwenty}{0.461}
+% Training CE on trace tokens, Qwen VanillaFp SZero, StepSixty. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSZeroStepSixty}{0.439}
+% Training CE on trace tokens, Qwen VanillaFp SZero, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1182; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSZeroStepOneHundredTwenty}{0.376}
+% Training CE on trace tokens, Qwen VanillaFp SOne, StepFive. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSOneStepFive}{0.543}
+% Training CE on trace tokens, Qwen VanillaFp SOne, StepTwenty. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSOneStepTwenty}{0.469}
+% Training CE on trace tokens, Qwen VanillaFp SOne, StepSixty. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSOneStepSixty}{0.431}
+% Training CE on trace tokens, Qwen VanillaFp SOne, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1182; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSOneStepOneHundredTwenty}{0.384}
+% Training CE on trace tokens, Qwen VanillaFp STwo, StepFive. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSTwoStepFive}{0.548}
+% Training CE on trace tokens, Qwen VanillaFp STwo, StepTwenty. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSTwoStepTwenty}{0.466}
+% Training CE on trace tokens, Qwen VanillaFp STwo, StepSixty. WALKTHROUGH/DISTILLATION.md:1182. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSTwoStepSixty}{0.430}
+% Training CE on trace tokens, Qwen VanillaFp STwo, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1182; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaFpSTwoStepOneHundredTwenty}{0.387}
+% Training CE on trace tokens, Qwen VanillaBf SZero, StepFive. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSZeroStepFive}{0.560}
+% Training CE on trace tokens, Qwen VanillaBf SZero, StepTwenty. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSZeroStepTwenty}{0.477}
+% Training CE on trace tokens, Qwen VanillaBf SZero, StepSixty. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSZeroStepSixty}{0.469}
+% Training CE on trace tokens, Qwen VanillaBf SZero, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1183; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSZeroStepOneHundredTwenty}{0.446}
+% Training CE on trace tokens, Qwen VanillaBf SOne, StepFive. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSOneStepFive}{0.550}
+% Training CE on trace tokens, Qwen VanillaBf SOne, StepTwenty. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSOneStepTwenty}{0.487}
+% Training CE on trace tokens, Qwen VanillaBf SOne, StepSixty. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSOneStepSixty}{0.463}
+% Training CE on trace tokens, Qwen VanillaBf SOne, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1183; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSOneStepOneHundredTwenty}{0.454}
+% Training CE on trace tokens, Qwen VanillaBf STwo, StepFive. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSTwoStepFive}{0.554}
+% Training CE on trace tokens, Qwen VanillaBf STwo, StepTwenty. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSTwoStepTwenty}{0.483}
+% Training CE on trace tokens, Qwen VanillaBf STwo, StepSixty. WALKTHROUGH/DISTILLATION.md:1183. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSTwoStepSixty}{0.460}
+% Training CE on trace tokens, Qwen VanillaBf STwo, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1183; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenVanillaBfSTwoStepOneHundredTwenty}{0.456}
+% Training CE on trace tokens, Qwen Mistill SZero, StepFive. WALKTHROUGH/DISTILLATION.md:1184. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenMistillSZeroStepFive}{0.560}
+% Training CE on trace tokens, Qwen Mistill SZero, StepTwenty. WALKTHROUGH/DISTILLATION.md:1184. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenMistillSZeroStepTwenty}{0.484}
+% Training CE on trace tokens, Qwen Mistill SZero, StepSixty. WALKTHROUGH/DISTILLATION.md:1184. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenMistillSZeroStepSixty}{0.475}
+% Training CE on trace tokens, Qwen Mistill SZero, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1184; LOGBOOK.md:1693 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeQwenMistillSZeroStepOneHundredTwenty}{0.453}
+% Training CE on trace tokens, Smol VanillaFp SZero, StepFive. WALKTHROUGH/DISTILLATION.md:1185. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSZeroStepFive}{0.660}
+% Training CE on trace tokens, Smol VanillaFp SZero, StepTwenty. WALKTHROUGH/DISTILLATION.md:1185. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSZeroStepTwenty}{0.541}
+% Training CE on trace tokens, Smol VanillaFp SZero, StepSixty. WALKTHROUGH/DISTILLATION.md:1185. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSZeroStepSixty}{0.506}
+% Training CE on trace tokens, Smol VanillaFp SZero, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1185; LOGBOOK.md:1719 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSZeroStepOneHundredTwenty}{0.424}
+% Training CE on trace tokens, Smol VanillaFp SOne, StepFive. WALKTHROUGH/DISTILLATION.md:1185. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSOneStepFive}{0.645}
+% Training CE on trace tokens, Smol VanillaFp SOne, StepTwenty. WALKTHROUGH/DISTILLATION.md:1185. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSOneStepTwenty}{0.555}
+% Training CE on trace tokens, Smol VanillaFp SOne, StepSixty. WALKTHROUGH/DISTILLATION.md:1185. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSOneStepSixty}{0.501}
+% Training CE on trace tokens, Smol VanillaFp SOne, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1185; LOGBOOK.md:1719 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaFpSOneStepOneHundredTwenty}{0.431}
+% Training CE on trace tokens, Smol VanillaBf SZero, StepFive. WALKTHROUGH/DISTILLATION.md:1186. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaBfSZeroStepFive}{0.667}
+% Training CE on trace tokens, Smol VanillaBf SZero, StepTwenty. WALKTHROUGH/DISTILLATION.md:1186. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaBfSZeroStepTwenty}{0.561}
+% Training CE on trace tokens, Smol VanillaBf SZero, StepSixty. WALKTHROUGH/DISTILLATION.md:1186. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaBfSZeroStepSixty}{0.545}
+% Training CE on trace tokens, Smol VanillaBf SZero, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1186; LOGBOOK.md:1719 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolVanillaBfSZeroStepOneHundredTwenty}{0.517}
+% Training CE on trace tokens, Smol Mistill SZero, StepFive. WALKTHROUGH/DISTILLATION.md:1187. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolMistillSZeroStepFive}{0.668}
+% Training CE on trace tokens, Smol Mistill SZero, StepTwenty. WALKTHROUGH/DISTILLATION.md:1187. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolMistillSZeroStepTwenty}{0.565}
+% Training CE on trace tokens, Smol Mistill SZero, StepSixty. WALKTHROUGH/DISTILLATION.md:1187. Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolMistillSZeroStepSixty}{0.548}
+% Training CE on trace tokens, Smol Mistill SZero, StepOneHundredTwenty. WALKTHROUGH/DISTILLATION.md:1187; LOGBOOK.md:1719 (step 120). Underlying: the run's metrics.jsonl.
+\newcommand{\NMDCeSmolMistillSZeroStepOneHundredTwenty}{0.516}
+% MISTILL minus bf16 vanilla, per-note task, tied note-pairs (of 450). WALKTHROUGH/DISTILLATION.md:1205; LOGBOOK.md:1695.
+\newcommand{\NMDPoolQwenMistillVsVanillaBfTaskTies}{61}
+% MISTILL minus bf16 vanilla, pooled M1 P1: note-pairs higher. WALKTHROUGH/DISTILLATION.md:1206; LOGBOOK.md:1697.
+\newcommand{\NMDPoolQwenMistillVsVanillaBfMOnePOneHigher}{65}
+% The same: note-pairs lower. WALKTHROUGH/DISTILLATION.md:1206; LOGBOOK.md:1697.
+\newcommand{\NMDPoolQwenMistillVsVanillaBfMOnePOneLower}{131}
+% The same: mean per-note difference. WALKTHROUGH/DISTILLATION.md:1206; LOGBOOK.md:1697.
+\newcommand{\NMDPoolQwenMistillVsVanillaBfMOnePOneMean}{\ensuremath{-}0.006}
+% SmolLM3-3B MISTILL minus bf16 vanilla, one seed pair, task: notes higher. WALKTHROUGH/DISTILLATION.md:1207; LOGBOOK.md:1697.
+\newcommand{\NMDPairSmolMistillVsVanillaBfTaskHigher}{32}
+% The same: notes lower. WALKTHROUGH/DISTILLATION.md:1207; LOGBOOK.md:1697.
+\newcommand{\NMDPairSmolMistillVsVanillaBfTaskLower}{26}
+% The same: sign test p. WALKTHROUGH/DISTILLATION.md:1207; LOGBOOK.md:1697.
+\newcommand{\NMDPairSmolMistillVsVanillaBfTaskP}{0.51}
+% SmolLM3-3B MISTILL minus bf16 vanilla, M1 P2C: notes higher. WALKTHROUGH/DISTILLATION.md:1207; LOGBOOK.md:1697.
+\newcommand{\NMDPairSmolMistillVsVanillaBfMOnePTwoCHigher}{36}
+% The same: notes lower. WALKTHROUGH/DISTILLATION.md:1207; LOGBOOK.md:1697.
+\newcommand{\NMDPairSmolMistillVsVanillaBfMOnePTwoCLower}{82}
+% The same: mean per-note difference. WALKTHROUGH/DISTILLATION.md:1207-1208; LOGBOOK.md:1697.
+\newcommand{\NMDPairSmolMistillVsVanillaBfMOnePTwoCMean}{\ensuremath{-}0.013}
+% Same-seed replicate of Qwen3-4B MISTILL seed 2 on a GH200: micro-F1 (0.1551; original 0.1505). WALKTHROUGH/DISTILLATION.md:981; PLAN/DT-001-MISTILL.md:551; LOGBOOK.md:3394.
+\newcommand{\NMDReplicateSTwoMicroF}{0.155}
+% Replicate minus original, per-note task: notes higher (60 / 64 / 26 tied). WALKTHROUGH/DISTILLATION.md:981; PLAN/DT-001-MISTILL.md:552; LOGBOOK.md:3394.
+\newcommand{\NMDReplicateTaskHigher}{60}
+% The same: notes lower. WALKTHROUGH/DISTILLATION.md:981; PLAN/DT-001-MISTILL.md:552; LOGBOOK.md:3394.
+\newcommand{\NMDReplicateTaskLower}{64}
+% The same: sign test p. WALKTHROUGH/DISTILLATION.md:981; PLAN/DT-001-MISTILL.md:552; LOGBOOK.md:3394.
+\newcommand{\NMDReplicateTaskP}{0.79}
+% Replicate: M1 at P2C (original 0.804). WALKTHROUGH/DISTILLATION.md:981; PLAN/DT-001-MISTILL.md:553.
+\newcommand{\NMDReplicateSTwoMOnePTwoC}{0.802}
+% One-seed training noise at tier-1 size, micro-F1. WALKTHROUGH/DISTILLATION.md:982; PLAN/DT-001-MISTILL.md:552.
+\newcommand{\NMDReplicateNoiseMicroF}{0.005}
+% One-seed training noise, M1 P2C. WALKTHROUGH/DISTILLATION.md:982; PLAN/DT-001-MISTILL.md:554.
+\newcommand{\NMDReplicateNoiseMOnePTwoC}{0.003}
+% One-seed training noise, LAS. WALKTHROUGH/DISTILLATION.md:982; PLAN/DT-001-MISTILL.md:555.
+\newcommand{\NMDReplicateNoiseLAS}{0.02}
+% SmolLM3-3B MISTILL, Phase-2 interaction loss level throughout training (Qwen3-4B fell 0.88 -> 0.65). WALKTHROUGH/DISTILLATION.md:985; PLAN/DT-001-MISTILL.md:562-563.
+\newcommand{\NMDSmolInterLossPlateau}{1.5}
+% SmolLM3-3B attention-only minus both-terms seed 0, per-note task: notes higher (25 / 32 / 93 tied). WALKTHROUGH/DISTILLATION.md:988; LOGBOOK.md:3317.
+\newcommand{\NMDSmolAttnVsBothTaskHigher}{25}
+% The same: notes lower. WALKTHROUGH/DISTILLATION.md:988; LOGBOOK.md:3317.
+\newcommand{\NMDSmolAttnVsBothTaskLower}{32}
+% The same: sign test p. WALKTHROUGH/DISTILLATION.md:988; LOGBOOK.md:3317.
+\newcommand{\NMDSmolAttnVsBothTaskP}{0.43}
+% SmolLM3-3B attention-only arm, Phase-2 attention loss at the start. WALKTHROUGH/DISTILLATION.md:991; PLAN/DT-001-MISTILL.md:580-581; LOGBOOK.md:3327.
+\newcommand{\NMDSmolAttnPTwoAttnLossStart}{0.99}
+% The same at the end. WALKTHROUGH/DISTILLATION.md:991; PLAN/DT-001-MISTILL.md:580-581; LOGBOOK.md:3327.
+\newcommand{\NMDSmolAttnPTwoAttnLossEnd}{0.24}
+% --no-attr gate on the 20-note vanilla s0 cell: largest difference in any reported cell (P2C ki@8). PLAN/DT-001-MISTILL.md:634. The gate cell was not retained.
+\newcommand{\NMDNoAttrGateMaxDiff}{0.014}
+% The same gate: median per-event difference of the clean margins between the two GPU types (nats). PLAN/DT-001-MISTILL.md:635.
+\newcommand{\NMDNoAttrCleanMarginDiff}{0.045}
+% SmolLM3-3B k=8 own-heads cell read twice (RTX PRO 6000 vs H200): per-note median M4 difference, PTwoC. WALKTHROUGH/DISTILLATION.md:1127-1128; PLAN/DT-001-MISTILL.md:1051; LOGBOOK.md:1964. Underlying: _race_h200pod.M6-SmolLM3-3B__mech_k8_t1__s0 (not re-read).
+\newcommand{\NMDCrossHwPTwoCDelta}{+0.002}
+% The same comparison: sign test p, PTwoC. WALKTHROUGH/DISTILLATION.md:1128; PLAN/DT-001-MISTILL.md:1052; LOGBOOK.md:1964.
+\newcommand{\NMDCrossHwPTwoCP}{0.57}
+% SmolLM3-3B k=8 own-heads cell read twice (RTX PRO 6000 vs H200): per-note median M4 difference, PTwo. WALKTHROUGH/DISTILLATION.md:1127-1128; PLAN/DT-001-MISTILL.md:1051; LOGBOOK.md:1964. Underlying: _race_h200pod.M6-SmolLM3-3B__mech_k8_t1__s0 (not re-read).
+\newcommand{\NMDCrossHwPTwoDelta}{+0.000}
+% The same comparison: sign test p, PTwo. WALKTHROUGH/DISTILLATION.md:1128; PLAN/DT-001-MISTILL.md:1052; LOGBOOK.md:1964.
+\newcommand{\NMDCrossHwPTwoP}{0.93}
+% SmolLM3-3B k=8 own-heads cell read twice (RTX PRO 6000 vs H200): per-note median M4 difference, POne. WALKTHROUGH/DISTILLATION.md:1127-1128; PLAN/DT-001-MISTILL.md:1051; LOGBOOK.md:1964. Underlying: _race_h200pod.M6-SmolLM3-3B__mech_k8_t1__s0 (not re-read).
+\newcommand{\NMDCrossHwPOneDelta}{+0.001}
+% The same comparison: sign test p, POne. WALKTHROUGH/DISTILLATION.md:1128; PLAN/DT-001-MISTILL.md:1052; LOGBOOK.md:1964.
+\newcommand{\NMDCrossHwPOneP}{0.16}
+% The same two reads: difference of the median recovery. WALKTHROUGH/DISTILLATION.md:1010; PLAN/DT-001-MISTILL.md:912.
+\newcommand{\NMDCrossHwMedianDiff}{0.006}
+% Power of the per-note sign test at 20 notes against a 0.65 win rate. WALKTHROUGH/DISTILLATION.md:889; LOGBOOK.md:2752.
+\newcommand{\NMDSignTestPowerTwentyNotes}{25\%}
+% Withdrawn 20-note DT-000 reading: SmolLM3-3B vanilla s0 M4 P2C ki@40. WALKTHROUGH/DISTILLATION.md:649; LOGBOOK.md:2921.
+\newcommand{\NMDTwentyNoteSmolVanillaPTwoC}{0.685}
+% Withdrawn 20-note reading: SmolLM3-3B feature-KD M4 P2C ki@40. WALKTHROUGH/DISTILLATION.md:649; LOGBOOK.md:2921.
+\newcommand{\NMDTwentyNoteSmolFeatKDPTwoC}{0.677}
+% At 150 notes, notes (of 150) on which SmolLM3-3B feature-KD is above vanilla s0 at P2C. WALKTHROUGH/DISTILLATION.md:650.
+\newcommand{\NMDSmolFeatKDVsVanillaPTwoCHigher}{101}
+% Withdrawn 20-note reading: Qwen3-4B vanilla s0 M4 P2C ki@40. WALKTHROUGH/DISTILLATION.md:651; LOGBOOK.md:2993.
+\newcommand{\NMDTwentyNoteQwenVanillaSZeroPTwoC}{0.881}
+% Withdrawn 20-note reading: Qwen3-4B feature-KD M4 P2C ki@40. WALKTHROUGH/DISTILLATION.md:652; LOGBOOK.md:2993.
+\newcommand{\NMDTwentyNoteQwenFeatKDPTwoC}{0.814}
+% At 150 notes, Qwen3-4B vanilla s0 minus feature-KD s0, M4 P2C per-note median difference. WALKTHROUGH/DISTILLATION.md:652; LOGBOOK.md:1884.
+\newcommand{\NMDQwenVanillaSZeroVsFeatKDPTwoCDelta}{+0.001}
+% The same: notes higher. WALKTHROUGH/DISTILLATION.md:652; LOGBOOK.md:1884.
+\newcommand{\NMDQwenVanillaSZeroVsFeatKDPTwoCHigher}{76}
+% The same: notes lower. WALKTHROUGH/DISTILLATION.md:652; LOGBOOK.md:1884.
+\newcommand{\NMDQwenVanillaSZeroVsFeatKDPTwoCLower}{74}
+% The same: sign test p. WALKTHROUGH/DISTILLATION.md:653; LOGBOOK.md:1885.
+\newcommand{\NMDQwenVanillaSZeroVsFeatKDPTwoCP}{0.93}
+% Qwen3-4B vanilla s2 minus feature-KD s0, M4 P2C per-note median difference. WALKTHROUGH/DISTILLATION.md:653; LOGBOOK.md:1885.
+\newcommand{\NMDQwenVanillaSTwoVsFeatKDPTwoCDelta}{+0.044}
+% The same: notes higher. WALKTHROUGH/DISTILLATION.md:653; LOGBOOK.md:1885.
+\newcommand{\NMDQwenVanillaSTwoVsFeatKDPTwoCHigher}{98}
+% The same: notes lower. WALKTHROUGH/DISTILLATION.md:653; LOGBOOK.md:1885.
+\newcommand{\NMDQwenVanillaSTwoVsFeatKDPTwoCLower}{52}
+% The same: sign test p. WALKTHROUGH/DISTILLATION.md:653; LOGBOOK.md:1885.
+\newcommand{\NMDQwenVanillaSTwoVsFeatKDPTwoCP}{\ensuremath{2{\times}10^{-4}}}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. L -- ablations: bottom-40, carriers
+% ---------------------------------------------------------------------------------------------------------------
+% Qwen3-4B MISTILL minus the untrained student, M4 P2C per-note median difference: smallest over seeds 0-2. WALKTHROUGH/DISTILLATION.md:1062.
+\newcommand{\NMDQwenMistillVsBasePTwoCMin}{+0.075}
+% The same: largest over seeds 0-2. WALKTHROUGH/DISTILLATION.md:1062.
+\newcommand{\NMDQwenMistillVsBasePTwoCMax}{+0.083}
+% Untrained SmolLM3-3B, P2C: the least negative importance among its 40 lowest-ranked heads. WALKTHROUGH/DISTILLATION.md:1098; PLAN/DT-001-MISTILL.md:1009. Checked 2026-09-24 in artifacts/HD-S-SmolLM3-3B/head_sets_contrast.json (P2C I_contrast).
+\newcommand{\NMDBottomSmolPTwoCImportanceLeastNeg}{\ensuremath{-}0.035}
+% The same: the most negative. WALKTHROUGH/DISTILLATION.md:1098; PLAN/DT-001-MISTILL.md:1009. Checked (same file).
+\newcommand{\NMDBottomSmolPTwoCImportanceMostNeg}{\ensuremath{-}0.334}
+% The same 40 heads: sum of importances (-3.656). WALKTHROUGH/DISTILLATION.md:1098; PLAN/DT-001-MISTILL.md:1009. Checked (same file).
+\newcommand{\NMDBottomSmolPTwoCImportanceSum}{\ensuremath{-}3.66}
+% Untrained SmolLM3-3B, P2C top-40: smallest importance. WALKTHROUGH/DISTILLATION.md:1099; PLAN/DT-001-MISTILL.md:1010. Checked (same file).
+\newcommand{\NMDTopSmolPTwoCImportanceMin}{+0.048}
+% The same: largest importance. WALKTHROUGH/DISTILLATION.md:1099; PLAN/DT-001-MISTILL.md:1010. Checked (same file).
+\newcommand{\NMDTopSmolPTwoCImportanceMax}{+0.319}
+% The same: sum (4.489). WALKTHROUGH/DISTILLATION.md:1099; PLAN/DT-001-MISTILL.md:1010. Checked (same file).
+\newcommand{\NMDTopSmolPTwoCImportanceSum}{+4.49}
+% Untrained Qwen3-4B, P2C: sum of the 40 lowest importances (-2.661). WALKTHROUGH/DISTILLATION.md:1099; PLAN/DT-001-MISTILL.md:1010. Checked 2026-09-24 in artifacts/HD-S-Qwen3-4B/head_sets_contrast.json.
+\newcommand{\NMDBottomQwenPTwoCImportanceSum}{\ensuremath{-}2.66}
+% Untrained Qwen3-4B, P2C: sum of the top-40 importances (3.711). WALKTHROUGH/DISTILLATION.md:1099; PLAN/DT-001-MISTILL.md:1010. Checked (same file).
+\newcommand{\NMDTopQwenPTwoCImportanceSum}{+3.71}
+% SmolLM3-3B bottom-40 seed 0: supervised heads in its own top-40 after training, POne. WALKTHROUGH/DISTILLATION.md:1103-1104; PLAN/DT-001-MISTILL.md:1024-1025.
+\newcommand{\NMDBottomSmolSZeroSupervisedInOwnTopFortyPOne}{0}
+% SmolLM3-3B bottom-40 seed 0: supervised heads in its own top-40 after training, PTwo. WALKTHROUGH/DISTILLATION.md:1103-1104; PLAN/DT-001-MISTILL.md:1024-1025.
+\newcommand{\NMDBottomSmolSZeroSupervisedInOwnTopFortyPTwo}{0}
+% SmolLM3-3B bottom-40 seed 0: supervised heads in its own top-40 after training, PTwoC. WALKTHROUGH/DISTILLATION.md:1103-1104; PLAN/DT-001-MISTILL.md:1024-1025.
+\newcommand{\NMDBottomSmolSZeroSupervisedInOwnTopFortyPTwoC}{1}
+% SmolLM3-3B bottom-40 seed 1: supervised heads in its own top-40, every phase. WALKTHROUGH/DISTILLATION.md:1104; PLAN/DT-001-MISTILL.md:1027.
+\newcommand{\NMDBottomSmolSOneSupervisedInOwnTopForty}{0}
+% Qwen3-4B bottom-40: supervised heads in its own top-40, every phase. WALKTHROUGH/DISTILLATION.md:1104; PLAN/DT-001-MISTILL.md:1027-1028.
+\newcommand{\NMDBottomQwenSupervisedInOwnTopForty}{0}
+% BottomSmolSZero: own top-40 after training shared with the untrained student's top-40, POne. WALKTHROUGH/DISTILLATION.md:1104-1105; PLAN/DT-001-MISTILL.md:1025.
+\newcommand{\NMDBottomSmolSZeroBaseOverlapPOne}{38}
+% BottomSmolSZero: own top-40 after training shared with the untrained student's top-40, PTwo. WALKTHROUGH/DISTILLATION.md:1104-1105; PLAN/DT-001-MISTILL.md:1025.
+\newcommand{\NMDBottomSmolSZeroBaseOverlapPTwo}{28}
+% BottomSmolSZero: own top-40 after training shared with the untrained student's top-40, PTwoC. WALKTHROUGH/DISTILLATION.md:1104-1105; PLAN/DT-001-MISTILL.md:1025.
+\newcommand{\NMDBottomSmolSZeroBaseOverlapPTwoC}{30}
+% BottomSmolSOne: own top-40 after training shared with the untrained student's top-40, POne. PLAN/DT-001-MISTILL.md:1027.
+\newcommand{\NMDBottomSmolSOneBaseOverlapPOne}{38}
+% BottomSmolSOne: own top-40 after training shared with the untrained student's top-40, PTwo. PLAN/DT-001-MISTILL.md:1027.
+\newcommand{\NMDBottomSmolSOneBaseOverlapPTwo}{28}
+% BottomSmolSOne: own top-40 after training shared with the untrained student's top-40, PTwoC. PLAN/DT-001-MISTILL.md:1027.
+\newcommand{\NMDBottomSmolSOneBaseOverlapPTwoC}{31}
+% MistillSmolSZero: own top-40 after training shared with the untrained student's top-40, POne. WALKTHROUGH/DISTILLATION.md:1105; PLAN/DT-001-MISTILL.md:1025.
+\newcommand{\NMDMistillSmolSZeroBaseOverlapPOne}{37}
+% MistillSmolSZero: own top-40 after training shared with the untrained student's top-40, PTwo. WALKTHROUGH/DISTILLATION.md:1105; PLAN/DT-001-MISTILL.md:1025.
+\newcommand{\NMDMistillSmolSZeroBaseOverlapPTwo}{30}
+% MistillSmolSZero: own top-40 after training shared with the untrained student's top-40, PTwoC. WALKTHROUGH/DISTILLATION.md:1105; PLAN/DT-001-MISTILL.md:1025.
+\newcommand{\NMDMistillSmolSZeroBaseOverlapPTwoC}{32}
+% BottomQwen: own top-40 after training shared with the untrained student's top-40, POne. WALKTHROUGH/DISTILLATION.md:1106; PLAN/DT-001-MISTILL.md:1028.
+\newcommand{\NMDBottomQwenBaseOverlapPOne}{35}
+% BottomQwen: own top-40 after training shared with the untrained student's top-40, PTwo. WALKTHROUGH/DISTILLATION.md:1106; PLAN/DT-001-MISTILL.md:1028.
+\newcommand{\NMDBottomQwenBaseOverlapPTwo}{29}
+% BottomQwen: own top-40 after training shared with the untrained student's top-40, PTwoC. WALKTHROUGH/DISTILLATION.md:1106; PLAN/DT-001-MISTILL.md:1028.
+\newcommand{\NMDBottomQwenBaseOverlapPTwoC}{32}
+% MistillQwenSZero: own top-40 after training shared with the untrained student's top-40, POne. WALKTHROUGH/DISTILLATION.md:1106; PLAN/DT-001-MISTILL.md:1028.
+\newcommand{\NMDMistillQwenSZeroBaseOverlapPOne}{36}
+% MistillQwenSZero: own top-40 after training shared with the untrained student's top-40, PTwo. WALKTHROUGH/DISTILLATION.md:1106; PLAN/DT-001-MISTILL.md:1028.
+\newcommand{\NMDMistillQwenSZeroBaseOverlapPTwo}{32}
+% MistillQwenSZero: own top-40 after training shared with the untrained student's top-40, PTwoC. WALKTHROUGH/DISTILLATION.md:1106; PLAN/DT-001-MISTILL.md:1028.
+\newcommand{\NMDMistillQwenSZeroBaseOverlapPTwoC}{31}
+% KEightSmol: own top-40 after training shared with the untrained student's top-40, POne. WALKTHROUGH/DISTILLATION.md:1107-1108; LOGBOOK.md:1953.
+\newcommand{\NMDKEightSmolBaseOverlapPOne}{38}
+% KEightSmol: own top-40 after training shared with the untrained student's top-40, PTwo. WALKTHROUGH/DISTILLATION.md:1107-1108; LOGBOOK.md:1953.
+\newcommand{\NMDKEightSmolBaseOverlapPTwo}{31}
+% KEightSmol: own top-40 after training shared with the untrained student's top-40, PTwoC. WALKTHROUGH/DISTILLATION.md:1107-1108; LOGBOOK.md:1953.
+\newcommand{\NMDKEightSmolBaseOverlapPTwoC}{33}
+% SmolLM3-3B bottom-40 (both seeds): its own P2C top-8 are the untrained student's ranks (0-based). WALKTHROUGH/DISTILLATION.md:1106-1107; PLAN/DT-001-MISTILL.md:1026.
+\newcommand{\NMDBottomSmolOwnTopEightBaseRanks}{0--4, 6, 9 and 18}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. M -- result index
+% ---------------------------------------------------------------------------------------------------------------
+% One 150-note evaluation with M1 and LAS on an RTX PRO 6000, hours. PLAN/DT-001-MISTILL.md:1190.
+\newcommand{\NMDEvalHoursPerArm}{1--2}
+% Own-heads chain (attribution on 100 val traces, M4 at 150, read side) per SmolLM3-3B arm, hours. PLAN/DT-001-MISTILL.md:1187.
+\newcommand{\NMDOwnHeadsChainHoursSmol}{3.5}
+% Own-heads chain per Qwen3-4B arm, hours. PLAN/DT-001-MISTILL.md:1170.
+\newcommand{\NMDOwnHeadsChainHoursQwen}{7}
+% Teacher (Qwen3-14B) micro-F1 on the 100 validation notes with the shortlist (TR-007). WALKTHROUGH/DISTILLATION.md:198; PLAN/DT-000-BASELINES.md:143; LOGBOOK.md:4914.
+\newcommand{\NMDTeacherValMicroF}{0.199}
+% Retriever recall (K = 1000 + siblings of the top 200) on the 650-note distillation corpus (train + test). WALKTHROUGH/DISTILLATION.md:70; PLAN/DT-000-BASELINES.md:134.
+\newcommand{\NMDRetrieverRecallCorpus}{0.939}
+% Qwen3-4B MISTILL minus fp32 vanilla, seed-matched and pooled (450 note-pairs): M2 lift at P1, median per-note difference. WALKTHROUGH/DISTILLATION.md:853; PLAN/DT-001-MISTILL.md:659; LOGBOOK.md:2894.
+\newcommand{\NMDPoolQwenMistillVsVanillaMTwoPOneDelta}{+0.170}
+% The same: note-pairs higher. WALKTHROUGH/DISTILLATION.md:853; PLAN/DT-001-MISTILL.md:659; LOGBOOK.md:2894.
+\newcommand{\NMDPoolQwenMistillVsVanillaMTwoPOneHigher}{348}
+% The same: note-pairs lower. WALKTHROUGH/DISTILLATION.md:853; PLAN/DT-001-MISTILL.md:659; LOGBOOK.md:2894.
+\newcommand{\NMDPoolQwenMistillVsVanillaMTwoPOneLower}{102}
+% The same: sign test p. WALKTHROUGH/DISTILLATION.md:853; PLAN/DT-001-MISTILL.md:659; LOGBOOK.md:2894.
+\newcommand{\NMDPoolQwenMistillVsVanillaMTwoPOneP}{\ensuremath{2{\times}10^{-32}}}

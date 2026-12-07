@@ -1,0 +1,4 @@
+Withdrawn from box3's queue before they started (moved aside to ~/queue/withdrawn/ on the box; nothing of theirs ran there):
+- 02_tci_headroom_qwen17b.sh, 03_tci_fix_qwen17b.sh -- re-queued as box4 04_tci_headroom_qwen17b.sh (one step, null view built in), 2026-10-27 06:24
+- 05_eurlex_to_qwen17b_assay.sh -- re-queued as box6 01_eurlex_to_qwen17b_assay.sh, 2026-10-27 07:27
+box4 05_eurlex_trace_m1_students.sh was edited in the box queue before it started (Qwen3-4B removed: that run moved to box3 03); the copy here is the edited one.

@@ -1,0 +1,35 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. M matched-selection table (tab:app-matched). DT-003 A2: select_lambda.py --family on the seed-0 validation cells (DT-001/eval; REBUTTAL/A2/select_*.json,
+%% tie bands 0.004 = locked and 0.005 = sensitivity); test cells = the three seeds' 150-note test evaluations (read_dt.load_run) and M6-<arm>/ own-heads
+%% readouts (read_m4.py MEDIANS, read_mech.py M2); paired lines = the note-clustered m4_paired mirror (per-note mean of the three seed-pair differences;
+%% bootstrap over notes), checked against REBUTTAL/A2/m4_paired_M6_*.md; task = boot_corpus_f1.py (REBUTTAL/A2/boot_corpus_f1_a2.json).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}p{0.17\linewidth} p{0.22\linewidth} p{0.22\linewidth} p{0.37\linewidth}@{}}
+\toprule
+Quantity & \mistill{} ($\lambda$ 0.03, matched pick) & \randheads{} pool 0 ($\lambda$ 0.3, matched pick) & \mistill{} $-$ \randheads{} \\
+\midrule
+\multicolumn{4}{@{}p{0.98\linewidth}}{\textit{Selection on the 100 validation notes (seed 0): cells of the initial grid plus the one-step extension; $\star$ = the pick at the locked 0.004 band; $\dagger$ = the pick at the 0.005 sensitivity band}} \\
+validation \microf{} per $\lambda$ & 0.01: 0.127; 0.03: 0.140$\star$; 0.1: 0.136$^{\dagger}$; 0.3: 0.129 & 0.03: 0.121$^{\dagger}$; 0.1: 0.116; 0.3: 0.126$\star$; 1: 0.078 & --- \\
+validation M1 \Ptwoc{} per $\lambda$ & 0.01: 0.774; 0.03: 0.782$\star$; 0.1: 0.796$^{\dagger}$; 0.3: 0.803 & 0.03: 0.769$^{\dagger}$; 0.1: 0.762; 0.3: 0.747$\star$; 1: 0.705 & --- \\
+full-precision gap of the runner-up to the best cell & 0.0040204002 & 0.0041750956 & --- \\
+\midrule
+\multicolumn{4}{@{}p{0.98\linewidth}}{\textit{The six test cells at the picks (150 test notes; three seeds; per seed s0 / s1 / s2, then mean$\pm$sd over seeds)}} \\
+test \microf & 0.169 / 0.152 / 0.144\newline 0.155{\scriptsize$\pm$.013} & 0.126 / 0.124 / 0.121\newline 0.124{\scriptsize$\pm$.002} & corpus-level +0.032 [+0.019, +0.044]\newline per pair +0.043 [+0.020, +0.065]; +0.029 [+0.009, +0.049]; +0.023 [+0.001, +0.045] \\
+M1 \Ptwoc{} (notes with events) & 0.789 / 0.790 / 0.790\newline 0.790{\scriptsize$\pm$.001} & 0.750 / 0.752 / 0.752\newline 0.751{\scriptsize$\pm$.001} & --- \\
+own-heads \Ptwoc{} knock-in, $k=40$ (median; random floor) & 0.877 / 0.884 / 0.878\newline 0.880{\scriptsize$\pm$.004} (0.030) & 0.819 / 0.819 / 0.824\newline 0.821{\scriptsize$\pm$.003} (0.044) & --- \\
+\quad paired mean $\Delta$, note-clustered (150 notes) & --- & --- & +0.065 [+0.053, +0.077] (125/25, $p$ \ensuremath{3{\times}10^{-17}})\newline per pair: +0.062 [+0.049, +0.075]; +0.070 [+0.057, +0.083]; +0.063 [+0.049, +0.076] \\
+own-heads \Ptwoc{} knock-in, $k=8$ (median) & 0.569 / 0.576 / 0.562\newline 0.569{\scriptsize$\pm$.007} & 0.471 / 0.453 / 0.460\newline 0.461{\scriptsize$\pm$.009} & --- \\
+\quad paired mean $\Delta$, note-clustered & --- & --- & +0.114 [+0.104, +0.124] (148/2, $p$ \ensuremath{2{\times}10^{-41}})\newline per pair: +0.108 [+0.098, +0.119]; +0.120 [+0.110, +0.131]; +0.114 [+0.104, +0.125] \\
+own-heads \Pone{} knock-in, $k=40$ (median) & 0.952 / 0.954 / 0.955 & 0.961 / 0.965 / 0.964 & --- \\
+\quad paired mean $\Delta$, note-clustered & --- & --- & \ensuremath{-}0.011 [\ensuremath{-}0.014, \ensuremath{-}0.007] (43/107, $p$ \ensuremath{2{\times}10^{-7}})\newline per pair: \ensuremath{-}0.010 [\ensuremath{-}0.014, \ensuremath{-}0.007]; \ensuremath{-}0.012 [\ensuremath{-}0.016, \ensuremath{-}0.009]; \ensuremath{-}0.010 [\ensuremath{-}0.013, \ensuremath{-}0.006] \\
+M2 shortlist-region lift, own top-16 \Ptwoc{} heads (median; dimensionless) & 3.69 / 3.81 / 3.71\newline 3.73{\scriptsize$\pm$.06} & 3.79 / 3.83 / 3.78\newline 3.80{\scriptsize$\pm$.03} & --- \\
+\quad paired mean $\Delta$, note-clustered & --- & --- & \ensuremath{-}0.426 [\ensuremath{-}0.650, \ensuremath{-}0.261] (50/100, $p$ \ensuremath{5{\times}10^{-5}})\newline per pair: \ensuremath{-}0.429 [\ensuremath{-}0.661, \ensuremath{-}0.257]; \ensuremath{-}0.411 [\ensuremath{-}0.638, \ensuremath{-}0.247]; \ensuremath{-}0.438 [\ensuremath{-}0.659, \ensuremath{-}0.269] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

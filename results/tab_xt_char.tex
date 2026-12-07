@@ -1,0 +1,27 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-005 cross-task characterization: CAUSAL_{b1,conf}_P2C.json and READBACK_{b1,conf}_PAIRED.json per task; means with 95 % bootstraps over inputs
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+ & \genhead{EURLEX57K}{development} & \genhead{EURLEX57K}{fresh} & \genhead{BigCodeBench}{development} & \genhead{BigCodeBench}{fresh} \\
+\midrule
+inputs: screened / with P2C / evaluable & \NXTEurDevScreened / \NXTEurDevWithEvents / \NXTEurDevEvaluable & \NXTEurConfScreened / \NXTEurConfWithEvents / \NXTEurConfEvaluable & \NXTBcbDevScreened / \NXTBcbDevWithEvents / \NXTBcbDevEvaluable & \NXTBcbConfScreened / \NXTBcbConfWithEvents / \NXTBcbConfEvaluable \\
+P2C events: evaluable / all & \NXTEurDevEventsEvaluable / \NXTEurDevEvents & \NXTEurConfEventsEvaluable / \NXTEurConfEvents & \NXTBcbDevEventsEvaluable / \NXTBcbDevEvents & \NXTBcbConfEventsEvaluable / \NXTBcbConfEvents \\
+ranked top-40 recovery & \pci{\NXTEurDevRecMean}{\NXTEurDevRecLo}{\NXTEurDevRecHi} & \pci{\NXTEurConfRecMean}{\NXTEurConfRecLo}{\NXTEurConfRecHi} & \pci{\NXTBcbDevRecMean}{\NXTBcbDevRecLo}{\NXTBcbDevRecHi} & \pci{\NXTBcbConfRecMean}{\NXTBcbConfRecLo}{\NXTBcbConfRecHi} \\
+ranked $-$ random (paired per input) & \pci{\NXTEurDevDeltaMean}{\NXTEurDevDeltaLo}{\NXTEurDevDeltaHi} & \pci{\NXTEurConfDeltaMean}{\NXTEurConfDeltaLo}{\NXTEurConfDeltaHi} & \pci{\NXTBcbDevDeltaMean}{\NXTBcbDevDeltaLo}{\NXTBcbDevDeltaHi} & \pci{\NXTBcbConfDeltaMean}{\NXTBcbConfDeltaLo}{\NXTBcbConfDeltaHi} \\
+inputs ranked $>$ random / evaluable & \NXTEurDevAbove / \NXTEurDevEvaluable & \NXTEurConfAbove / \NXTEurConfEvaluable & \NXTBcbDevAbove / \NXTBcbDevEvaluable & \NXTBcbConfAbove / \NXTBcbConfEvaluable \\
+necessity: ranked / random & \NXTEurDevNecMean / \NXTEurDevNecRandMean & \NXTEurConfNecMean / \NXTEurConfNecRandMean & \NXTBcbDevNecMean / \NXTBcbDevNecRandMean & \NXTBcbConfNecMean / \NXTBcbConfNecRandMean \\
+ranked top-100 recovery, $k=100$ & --- & \NXTEurConfRecHundredMean & --- & \NXTBcbConfRecHundredMean \\
+read-back: top-40 $-$ random & \pci{\NXTEurDevRbRandMean}{\NXTEurDevRbRandLo}{\NXTEurDevRbRandHi} & \pci{\NXTEurConfRbRandMean}{\NXTEurConfRbRandLo}{\NXTEurConfRbRandHi} & \pci{\NXTBcbDevRbRandMean}{\NXTBcbDevRbRandLo}{\NXTBcbDevRbRandHi} & \pci{\NXTBcbConfRbRandMean}{\NXTBcbConfRbRandLo}{\NXTBcbConfRbRandHi} \\
+\quad inputs higher / $n$ & \NXTEurDevRbRandHigher / \NXTEurDevRbRandN & \NXTEurConfRbRandHigher / \NXTEurConfRbRandN & \NXTBcbDevRbRandHigher / \NXTBcbDevRbRandN & \NXTBcbConfRbRandHigher / \NXTBcbConfRbRandN \\
+read-back: top-40 $-$ bottom-40 & \pci{\NXTEurDevRbBottomMean}{\NXTEurDevRbBottomLo}{\NXTEurDevRbBottomHi} & \pci{\NXTEurConfRbBottomMean}{\NXTEurConfRbBottomLo}{\NXTEurConfRbBottomHi} & \pci{\NXTBcbDevRbBottomMean}{\NXTBcbDevRbBottomLo}{\NXTBcbDevRbBottomHi} & \pci{\NXTBcbConfRbBottomMean}{\NXTBcbConfRbBottomLo}{\NXTBcbConfRbBottomHi} \\
+\quad inputs higher / $n$ & \NXTEurDevRbBottomHigher / \NXTEurDevRbBottomN & \NXTEurConfRbBottomHigher / \NXTEurConfRbBottomN & \NXTBcbDevRbBottomHigher / \NXTBcbDevRbBottomN & \NXTBcbConfRbBottomHigher / \NXTBcbConfRbBottomN \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

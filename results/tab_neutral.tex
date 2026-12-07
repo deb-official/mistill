@@ -1,0 +1,31 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. B instruction-control table (tab:app-neutral). w36a_read.py; knock-in of HD-001's sets from REBUTTAL/W3.6/KI-A-orig (read_knockin.py --no-attr),
+%% the re-ranked sets from HD-A, HD-001's own cells on the same 30 notes from the HD-001-view30 symlink view; locus from read_locus.py on both.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l r cc cc c@{}}
+\toprule
+ & & \multicolumn{2}{c}{$k=8$} & \multicolumn{2}{c}{$k=40$} & original prompt, \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Event & events & recovery (random) & notes & recovery (random) & notes & same notes, $k=40$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{HD-001's original global sets knocked into the neutral-prompt traces (30 notes): recovery, median over notes (random-$k$); notes where global $>$ random}} \\
+\Pone & 599 & 0.66\,{\scriptsize(0.01)} & 30/30 & 0.89\,{\scriptsize(0.04)} & 30/30 & 0.88 \\
+\Ptwo & 1{,}366 & 0.48\,{\scriptsize(0.01)} & 30/30 & 0.80\,{\scriptsize(0.02)} & 30/30 & 0.78 \\
+\Ptwoc & 433 & 0.72\,{\scriptsize(0.00)} & 28/28 & 0.83\,{\scriptsize(0.01)} & 28/28 & 0.86 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Sets re-ranked on the neutral traces: overlap with HD-001's rankings, and their own knock-in at $k=40$}} \\
+\Pone &  & \multicolumn{2}{l}{top-40 shared 33/40; top-8 shared 7/8} & \multicolumn{2}{l}{knock-in $k=40$ 0.89\,{\scriptsize(0.04)}} & 0.88 \\
+\Ptwoc &  & \multicolumn{2}{l}{top-40 shared 31/40; top-8 shared 8/8} & \multicolumn{2}{l}{knock-in $k=40$ 0.90\,{\scriptsize(0.01)}} & 0.86 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Prose locus on the same 30 notes}} \\
+window share / inherited / probe failure &  & \multicolumn{2}{l}{neutral: 47\% / 17\% / 32\% (median $d$ 6)} & \multicolumn{3}{l}{original prompt: 38\% / 26\% / 33\% (median $d$ 7)} \\
+prose-time top-8 $\cap$ emission top-8 &  & \multicolumn{5}{l}{0 of 8 (HD-001: 0 of 8); 6 of the 8 prose-time heads are HD-001's} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

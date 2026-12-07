@@ -1,0 +1,531 @@
+{
+ "about": "DT-006 watcher config (re-read every poll; the live copy is ~/dt006_watch/config.json on AICR). Pre-registered reads: PLAN/DT-006-CODIESP.md \u00a76b / \u00a76c / \u00a77. DT-007 (2026-11-01): dt007* jobs (PLAN/DT-007-EXPLAIN.md \u00a74).",
+ "durable": "${AICR_DURABLE}",
+ "logs": "/scratch/$USER/mistill/slurmlogs",
+ "since": "2026-10-31T10:00:00",
+ "min_jobid": 1607300,
+ "name_allow": "^(cpt_Qwen3-4B__|cpe_Qwen3-4B__|dt006|pullsmol|pullrh|codiesp_mirror|dt007)",
+ "name_deny": "^(s1|ef8|fc8|rb2|dt006watch)",
+ "poll_s": 300,
+ "status_every_s": 10800,
+ "stall_min": 50,
+ "mem_warn_frac": 0.85,
+ "idle_exit_h": 6,
+ "device_mem_gib": {
+  "b200": 178.3,
+  "rtx": 95.0
+ },
+ "cells": {
+  "root": "DT-006/codiesp/pilot/runs",
+  "total_steps": 124,
+  "runs": [
+   "Qwen3-4B__mech_ce_l0.1__s0",
+   "Qwen3-4B__mech_ce_l0.1__s1",
+   "Qwen3-4B__vanilla_ce__s0",
+   "Qwen3-4B__vanilla_ce__s1",
+   "Qwen3-4B__mech_ce_randheads_pool0_l0.1__s0",
+   "Qwen3-4B__mech_ce_randheads_pool0_l0.1__s1",
+   "Qwen3-4B__mech_ce_randheads_lm0_l0.1__s0",
+   "Qwen3-4B__mech_ce_randheads_lm0_l0.1__s1"
+  ]
+ },
+ "eval_root": "DT-006/codiesp/pilot/eval",
+ "transfer_root": "DT-006/codiesp/transfer",
+ "xtask_root": "DT-006/xtask",
+ "families": [
+  {
+   "re": "^cpt_(?P<run>.+)$",
+   "kind": "train"
+  },
+  {
+   "re": "^cpe_(?P<run>.+)$",
+   "kind": "eval"
+  },
+  {
+   "re": "^dt006(txr|r_)",
+   "kind": "plain"
+  },
+  {
+   "re": "^dt006(mq|bcb|xt)",
+   "kind": "xtask"
+  },
+  {
+   "re": "^dt006(tx|mc|fp|gt|en|genEn|smol)",
+   "kind": "transfer"
+  },
+  {
+   "re": "^dt006_tr_en$",
+   "kind": "traces",
+   "dir": "DT-005/codiesp/TR-conf_en",
+   "n": 100,
+   "events": "DT-005/codiesp/EVENTS_conf_en_codiesp.json"
+  },
+  {
+   "re": "^dt006_conf_en$",
+   "kind": "manifest",
+   "path": "data/codiesp/screen/conf_en/manifest.jsonl",
+   "n": 100
+  },
+  {
+   "re": "^dt006_test250$",
+   "kind": "manifest",
+   "path": "data/codiesp/screen/test250/manifest.jsonl",
+   "n": 250
+  },
+  {
+   "re": "^(pull|dt006pull)",
+   "kind": "pull"
+  },
+  {
+   "re": "^dt007pull",
+   "kind": "pull"
+  },
+  {
+   "re": "^codiesp_mirror",
+   "kind": "mirror"
+  },
+  {
+   "re": "^dt007",
+   "kind": "plain"
+  }
+ ],
+ "arm_groups": {
+  "MECH10": [
+   "Qwen3-4B__mech__s0",
+   "Qwen3-4B__mech__s1",
+   "Qwen3-4B__mech__s2",
+   "Qwen3-4B__vanilla_bf16__s0",
+   "Qwen3-4B__vanilla_bf16__s1",
+   "Qwen3-4B__vanilla_bf16__s2",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s0",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s1",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s2",
+   "base-Qwen3-4B"
+  ],
+  "FP32_6": [
+   "Qwen3-4B__mech_fp32_l0.01__s0",
+   "Qwen3-4B__mech_fp32_l0.01__s1",
+   "Qwen3-4B__mech_fp32_l0.01__s2",
+   "Qwen3-4B__vanilla__s0",
+   "Qwen3-4B__vanilla__s1",
+   "Qwen3-4B__vanilla__s2"
+  ],
+  "TEST17": [
+   "teacher",
+   "base-Qwen3-4B",
+   "Qwen3-4B__mech__s0",
+   "Qwen3-4B__mech__s1",
+   "Qwen3-4B__mech__s2",
+   "Qwen3-4B__vanilla_bf16__s0",
+   "Qwen3-4B__vanilla_bf16__s1",
+   "Qwen3-4B__vanilla_bf16__s2",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s0",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s1",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s2",
+   "Qwen3-4B__mech_fp32_l0.01__s0",
+   "Qwen3-4B__mech_fp32_l0.01__s1",
+   "Qwen3-4B__mech_fp32_l0.01__s2",
+   "Qwen3-4B__vanilla__s0",
+   "Qwen3-4B__vanilla__s1",
+   "Qwen3-4B__vanilla__s2"
+  ],
+  "EN16": [
+   "base-Qwen3-4B",
+   "Qwen3-4B__mech__s0",
+   "Qwen3-4B__mech__s1",
+   "Qwen3-4B__mech__s2",
+   "Qwen3-4B__vanilla_bf16__s0",
+   "Qwen3-4B__vanilla_bf16__s1",
+   "Qwen3-4B__vanilla_bf16__s2",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s0",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s1",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s2",
+   "Qwen3-4B__mech_fp32_l0.01__s0",
+   "Qwen3-4B__mech_fp32_l0.01__s1",
+   "Qwen3-4B__mech_fp32_l0.01__s2",
+   "Qwen3-4B__vanilla__s0",
+   "Qwen3-4B__vanilla__s1",
+   "Qwen3-4B__vanilla__s2"
+  ],
+  "SMOL8": [
+   "base-SmolLM3-3B",
+   "SmolLM3-3B__mech__s0",
+   "SmolLM3-3B__mech__s1",
+   "SmolLM3-3B__mech__s2",
+   "SmolLM3-3B__vanilla_bf16__s0",
+   "SmolLM3-3B__vanilla__s0",
+   "SmolLM3-3B__vanilla__s1",
+   "SmolLM3-3B__mech_randheads_t1__s0"
+  ],
+  "PILOT6": [
+   "Qwen3-4B__mech_ce_l0.1__s0",
+   "Qwen3-4B__mech_ce_l0.1__s1",
+   "Qwen3-4B__vanilla_ce__s0",
+   "Qwen3-4B__vanilla_ce__s1",
+   "Qwen3-4B__mech_ce_randheads_pool0_l0.1__s0",
+   "Qwen3-4B__mech_ce_randheads_pool0_l0.1__s1"
+  ],
+  "DT007B": [
+   "Qwen3-4B__mech__s0",
+   "Qwen3-4B__mech__s1",
+   "Qwen3-4B__mech__s2",
+   "Qwen3-4B__mech_fp32_l0.01__s0",
+   "Qwen3-4B__mech_fp32_l0.01__s1",
+   "Qwen3-4B__mech_fp32_l0.01__s2",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s0",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s1",
+   "Qwen3-4B__mech_randheads_pool0_l0.3__s2",
+   "Qwen3-4B__vanilla__s0",
+   "Qwen3-4B__vanilla__s1",
+   "Qwen3-4B__vanilla__s2",
+   "Qwen3-4B__vanilla_bf16__s0",
+   "Qwen3-4B__vanilla_bf16__s1",
+   "Qwen3-4B__vanilla_bf16__s2",
+   "base-Qwen3-4B",
+   "Qwen3-4B__mech_nowindow_t1__s0",
+   "teacher"
+  ]
+ },
+ "reads": {
+  "6b_conf": {
+   "desc": "\u00a76b item 1 + 2: conf replication at k = 40 and k = 8 (TRANSFER_RESULT_conf_k40 / _conf_k8)",
+   "root": "DT-006/codiesp/transfer",
+   "arms": "MECH10",
+   "files": [
+    "CAUSAL-conf_P2C.json"
+   ]
+  },
+  "6b_fp32": {
+   "desc": "\u00a76b item 3: the fp32 arms' mechanism half on b1 and conf (rerun the b1 / conf reads under new names)",
+   "root": "DT-006/codiesp/transfer",
+   "arms": "FP32_6",
+   "files": [
+    "CAUSAL-b1_P2C.json",
+    "CAUSAL-conf_P2C.json"
+   ]
+  },
+  "6b_test250": {
+   "desc": "\u00a76b item 4: the 250-document test batch (NATIVE_test250 from the teacher row, then TRANSFER_RESULT_test250)",
+   "root": "DT-006/codiesp/transfer",
+   "arms": "TEST17",
+   "records": [
+    [
+     "GEN-test250",
+     250
+    ]
+   ]
+  },
+  "6c_en_mech": {
+   "desc": "\u00a76c item 3: own-heads knock-in on the English conf_en (XTASK_conf_en)",
+   "root": "DT-006/codiesp/transfer",
+   "arms": "MECH10",
+   "files": [
+    "CAUSAL-conf_en_P2C.json"
+   ]
+  },
+  "6c_en_gen": {
+   "desc": "\u00a76c item 3 task half: generations on conf_en (+ the teacher's TR-conf_en)",
+   "root": "DT-006/codiesp/transfer",
+   "arms": "EN16",
+   "records": [
+    [
+     "GEN-conf_en",
+     100
+    ]
+   ],
+   "extra_records": [
+    [
+     "DT-005/codiesp/TR-conf_en/examples",
+     100
+    ]
+   ]
+  },
+  "6c_musique": {
+   "desc": "\u00a76c item 2a: own-heads P2 recovery on MuSiQue mq_rank (XTASK_musique)",
+   "root": "DT-006/xtask/musique",
+   "arms": "MECH10",
+   "files": [
+    "CAUSAL-assess_P2.json"
+   ]
+  },
+  "6c_bcb": {
+   "desc": "\u00a76c item 2b: own-heads P2C recovery on programming b1 (XTASK_bigcodebench)",
+   "root": "DT-006/xtask/bigcodebench",
+   "arms": "MECH10",
+   "files": [
+    "CAUSAL-assess_P2C.json"
+   ]
+  },
+  "6c_smol": {
+   "desc": "\u00a76c item 1: SmolLM3 family on CodiEsp b1 + conf (XTASK_smol_b1 / _conf)",
+   "root": "DT-006/codiesp/transfer",
+   "arms": "SMOL8",
+   "files": [
+    "CAUSAL-b1_P2C.json",
+    "CAUSAL-conf_P2C.json"
+   ],
+   "records": [
+    [
+     "GEN-conf",
+     100
+    ]
+   ]
+  },
+  "pilot": {
+   "desc": "\u00a77: the six pilot evaluations (read trajectories first, then codiesp_pilot_compare.py)",
+   "root": "DT-006/codiesp/pilot/eval",
+   "arms": "PILOT6",
+   "files": [
+    "CAUSAL-b1_P2C.json",
+    "HD-rank-b0/head_sets_contrast_trace.json"
+   ],
+   "records": [
+    [
+     "GEN-conf",
+     100
+    ]
+   ]
+  },
+  "smol_smoke": {
+   "desc": "SmolLM3 smoke (base-SmolLM3-3B gen + mech): check the token-mode events by content before the dependents reach their mech step",
+   "root": "DT-006/codiesp/transfer",
+   "arms": [
+    "base-SmolLM3-3B"
+   ],
+   "files": [
+    "CAUSAL-b1_P2C.json"
+   ],
+   "records": [
+    [
+     "GEN-conf",
+     100
+    ]
+   ]
+  },
+  "6b_reads_out": {
+   "desc": "\u00a76b reads 1-3 written (job dt006txr_6b): write the robustness reading",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "TRANSFER_RESULT_conf_k40.json",
+    "TRANSFER_RESULT_conf_k8.json",
+    "TRANSFER_RESULT_b1_k40_fp32.json",
+    "TRANSFER_RESULT_b1_k8_fp32.json"
+   ]
+  },
+  "6c_en_task_out": {
+   "desc": "\u00a76c item 3 task half written (TRANSFER_RESULT_conf_en, job dt006txr_en)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "NATIVE_conf_en.json",
+    "TRANSFER_RESULT_conf_en.json"
+   ]
+  },
+  "6b_test250_out": {
+   "desc": "\u00a76b item 4 written (TRANSFER_RESULT_test250, job dt006txr_t250)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "NATIVE_test250.json",
+    "TRANSFER_RESULT_test250.json"
+   ]
+  },
+  "6c_out_musique": {
+   "desc": "\u00a76c read written: XTASK_musique (k = 40 + k = 8)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "XTASK_musique.json",
+    "XTASK_musique_k8.json"
+   ]
+  },
+  "6c_out_bigcodebench": {
+   "desc": "\u00a76c read written: XTASK_bigcodebench (k = 40 + k = 8)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "XTASK_bigcodebench.json",
+    "XTASK_bigcodebench_k8.json"
+   ]
+  },
+  "6c_out_conf_en": {
+   "desc": "\u00a76c read written: XTASK_conf_en (k = 40 + k = 8)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "XTASK_conf_en.json",
+    "XTASK_conf_en_k8.json"
+   ]
+  },
+  "6c_out_smol_b1": {
+   "desc": "\u00a76c read written: XTASK_smol_b1 (k = 40 + k = 8)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "XTASK_smol_b1.json",
+    "XTASK_smol_b1_k8.json"
+   ]
+  },
+  "6c_out_smol_conf": {
+   "desc": "\u00a76c read written: XTASK_smol_conf (k = 40 + k = 8)",
+   "root": "DT-006",
+   "arms": [
+    "codiesp"
+   ],
+   "files": [
+    "XTASK_smol_conf.json",
+    "XTASK_smol_conf_k8.json"
+   ]
+  },
+  "lm_read_out": {
+   "desc": "the layer-matched random control read (LM_RESULT, job dt006r_lm)",
+   "root": "DT-006/codiesp",
+   "arms": [
+    "pilot"
+   ],
+   "files": [
+    "LM_RESULT.json"
+   ]
+  },
+  "7B_conf": {
+   "desc": "DT-007 \u00a74 Stage B on conf: every model's evidence-heads pass complete (B_RESULT_conf)",
+   "root": "DT-007/B",
+   "arms": "DT007B",
+   "files": [
+    "conf/DONE"
+   ]
+  },
+  "7B_b1": {
+   "desc": "DT-007 \u00a74 Stage B on b1 (the replication): every model's pass complete (B_RESULT_b1)",
+   "root": "DT-007/B",
+   "arms": "DT007B",
+   "files": [
+    "b1/DONE"
+   ]
+  },
+  "7B2": {
+   "desc": "DT-007 \u00a74b Stage B2 on test250: every model's own-heads pass complete (B2_RESULT_test250)",
+   "root": "DT-007/B2",
+   "arms": "DT007B",
+   "files": [
+    "test250/DONE"
+   ]
+  },
+  "7B2ph": {
+   "desc": "DT-007 \u00a74b item 7: the per-head pass complete on test250",
+   "root": "DT-007/B2ph",
+   "arms": "DT007B",
+   "files": [
+    "test250/DONE"
+   ]
+  },
+  "7B2rank": {
+   "desc": "DT-007 \u00a74b item 2: the no-window student's own CodiEsp ranking (an input of the B2 lock)",
+   "root": "DT-007/B2/own_rank",
+   "arms": [
+    "Qwen3-4B__mech_nowindow_t1__s0"
+   ],
+   "files": [
+    "HD-rank-b0/head_sets_contrast_trace.json"
+   ]
+  },
+  "7B2smoke": {
+   "desc": "DT-007 B2 pooled smoke done (MISTILL s0 + teacher, 2 test250 documents) -- check by content, then lock",
+   "root": "DT-007/B2_smoke",
+   "arms": [
+    "Qwen3-4B__mech__s0",
+    "teacher"
+   ],
+   "files": [
+    "test250/ce00001_S0004-06142005000900014-1.json"
+   ]
+  },
+  "7B2phsmoke": {
+   "desc": "DT-007 B2 per-head smoke done (2 test250 documents) -- check by content",
+   "root": "DT-007/B2ph_smoke",
+   "arms": [
+    "Qwen3-4B__mech__s0",
+    "teacher"
+   ],
+   "files": [
+    "test250/ce00001_S0004-06142005000900014-1.npz"
+   ]
+  },
+  "7D1smoke": {
+   "desc": "DT-007 D1 smoke done (MISTILL s0 + teacher, 2 test250 documents) -- check by content, then lock",
+   "root": "DT-007/D1_smoke",
+   "arms": [
+    "Qwen3-4B__mech__s0",
+    "teacher"
+   ],
+   "files": [
+    "test250/ce00001_S0004-06142005000900014-1.json"
+   ]
+  },
+  "7D1": {
+   "desc": "DT-007 \u00a76a Stage D1 on test250: every model's deletion pass complete (D1_RESULT_test250)",
+   "root": "DT-007/D1",
+   "arms": "DT007B",
+   "files": [
+    "test250/DONE"
+   ]
+  },
+  "7Egen": {
+   "desc": "DT-007 \u00a77 Stage E: the teacher's MDACE traces packed (PACK_SUMMARY.json) -- check counts, then the smoke / lock",
+   "root": "DT-007/E/teacher",
+   "arms": [
+    "GEN-mdace"
+   ],
+   "files": [
+    "PACK_SUMMARY.json"
+   ]
+  },
+  "7Esmoke": {
+   "desc": "DT-007 Stage E smoke done (MISTILL s0 + teacher, both passes, a few MDACE inputs) -- check by content (no values read), then lock",
+   "root": "DT-007/E_smoke/D1",
+   "arms": [
+    "Qwen3-4B__mech__s0",
+    "teacher"
+   ],
+   "files": [
+    "mdace/DONE"
+   ]
+  },
+  "7E_b2": {
+   "desc": "DT-007 \u00a77 Stage E: every model's E-B2 (attention) pass on MDACE complete",
+   "root": "DT-007/E/B2",
+   "arms": "DT007B",
+   "files": [
+    "mdace/DONE"
+   ]
+  },
+  "7E_d1": {
+   "desc": "DT-007 \u00a77 Stage E: every model's E-D1 (deletion) pass on MDACE complete -> read_e.sbatch",
+   "root": "DT-007/E/D1",
+   "arms": "DT007B",
+   "files": [
+    "mdace/DONE"
+   ]
+  }
+ },
+ "xtask_expect_attr": {
+  "_comment": "inputs with events on the same teacher traces: DT-004 HD-S on mq_rank 90 / 102; DT-005 HD-rank-b02 97 / 100",
+  "musique": 90,
+  "bigcodebench": 97
+ }
+}

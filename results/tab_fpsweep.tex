@@ -1,0 +1,38 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. H fp32 lambda sweep (tab:app-fpsweep). Val cells: DT-001/eval/Qwen3-4B__mech_fp32_l<L>__s0 and __mech_fp32__s0_val
+%% (read_dt.load_run); test cells: the _test evals (lambda 0.1: the submitted fp32 MISTILL seed 0); task delta: read_dt.py paired vs the three
+%% fp32 CoT-KD seeds (seed-averaged per note); own heads: M6-<arm>/ via read_m4.py / read_mech.py; paired lines: the note-clustered
+%% m4_paired mirror against fp32 CoT-KD seeds 0-2 (median; notes higher/lower; sign test). Rank of L35H26: HD-S-<arm>/head_sets_contrast.json.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l ccccc@{}}
+\toprule
+$\lambda_{\mathrm{P1}}=\lambda_{\mathrm{P2}}$ & 0.01 (ext.) & 0.03 & 0.1 (submitted) & 0.3 & 1 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Selection on the 100 validation notes (one seed)}} \\
+\microf & 0.183 & 0.181 & 0.146 & 0.131 & 0.061 \\
+M1 \Ptwoc & 0.801 & 0.795 & 0.779 & 0.762 & 0.728 \\
+valid / cap & 0.85 / 0.15 & 0.85 / 0.15 & 0.85 / 0.15 & 0.82 / 0.18 & 0.66 / 0.34 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{150 test notes (not used for selection)}} \\
+\microf & 0.177 & 0.203 & 0.161 & 0.144 & 0.073 \\
+$\Delta$ \microf{} vs fp32 \vanillakd{} [95\% CI] & \pci{\ensuremath{-}0.013}{\ensuremath{-}0.028}{+0.002} & \pci{+0.016}{\ensuremath{-}0.002}{+0.035} & \pci{\ensuremath{-}0.024}{\ensuremath{-}0.039}{\ensuremath{-}0.009} & \pci{\ensuremath{-}0.046}{\ensuremath{-}0.065}{\ensuremath{-}0.027} & \pci{\ensuremath{-}0.107}{\ensuremath{-}0.125}{\ensuremath{-}0.088} \\
+M1 \Ptwoc & 0.800 & 0.797 & 0.778 & 0.756 & 0.721 \\
+valid / cap & 0.82 / 0.18 & 0.83 / 0.17 & 0.89 / 0.11 & 0.80 / 0.20 & 0.65 / 0.35 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Own heads (150 test notes; median over notes, random floor in parentheses)}} \\
+\Ptwoc{} knock-in, $k=40$ & 0.892\,{\scriptsize(0.032)} & 0.888\,{\scriptsize(0.029)} & 0.870\,{\scriptsize(0.022)} & 0.643\,{\scriptsize(0.027)} & 0.632\,{\scriptsize(0.020)} \\
+\quad vs fp32 \vanillakd{} s0--2, note-clustered & \genstackiii{+0.032}{113/37}{$p$ \ensuremath{4{\times}10^{-10}}} & \genstackiii{+0.028}{104/46}{$p$ \ensuremath{2{\times}10^{-6}}} & \genstackiii{+0.001}{77/73}{$p$ 0.81} & \genstackiii{\ensuremath{-}0.214}{7/143}{$p$ \ensuremath{4{\times}10^{-34}}} & \genstackiii{\ensuremath{-}0.219}{8/141}{$p$ \ensuremath{10^{-32}}} \\
+\Ptwoc{} knock-in, $k=8$ & 0.133\,{\scriptsize(0.009)} & 0.528\,{\scriptsize(0.010)} & 0.186\,{\scriptsize(0.011)} & 0.187\,{\scriptsize(0.010)} & 0.155\,{\scriptsize(0.009)} \\
+\quad vs fp32 \vanillakd{} s0--2, note-clustered & \genstackiii{\ensuremath{-}0.398}{0/150}{$p$ \ensuremath{10^{-45}}} & \genstackiii{+0.003}{81/69}{$p$ 0.37} & \genstackiii{\ensuremath{-}0.350}{0/150}{$p$ \ensuremath{10^{-45}}} & \genstackiii{\ensuremath{-}0.337}{0/150}{$p$ \ensuremath{10^{-45}}} & \genstackiii{\ensuremath{-}0.370}{0/149}{$p$ \ensuremath{3{\times}10^{-45}}} \\
+\quad rank of \head{35}{26} in the own ranking & 12 & 7 & 11 & 1{,}128 & 1{,}131 \\
+\Pone{} knock-in, $k=40$ / $k=8$ & 0.949 / 0.725 & 0.951 / 0.728 & 0.949 / 0.730 & 0.958 / 0.779 & 0.969 / 0.809 \\
+M2 lift, \Ptwoc{} / \Pone & 3.48\,{\scriptsize(1.41)} / 2.40\,{\scriptsize(0.71)} & 2.70\,{\scriptsize(1.44)} / 2.28\,{\scriptsize(0.78)} & 3.00\,{\scriptsize(1.76)} / 2.63\,{\scriptsize(1.12)} & 3.12\,{\scriptsize(1.60)} / 3.01\,{\scriptsize(1.13)} & 3.61\,{\scriptsize(1.37)} / 3.73\,{\scriptsize(1.06)} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

@@ -1,0 +1,41 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Table 2 (tab:main). read_dt.py over every complete 150-note test evaluation (DT-000/eval + DT-001/eval): mean over
+%% seeds with the between-seed sd inline; single-seed rows carry \seedmark{1}. The run named
+%% SmolLM3-3B__opd is GOLD (6,144-token cap). \vanillakd{} rows are DT-000's fp32-master runs; (bf16) rows train
+%% --bf16-params like MISTILL. Pending cells are \TODORESULT; --- = not measured by design (task-only run).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c cccc c cc c@{}}
+\toprule
+ & & \multicolumn{4}{c}{external (task)} & & \multicolumn{2}{c}{fidelity} & mech. \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-9}\cmidrule(lr){10-10}
+ & & \multicolumn{3}{c}{\textsf{F1}} & & & & & \\
+\cmidrule(lr){3-5}
+Arm & Seeds & \textsf{micro} & \textsf{macro} & \textsf{tail} & \pspfifteen & valid & \ppl & \las & \genhead{M1}{\Ptwoc} \\
+\midrule
+\multicolumn{10}{@{}l}{\qwenfour} \\
+Base\seedmark{1} & 1 & 0.104 & 0.036 & 0.029 & 0.074 & 0.987 & 1.749 & 0.093 & 0.759 \\
+\vanillakd{} (bf16) & 3 & 0.143{\scriptsize$\pm$.007} & 0.051{\scriptsize$\pm$.002} & 0.041{\scriptsize$\pm$.001} & 0.101{\scriptsize$\pm$.003} & 0.898{\scriptsize$\pm$.010} & 1.581{\scriptsize$\pm$.002} & 0.183{\scriptsize$\pm$.008} & 0.773{\scriptsize$\pm$.000} \\
+\mistill{} (bf16) & 3 & 0.149{\scriptsize$\pm$.002} & 0.054{\scriptsize$\pm$.002} & 0.043{\scriptsize$\pm$.002} & 0.108{\scriptsize$\pm$.006} & 0.893{\scriptsize$\pm$.012} & 1.590{\scriptsize$\pm$.001} & 0.192{\scriptsize$\pm$.008} & 0.803{\scriptsize$\pm$.001} \\
+\opd{} (bf16)\seedmark{1} & 1 & 0.179 & 0.068 & 0.063 & 0.131 & 0.973 & 1.638 & 0.229 & 0.770 \\
+\vanillakd{} (fp32) & 3 & 0.187{\scriptsize$\pm$.007} & 0.072{\scriptsize$\pm$.005} & 0.059{\scriptsize$\pm$.010} & 0.138{\scriptsize$\pm$.005} & 0.824{\scriptsize$\pm$.028} & 1.516{\scriptsize$\pm$.002} & 0.267{\scriptsize$\pm$.004} & 0.791{\scriptsize$\pm$.002} \\
+\featkd{} (fp32) & 3 & 0.153{\scriptsize$\pm$.010} & 0.054{\scriptsize$\pm$.006} & 0.042{\scriptsize$\pm$.003} & 0.104{\scriptsize$\pm$.008} & 0.780{\scriptsize$\pm$.046} & 1.586{\scriptsize$\pm$.004} & 0.213{\scriptsize$\pm$.017} & 0.771{\scriptsize$\pm$.003} \\
+\distillm{} (fp32)\seedmark{1} & 1 & 0.187 & 0.067 & 0.050 & 0.139 & 0.880 & 1.556 & 0.271 & 0.788 \\
+\mistill{} (fp32, $\lambda$ 0.1) & 3 & 0.165{\scriptsize$\pm$.004} & 0.059{\scriptsize$\pm$.005} & 0.046{\scriptsize$\pm$.005} & 0.115{\scriptsize$\pm$.003} & 0.824{\scriptsize$\pm$.054} & 1.524{\scriptsize$\pm$.001} & 0.228{\scriptsize$\pm$.014} & 0.779{\scriptsize$\pm$.001} \\
+\mistill{} (fp32, $\lambda$ 0.01) & 3 & 0.176{\scriptsize$\pm$.009} & 0.062{\scriptsize$\pm$.006} & 0.047{\scriptsize$\pm$.006} & 0.127{\scriptsize$\pm$.009} & 0.833{\scriptsize$\pm$.013} & 1.516{\scriptsize$\pm$.001} & 0.251{\scriptsize$\pm$.022} & 0.797{\scriptsize$\pm$.002} \\
+\midrule
+\multicolumn{10}{@{}l}{\smol} \\
+Base\seedmark{1} & 1 & 0.003 & 0.002 & 0.000 & 0.002 & 0.153 & 1.947 & \ensuremath{-}0.019 & 0.721 \\
+\vanillakd{} (bf16)\seedmark{1} & 1 & 0.055 & 0.016 & 0.009 & 0.031 & 0.380 & 1.703 & 0.081 & 0.756 \\
+\mistill{} (bf16) & 3 & 0.046{\scriptsize$\pm$.013} & 0.015{\scriptsize$\pm$.005} & 0.007{\scriptsize$\pm$.004} & 0.027{\scriptsize$\pm$.008} & 0.289{\scriptsize$\pm$.027} & 1.708{\scriptsize$\pm$.001} & 0.075{\scriptsize$\pm$.010} & 0.740{\scriptsize$\pm$.001} \\
+\gold{} (bf16; 6{,}144 cap)\seedmark{1} & 1 & 0.000 & 0.000 & 0.000 & 0.000 & 0.613 & 2.132 & \ensuremath{-}0.051 & 0.732 \\
+\vanillakd{} (fp32) & 2 & 0.130{\scriptsize$\pm$.025} & 0.048{\scriptsize$\pm$.002} & 0.027{\scriptsize$\pm$.012} & 0.085{\scriptsize$\pm$.022} & 0.547{\scriptsize$\pm$.066} & 1.621{\scriptsize$\pm$.001} & 0.226{\scriptsize$\pm$.016} & 0.787{\scriptsize$\pm$.002} \\
+\featkd{} (fp32)\seedmark{1} & 1 & 0.062 & 0.023 & 0.012 & 0.040 & 0.360 & 1.760 & 0.117 & 0.746 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

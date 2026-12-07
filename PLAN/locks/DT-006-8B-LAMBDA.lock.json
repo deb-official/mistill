@@ -1,0 +1,69 @@
+{
+ "fixed_at": "2026-11-08T14:46:46-0500",
+ "fixed_by": "the assistant on the author's decision (2026-11-08 ≈ 14:30 EST: 'start the lambda reselection for 8B'; clusters only; nothing posted, no paper change); reading in stamp reviews/results/DT-006-8B-lambda.md, written before this lock and before any job",
+ "role": "DT-006 Stage 1b-λ: re-select λ for the Qwen3-8B student by the paper's pre-registered rule (App. M.2 / DT-001 §3: bf16 line, seed 0, grid {0.03, 0.1, 0.3}, validation micro-F1 on the 100 val notes, 0.004 tie band broken by M1 P2C, one boundary cell outward at an edge; no test sweep), then the own-heads primary at the pick vs CoT-KD-8B s0",
+ "code_commit": "840ca51",
+ "code_sha256": {
+  "scripts/dt006/stage1b_8b_lambda_explorer.sh": "b089c47828124fc35c8977d659200722109d5374b58397ef0034413cd473198e",
+  "scripts/dt006/stage1_8b_s1_explorer.sh": "79f93389bd698ee803ab0a772ba63fc752f011e727a3d3830bd32c5128457fdb",
+  "slurm/dt_train.sbatch": "2ded69b1a74fafe47ce035ba752396bbf9a0384652602a72bc99802632d3015e",
+  "slurm/dt_train_body.sh": "844b07a98b01f922d913d4f366b1fedfeb333b572486880609e2ab5cbb616e16",
+  "scripts/train_student.py": "75c6029684216bdc0b1f23156ef9f7216f7d370974d39e4cc026f8116b6b3098",
+  "slurm/dt_eval.sbatch": "e3c65951cb0a615606f40f6d614e43fd70c1982b66c653c82ee16dd3b267b31d",
+  "slurm/dt_eval_body.sh": "194c09f56a0d22f3a0b10496708f219bdf23d7b2bfafba277b0e29ab17137f08",
+  "scripts/eval_student.py": "d7883c00b53f7f052372a95d2875e2aab52730136a1d63b780600816777eff51",
+  "scripts/eval_mechanism.py": "3645592edd19adb7ef3f0f63fcdf8943c14b2dfbce956fd1c3ca8058e040d0e7",
+  "scripts/select_lambda.py": "78a0704a16df91dc5186d8ea87d1b52c147c7f2de5c15126efd7cea14dc77286",
+  "slurm/hd001_attribute.sbatch": "c39554e80b261ee30ca7677d8969ed62de71165a8c062913604b3ebb74a19ac1",
+  "slurm/hd001_knockin.sbatch": "d3d4275d4f87b1a5362a33912e7416f952a20f0c07e5f628c191f2da3ae444af",
+  "slurm/hd001_readout.aicr.sbatch": "78ec9eed26bb780839a8125069cfa073d38b54c2574ddec3e74fc85b7c766a1c",
+  "slurm/hd001_knockin_readout.aicr.sbatch": "db61220542b9df04e81ce9a9d8f222a8fe83916d54806f4fdf12262142c4bbd6",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/read_knockin.py": "d925d403d0c0f09e7be065e5e4f5183e31bac13931da412e42da0968c64a9f15",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "scripts/read_m4.py": "79487e4fd416257d0c56695f68fb0ecc6c0e139c82e74a577933a60e5bde4a20",
+  "scripts/dt006/stage1b_8b_lambda_aicr.sh": "b5d155a76cae34f2cf6e90b3ca7b010ceda2f648529404f6fac17969ac369a56"
+ },
+ "inputs_sha256_or_size (Explorer ${EXPLORER_DURABLE})": {
+  "artifacts/HD-S-Qwen3-8B/head_sets_contrast.json": "968a137aff0c669ce58e543d022d909d54cc7bfd12e6f9329867d887292ce948",
+  "data/mimic4/dtk/manifest.jsonl": "fe34f0dde2ef6f1486dafe7e6d6eef619104a20e6ee103e1621bdce7519c1945",
+  "models/Qwen3-8B/config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "artifacts/DT-001/targets_mech_dtk": "493 .mech.pt files, 1369384061 bytes",
+  "artifacts/DT-000/targets_dtk": "639 entries, 829524818 bytes",
+  "artifacts/DT-001/runs/Qwen3-8B__vanilla_bf16__s0/final (CoT-KD-8B s0, the primary's comparator)": "config.json 7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3; safetensors 16381517208 bytes",
+  "artifacts/DT-001/runs/Qwen3-8B__mech_l0.1__s0/final (the grid's 0.1 cell, Stage 1)": "config.json 7cf938b85d4ae96333912c11455965738591ef625b9d1bb88842d9a0602359e3; safetensors 16381517208 bytes"
+ },
+ "cells": {
+  "grid": [
+   "Qwen3-8B__mech_l0.03__s0",
+   "Qwen3-8B__mech_l0.1__s0 (exists)",
+   "Qwen3-8B__mech_l0.3__s0"
+  ],
+  "boundary_trained_ahead_entered_only_if_the_rule_calls": [
+   "Qwen3-8B__mech_l0.01__s0",
+   "Qwen3-8B__mech_l1__s0"
+  ],
+  "validation_eval_dirs": "artifacts/DT-001/eval/<cell>_val (SPLIT=val FORCE_M1=1 THINKING=1 YARN_FACTOR=2.0 SRC_DATA=tr006k SRC_RUN=TR-007; vLLM backend required)",
+  "selection_reader": "python scripts/select_lambda.py --eval-dir artifacts/DT-001/eval --student Qwen3-8B --family mech --seed 0 --json <memo input>",
+  "primary": "m4_paired.py --prefix M6- --kind P2C --k 40 --min-range 1.0 --cluster-notes --pairs Qwen3-8B__mech_l<λ*>__s0:Qwen3-8B__vanilla_bf16__s0 (detected iff the interval lies above zero)"
+ },
+ "hosts": "training: Explorer multigpu (one H200 per cell, 10-h jobs) with an AICR b200-devel racing copy if its queue allows (first finished checkpoint is used, the other cancelled); validation evals: Explorer gpu partition (envs/opd vLLM 0.29) or AICR rtx-devel; own-heads chain: where the picked checkpoint lives",
+ "amendment_1": "2026-11-08T14:49:55-0500: AICR racing copies of the four cells added (the author: Explorer fairshare may be poor); launcher scripts/dt006/stage1b_8b_lambda_aicr.sh hashed above, written before its submission; AICR inputs verified present (head sets, mech targets 493, Qwen3-8B, CoT-KD-8B s0 and mech_l0.1 s0 finals); race rule: first `done` wins, the other copy cancelled and renamed _race_<host>",
+ "amendment_2": "2026-11-08T17:20:44-0500: validation_eval_dirs corrected to SRC_DATA=tr006k SRC_RUN=TR-007 (the 100 validation notes = the tr006k ranking set with the TR-007 teacher traces, as in DT-001 §3 and slurm/dt_eval_body.sh's note; the 4B grid's validation cells draw 100/100 ids from tr006k). dtk/TR-008 is the test source and its manifest has no validation rows: the first smoke (Explorer 11735521) exited on 0 examples for that reason. Transcription error in the memo and this lock; the selection rule, cells, code hashes and inputs are unchanged.",
+ "amendment_3": {
+  "fixed_at": "2026-11-08T20:05:55-0500",
+  "why": "written and hashed BEFORE the λ pick is known",
+  "own_heads_chain_on_the_pick": "scripts/dt006/s8b_lambda_ownheads_submit.sh -> s8b_lambda_ownheads.sbatch: one arm over NGPU H200s (default 4, Explorer gpu partition), lane k on GPU k % NGPU, SHARD=k/(NGPU*LPG), LPG 2 (HD-S) / 3 (M4); BODY, data, flags, env and readouts are Stage 1b's (s8b_ownheads_pair.sbatch, hashed for the comparison; hd001_* bodies and readouts hashed above). Each note is computed by one lane on one H200, so the layout cannot change a number. λ* = 0.1 -> nothing runs (outcome B).",
+  "validation_eval_acceptance": "a validation score enters select_lambda.py only when scripts/dt006/verify_val_icd.py passes (ids once in predictions / gen_meta / generations, seeds = 0 + index, decoding exact incl. YaRN 2.0 and vllm, no fallback line in the job's .out/.err, M1 P2C present); the λ 0.1 cell passed 2026-11-08 19:5x",
+  "boundary_val_evals": "a boundary cell's _val dir is created only after the three-cell grid's pick sits on that edge (select_lambda.py folds every _val dir into the grid)",
+  "checkpoint_transfer": "a cell trained first on AICR is relayed to Explorer (the eval host) with per-chunk sha256 equal to the AICR chunk hash, then whole-file + small-file sha256; TRANSFER.json in the run dir records size + sha256; done written last",
+  "sha256": {
+   "scripts/dt006/s8b_lambda_ownheads.sbatch": "a612c5939c310457bfdaaa93439c703403eb1ff333c8f2c4b85c78769d049dc1",
+   "scripts/dt006/s8b_lambda_ownheads_submit.sh": "f853f686627c46b44f31bd1e3d37c2a2bead237a063f2df001771c238db5e43c",
+   "scripts/dt006/verify_val_icd.py": "5eca130d001061fa2451f99505953208fc1668da026fc4829a1fc7c62e0fbff4",
+   "scripts/dt006/s8b_ownheads_pair.sbatch": "84c4f07bfee90963748538b9303904d6d11bfcf6fd40c6e0a490b32d895e8aa0"
+  }
+ }
+}

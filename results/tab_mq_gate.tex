@@ -1,0 +1,20 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. MQ teacher-gate table (tab:app-mq-gate). Recorded = the pinned reader (read_ef --task musique, ef_common.clustered_summary); sensitivity = gate_weighting_sensitivity.py from the
+%% same stored per-pair values (gate_read/prefill_weighting.json). Both intervals reach 0; neither weighting was chosen by its outcome.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}p{0.34\linewidth} p{0.33\linewidth} p{0.33\linewidth}@{}}
+\toprule
+Teacher-gate contrast (\NMQPairs{} pairs / \NMQPairGroups{} groups) & recorded: equal-group mean, bootstrap over groups & sensitivity: equal-pair mean, groups resampled \\
+\midrule
+clean $P$ (prerequisite $\ge 0.30$) & \pci{\NMQGateCleanPMean}{\NMQGateCleanPLo}{\NMQGateCleanPHi} & \NMQGateCleanPPair \\
+$E_P$ = $P_{\mathrm{sham}} - P_{\mathrm{target}}$ & \pci{\NMQGateEPMean}{\NMQGateEPLo}{\NMQGateEPHi} & \pci{\NMQGatePairEPMean}{\NMQGatePairEPLo}{\NMQGatePairEPHi} \\
+$E_P^{\mathrm{rand}}$ = mean $P_{\mathrm{random}} - P_{\mathrm{target}}$ & \pci{\NMQGateEPRandMean}{\NMQGateEPRandLo}{\NMQGateEPRandHi} & \pci{\NMQGatePairEPRandMean}{\NMQGatePairEPRandLo}{\NMQGatePairEPRandHi} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

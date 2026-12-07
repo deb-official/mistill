@@ -1,0 +1,31 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-006 zero-shot transfer, the contrasts: TRANSFER_RESULT*.json (codiesp_transfer_read.py) and XTASK_*.json (xtask_read.py); means over documents with 95 % bootstraps over documents, n = the comparison's common support
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\providecommand{\genwrapl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\#2\end{tabular}}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l c r c c r c@{}}
+\toprule
+ & & \multicolumn{3}{c}{\mistill{} $-$ \vanillakd{}} & \multicolumn{2}{c}{\mistill{} $-$ \randheads{}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+setting & $k$ & $n$ & mean [95\% CI] & docs $+$\,/\,$-$ & $n$ & mean [95\% CI] \\
+\midrule
+\multicolumn{7}{@{}l}{\qwenfour{} students: three seeds per arm, seed-paired} \\
+CodiEsp-D b1 & 40 & \NZsBoneMcN & \pci{\NZsBoneMcMean}{\NZsBoneMcLo}{\NZsBoneMcHi} & \NZsBoneMcAbove{} / \NZsBoneMcBelow & \NZsBoneMrN & \pci{\NZsBoneMrMean}{\NZsBoneMrLo}{\NZsBoneMrHi} \\
+\genwrapl{CodiEsp-D conf}{(fresh)} & 40 & \NZsConfMcN & \pci{\NZsConfMcMean}{\NZsConfMcLo}{\NZsConfMcHi} & \NZsConfMcAbove{} / \NZsConfMcBelow & \NZsConfMrN & \pci{\NZsConfMrMean}{\NZsConfMrLo}{\NZsConfMrHi} \\
+\genwrapl{conf, English}{machine translation} & 40 & \NZsEnMcN & \pci{\NZsEnMcMean}{\NZsEnMcLo}{\NZsEnMcHi} & \NZsEnMcAbove{} / \NZsEnMcBelow & \NZsEnMrN & \pci{\NZsEnMrMean}{\NZsEnMrLo}{\NZsEnMrHi} \\
+\midrule
+CodiEsp-D b1 & 8 & \NZsBoneKeightMcN & \pci{\NZsBoneKeightMcMean}{\NZsBoneKeightMcLo}{\NZsBoneKeightMcHi} & \NZsBoneKeightMcAbove{} / \NZsBoneKeightMcBelow & \NZsBoneKeightMrN & \pci{\NZsBoneKeightMrMean}{\NZsBoneKeightMrLo}{\NZsBoneKeightMrHi} \\
+\genwrapl{CodiEsp-D conf}{(fresh)} & 8 & \NZsConfKeightMcN & \pci{\NZsConfKeightMcMean}{\NZsConfKeightMcLo}{\NZsConfKeightMcHi} & \NZsConfKeightMcAbove{} / \NZsConfKeightMcBelow & \NZsConfKeightMrN & \pci{\NZsConfKeightMrMean}{\NZsConfKeightMrLo}{\NZsConfKeightMrHi} \\
+\genwrapl{conf, English}{machine translation} & 8 & \NZsEnKeightMcN & \pci{\NZsEnKeightMcMean}{\NZsEnKeightMcLo}{\NZsEnKeightMcHi} & \NZsEnKeightMcAbove{} / \NZsEnKeightMcBelow & \NZsEnKeightMrN & \pci{\NZsEnKeightMrMean}{\NZsEnKeightMrLo}{\NZsEnKeightMrHi} \\
+\midrule
+\genwrapl{MuSiQue-Ans}{answer events} & 40 & \NZsMqMcN & \pci{\NZsMqMcMean}{\NZsMqMcLo}{\NZsMqMcHi} & \NZsMqMcAbove{} / \NZsMqMcBelow & \NZsMqMrN & \pci{\NZsMqMrMean}{\NZsMqMrLo}{\NZsMqMrHi} \\
+\midrule
+\multicolumn{7}{@{}l}{\smol{} students: \mistill{} three seeds; \vanillakd{}, \randheads{} one run each; unpaired} \\
+CodiEsp-D b1 & 40 & \NZsSmolBoneMcN & \pci{\NZsSmolBoneMcMean}{\NZsSmolBoneMcLo}{\NZsSmolBoneMcHi} & \NZsSmolBoneMcAbove{} / \NZsSmolBoneMcBelow & \NZsSmolBoneMrN & \pci{\NZsSmolBoneMrMean}{\NZsSmolBoneMrLo}{\NZsSmolBoneMrHi} \\
+\genwrapl{CodiEsp-D conf}{(fresh)} & 40 & \NZsSmolConfMcN & \pci{\NZsSmolConfMcMean}{\NZsSmolConfMcLo}{\NZsSmolConfMcHi} & \NZsSmolConfMcAbove{} / \NZsSmolConfMcBelow & \NZsSmolConfMrN & \pci{\NZsSmolConfMrMean}{\NZsSmolConfMrLo}{\NZsSmolConfMrHi} \\
+\bottomrule
+\end{tabular}

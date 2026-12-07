@@ -1,0 +1,11 @@
+{
+ "amendment": 2,
+ "created_at": "2026-10-26T11:34:56-0400",
+ "code_commit": "38f59062637d3ad75d0b6e8cc7ec54cd1c01a61d",
+ "note": "Stage 8 teacher-gate launcher, pinned before any gate output",
+ "base_lock_sha256": "18172a199c74dd080b02c3a7513f26235f0140f5feddc42b95cafea99e80afc1",
+ "code_sha256": {
+  "scripts/dt004/dt004_gate.sbatch": "f428fdb5c66b54367baa0b3855a65acb10dc0475604b3c7c42dce59572f6d607",
+  "scripts/dt004/dt004_calibrate.sbatch": "188be6d60a8bd2d3e90a2614c04a67522d10e10d3e9b49438330cda7c6dd7ae7"
+ }
+}

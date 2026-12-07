@@ -1,0 +1,58 @@
+{
+ "fixed_at": "2026-10-28T08:14:38-0400",
+ "written_by": "scripts/dt005/pilot_lock.py",
+ "code_commit": "332216ae24edd0fa4e3db244c176550008ff452c",
+ "code_sha256": {
+  "scripts/train_student.py": "75c6029684216bdc0b1f23156ef9f7216f7d370974d39e4cc026f8116b6b3098",
+  "scripts/dt005/pilot_train.sbatch": "d3f5828457f5bbcff59e10b6785dd44e4e809df1703b3e54c941e922d16387b1",
+  "scripts/dt005/pilot_chain.sbatch": "ea839da21bd2775137c9e14515f9d9ce075e6c92f82c7ffafd54754e952ebb7f",
+  "scripts/dt005/pilot_eval.sbatch": "17893ff8a362c2fbec5b9d973c9a40c75127d1778209414e65e7bded5557dc4a",
+  "scripts/dt005/pilot_compare.py": "e9c350668c4493f7015d3a57694fac3367358ceb7a4a21d4fefa874b7050a69a",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/eval_mechanism.py": "3645592edd19adb7ef3f0f63fcdf8943c14b2dfbce956fd1c3ca8058e040d0e7",
+  "scripts/vllm_generate.py": "7e4c448d20afb45a18ba91676c5a6ceab7c1aa2c61a38c82ed175b46dcdbfabe",
+  "scripts/dt005/null_view.py": "a191e79de8250d4916f03c2cceedb7206d1d5fe05895895dedb430a885789702",
+  "scripts/dt005/screen_causal_read.py": "7829478c5ee4968072340ce488f4e8cfba518335f62bb42798b034dc0e57c5e0",
+  "scripts/dt005/pack_screen.py": "a98d60e75a63906b2d83fcdd56ebbfac780d1efb41f0244d0dcb860f5b4aed79",
+  "scripts/dt005/bcb/exec_runs.sh": "8cbe79cdcece070e3214936c7078f06e1ec0c7ae328b223b22fcafae24092486",
+  "scripts/dt005/bcb/exec_generated.py": "c907c2c6f55a5c52d7b890c0426cc482045c94d65d8adccf2c856722a3622790",
+  "scripts/dt005/bcb/run_generated.py": "e7cf4f164909d4af298557504a1f359b1778a7bb36f75f56a8cf4ecad8265f6b",
+  "scripts/dt005/bcb/sandbox.sh": "77be759715e1ee3bc692599db1a5cc38d7c67d7f4e97eeeeb33ee2d6e5dbc419",
+  "src/mistill/tasks/bigcodebench.py": "348046b63c02ada37235ea198bc5971eb64f65f8c195bd08c89f67927503fca0",
+  "src/mistill/metrics.py": "0bd29047033fc2a65c80016c3e60c23b260834d5e54a77e5b228eb27821a56e0"
+ },
+ "files": {
+  "DT-005/pilot/pools/mistill_hd.json": "de7192fde00daee1d454181d35a4e11ef10f26099c4c254b265ab29fee2dd9d8",
+  "DT-005/pilot/pools/randheads_pool0.json": "47f1529029f2586ebb71f693339b6f0980bafdf41626c636a502a9aacd2f8a4e",
+  "DT-005/pilot/targets_mech_train2k/no_events.json": "06f038d2539c06316b709e8f451ed0dcb72fdc00e32a934f76f515ea492c4e55",
+  "DT-005/pilot/targets_mech_train2k/mech_config.json": "4b1730ffa74a06acab520c8257c49ff218698190b7e74b6dda0688637182c934",
+  "DT-005/pilot/targets_train2k.LISTING.txt": "4d9c9a7c9580ad01b9820a012f93153ec49f20f5cefa2d11d402f332c0772580",
+  "DT-005/pilot/targets_mech_train2k.LISTING.txt": "bbc603a6568c2ccf719768666ded7b042976a2037b129a7267d3e98f4f6a3af8",
+  "DT-005/pilot/TR-train2k/PACK.json": "3fa4150e35108289905a037f4909dd461de968eda70af2cdabd3b066ca98aaf3",
+  "../data/bigcodebench/kodcode/train2k/manifest.jsonl": "5b377e53d84400307d6c0875877aa69291b77e7bf9e6d14c106e0a3ff36e8571"
+ },
+ "thresholds": {
+  "file": "DT-005/pilot/THRESHOLDS.json",
+  "sha256": "ef2f8f18d8674f24920d02dd8f3b137fa1c49ede526aeb6a4bfb4c938f4eff50",
+  "fixed_at": "2026-10-28T13:37:55-0400"
+ },
+ "amendments": [
+  {
+   "n": 1,
+   "at": "2026-10-28T13:43:06-0400",
+   "decided_by": "Debjyoti Saharoy (author)",
+   "applied_by": "the assistant",
+   "file": "scripts/dt005/pilot_compare.py",
+   "sha256_before": "f74c920304b125e15ca3a029ee917df973a1f51ce2d747815b0faf282f46ea90",
+   "sha256_after": "e9c350668c4493f7015d3a57694fac3367358ceb7a4a21d4fefa874b7050a69a",
+   "commit_before": "a7cf0ce",
+   "commit_after": "a2fd9b2",
+   "reason": "passed() counted a run's pass@1 as available once any task had a sandbox result and scored every other task 0; it now requires a terminal sandbox outcome for every expected task, else the pass@1 gate is not computed",
+   "before_any_outcome": true,
+   "verified_unchanged": "18 other code files, 8 artifacts",
+   "original_lock": "DT-005/pilot/ARTIFACTS.lock.v1.json"
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+% Hand-maintained numbers that mistill/scripts/paper_numbers.py does not produce (sections/generated/numbers.tex
+% has every other result number). One macro per number, named \NM<CamelCase>. Each is preceded by its source:
+% the line in the mistill walkthroughs (repo 3b1318b, the commit numbers.tex was generated from) and, where
+% known, the underlying artifact or log. If the pipeline later emits one of these, switch the prose to the
+% pipeline macro and delete the entry here.
+
+% ---------------------------------------------------------------------------------------------------------------
+% Sec. 2 (setup) -- HD-001, TR-006
+% ---------------------------------------------------------------------------------------------------------------
+% Teacher (Qwen3-14B) micro-F1 on the 100 characterization traces, full 5,651-code inventory in the prompt (TR-006).
+% Teacher micro-F1 over all 100 TR-006 traces, recomputed 2026-09-24 from artifacts/TR-006/examples/*/record.json
+% (pred vs gold, micro-averaged): 0.168 (P 0.246, R 0.128); the earlier 0.170 was the 70-trace TR-006 subset.
+\newcommand{\NMTeacherMicroFFullInventory}{0.168}
+% Attribution-patching fidelity, self-test (one note, ten chapter decisions, exact patching of all 1,600 heads):
+% Pearson with the exact effect, all heads, detached-graph hook (the hook used at the code token).
+% WALKTHROUGH/CHARACTERIZATION.md:241 (first-order column); summary at :1239.
+\newcommand{\NMAttrPearsonAllDetached}{0.36}
+% The same, heads whose exact effect is above noise, detached-graph hook. WALKTHROUGH/CHARACTERIZATION.md:242.
+\newcommand{\NMAttrPearsonAboveNoiseDetached}{0.47}
+% The same self-test with the graph intact (the hook used at the locus), all heads. WALKTHROUGH/CHARACTERIZATION.md:250.
+\newcommand{\NMAttrPearsonAllIntact}{0.84}
+% The same, graph intact, above-noise heads. WALKTHROUGH/CHARACTERIZATION.md:250 ("0.85 on above-noise heads").
+\newcommand{\NMAttrPearsonAboveNoiseIntact}{0.85}
+% Forward-pass noise floor: s.d. of the margin over six identical single-token forwards (nats).
+% WALKTHROUGH/CHARACTERIZATION.md:319; also :1121, :1241.
+\newcommand{\NMNoiseFloorNats}{0.046}
+% All-heads knock-in minus clean margin, median over events (nats), every event kind.
+% WALKTHROUGH/CHARACTERIZATION.md:299; artifacts/HD-001/KNOCKIN.log ("ceiling: ... median +0.000 [p10 +0.00, p90 +0.00]").
+\newcommand{\NMKnockinCeilingDiff}{0.000}
+% Raw ranking procedure at NULL events: BH (q = 0.05) positive discoveries.
+% WALKTHROUGH/CHARACTERIZATION.md:502; artifacts/HD-001/READOUT.log:101 ("BH discoveries at q=0.05: positive 309, negative 282").
+\newcommand{\NMNullRawBhPos}{309}
+% The same, negative discoveries. WALKTHROUGH/CHARACTERIZATION.md:502-503; artifacts/HD-001/READOUT.log:101.
+\newcommand{\NMNullRawBhNeg}{282}
+% Calibrated contrast I_c = I - I_NULL, one half of the NULL events against the other: BH discoveries (0 positive, 0 negative).
+% WALKTHROUGH/CHARACTERIZATION.md:511-514; PHASE_TABLE.log (clusters only, per :1210).
+\newcommand{\NMNullSplitBhDiscoveries}{0}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Sec. 3.1 / 3.3 / 3.4 -- HD-001
+% ---------------------------------------------------------------------------------------------------------------
+% Top-40 knock-in, global set vs the note's own ranking, characters and contrastive decisions: largest gap
+% (P2 0.786 vs 0.823 = 0.037; P2C 0.849 vs 0.870 = 0.021).
+% WALKTHROUGH/CHARACTERIZATION.md:628-629 ("knock-in within 0.04 of the note's own ranking"); artifacts/HD-001/faithfulness2.json (knockin["40"]).
+\newcommand{\NMKiOwnGapTopForty}{0.04}
+% L30H11 at P2C events: notes on which its share on the near-miss's earlier mentions exceeds its share on the code's own (of 92).
+% WALKTHROUGH/CHARACTERIZATION.md:867 ("91 / 92 notes"), :876 (per-note count; not in the local readside.json / READSIDE.log).
+\newcommand{\NMLThirtyHElevenSiblingOverOwnNotes}{91}
+% Pass A: emission-time global top-16 mean-ablated at the probe-suffix positions only: share of the forced margin
+% destroyed, median over notes. WALKTHROUGH/CHARACTERIZATION.md:967; artifacts/HD-001/locus.json
+% faithfulness.all.emis_top16_suf.median = 1.0096.
+\newcommand{\NMLocusEmissionSufKSixteen}{1.01}
+% Pass B: global prose-time top-16 mean-ablated at the probe-suffix positions only, median over notes.
+% WALKTHROUGH/CHARACTERIZATION.md:983; artifacts/HD-001/locus_sets.json necessity.all.prose_top16_suf.median = 0.4804.
+\newcommand{\NMLocusProseSufKSixteen}{0.48}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Sec. 4.2 (setup) -- RT-003, TR-007
+% ---------------------------------------------------------------------------------------------------------------
+% Retriever (RT-003, K = 1000 + siblings of the top-200) macro recall on the 100 validation (characterization) notes.
+% WALKTHROUGH/DISTILLATION.md:69; LOGBOOK.md:1203, :1208 (tr006k, macro recall 0.903).
+\newcommand{\NMRetrieverRecallVal}{0.903}
+% The same on the 150 TEST notes. WALKTHROUGH/DISTILLATION.md:70 ("test split 0.936"); LOGBOOK.md:1209
+% ("dtk (650; train 0.941 / test 0.936)"). NB 0.939 at DISTILLATION.md:70 is the 650-note corpus (train + test).
+\newcommand{\NMRetrieverRecallTest}{0.936}
+% Teacher (Qwen3-14B) micro-F1 with the shortlist in the prompt, 150 test notes. WALKTHROUGH/DISTILLATION.md:198.
+\newcommand{\NMTeacherShortlistTestMicroF}{0.227}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Sec. 4.3-4.5 -- DT-001
+% ---------------------------------------------------------------------------------------------------------------
+% M1 P2C, MISTILL - bf16 vanilla on Qwen3-4B, per note, pooled over the three seed pairs (scripts/pilot_compare.py
+% pooled): note-pairs with MISTILL higher (348 higher / 29 lower).
+% WALKTHROUGH/DISTILLATION.md:1204-1206; LOGBOOK.md:1695-1696.
+\newcommand{\NMPoolQwenMOnePTwoCVsVanillaBfHigher}{348}
+% The same comparison: note-pairs entering the M1 P2C test (notes with teacher P2C events, 147 of 150, x 3 seed pairs;
+% pilot_compare.py keeps a note-pair only when both arms have P2C margins). Not printed for the bf16 comparison
+% (DISTILLATION.md:1204 gives 450 note-pairs for the task); the same denominator as every other Qwen3-4B M1 pooling:
+% WALKTHROUGH/DISTILLATION.md:539 ("241 of 441"), LOGBOOK.md:3417 ("441 note-pairs (notes with events in every phase)").
+\newcommand{\NMPoolQwenMOnePTwoCVsVanillaBfN}{441}
+% Undistilled Qwen3-4B P2C knock-in at its own top-40 as a share of the teacher's (HD-002): 0.788 / 0.847 = 0.930.
+% WALKTHROUGH/DISTILLATION.md:54, :643, :1090 ("93% of the teacher"); the two values at :571 and :589
+% (= \NOwnQwenBasePTwoCKiForty, \NOwnTeacherPTwoCKiForty); CHARACTERIZATION.md:1062.
+\newcommand{\NMQwenBasePctTeacher}{93\%}
+% MISTILL's three Qwen3-4B seeds, P2C M4 knock-in at the own top-40 (medians 0.873 / 0.870 / 0.874): max - min.
+% WALKTHROUGH/DISTILLATION.md:601 ("within 0.004"), :1007 ("Mech seed band (0.004 on Qwen3-4B)"), :1009 (0.870-0.874);
+% the seed values are \NOwnQwenMistillSZeroPTwoCKiForty / SOne / STwo.
+\newcommand{\NMQwenMistillSeedSpreadPTwoC}{0.004}
+% Own causally ranked top-40 after training shared with the untrained student's top-40: range over all 29 arms read
+% (10 SmolLM3-3B, 19 Qwen3-4B, controls and vanilla at both precisions included), every phase. WALKTHROUGH/DISTILLATION.md:1128-1129;
+% the four bf16 vanilla arms (added 2026-09-25) share 35/30/35, 35/30/35, 35/31/35 (Qwen s0-s2) and 38/31/36 (SmolLM3) at P1/P2/P2C.
+\newcommand{\NMCarrierOverlapRange}{27--38}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Sec. 4.6 (Wikipedia; compiled only under \wikitrue)
+% ---------------------------------------------------------------------------------------------------------------
+% LF-WikiSeeAlso-320K dense retriever (gte-large, labels as title + recovered lead paragraph, "hybrid"): recall@20,000
+% on 2,000 held-out tst queries (RT-002). Not in either walkthrough: LOGBOOK.md:1061, :1076; artifacts/RT-002/results.json.
+\newcommand{\NMWikiRecallTwentyK}{0.957}

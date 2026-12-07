@@ -1,0 +1,18 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Table 6 (tab:events-app). Counts and median margins (nats): HD-001/READOUT.log audit block (read_readout.py);
+%% faithfulness-pass counts: HD-001/faithfulness2.json n_events / n_notes (P2 <= 50 per note, P2C <= 40, seeded).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Event & Decision & \genhead{Events}{(100 traces)} & \genhead{Faithfulness}{pass (notes)} & \genhead{Median}{margin} \\
+\midrule
+\Pone & chapter letter (region of the label space) & 2{,}064 & 2{,}064 (100) & +6.02 \\
+\Ptwo & each character (code within the prefix) & 7{,}688 & 4{,}587 (100) & +2.76 \\
+\Ptwoc & character diverging from a named sibling & 3{,}855 & 1{,}959 (92) & +3.38 \\
+\Pnull & prose position, random target (calibration) & 2{,}000 & --- & \ensuremath{-}4.95 \\
+\bottomrule
+\end{tabular}

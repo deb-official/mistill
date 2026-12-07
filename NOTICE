@@ -1,0 +1,14 @@
+MISTILL
+Copyright 2026 Debjyoti Saha Roy
+
+Licensed under the Apache License, Version 2.0 (LICENSE). Two pieces of third-party code keep their own licences:
+
+- src/mistill/distillm2.py re-expresses the DistiLLM-2 objective (Ko et al., ICML 2025) from
+  https://github.com/jongwooko/distillm-2, src/distillm_trainer.py at commit fe4cf9bfbb4f83219dd1d69219800164b59685fa,
+  a file distributed under the Apache License, Version 2.0 (Copyright 2023 The HuggingFace Team).
+
+- The MuSiQue answer metric in src/mistill/metrics.py (qa_normalize, qa_em, qa_f1, qa_em_f1) is ported from, and
+  tests/vendor/musique_answer_official.py reproduces, metrics/answer.py of https://github.com/StonyBrookNLP/musique,
+  licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/); that code is mostly taken from the SQuAD tools of AllenNLP
+  (https://github.com/allenai/allennlp, Apache License, Version 2.0).

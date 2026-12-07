@@ -1,0 +1,28 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% DT-005 programming pilot: PILOT_RESULT.json (pilot_compare.py); the author's thresholds from THRESHOLDS.json
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l l c c c c l@{}}
+\toprule
+Readout & Contrast & \genhead{seed-averaged}{median} & \genhead{mean}{95\,\% group bootstrap} & \genhead{seed 0 / seed 1}{medians} & \genhead{inputs}{above / $n$} & Threshold \\
+\midrule
+\Ptwoc{} $k=40$ & \mistill{} $-$ \vanillakd{} & \NXTPilotPtwocKfortyMcMed & \pci{\NXTPilotPtwocKfortyMcMean}{\NXTPilotPtwocKfortyMcLo}{\NXTPilotPtwocKfortyMcHi} & \NXTPilotPtwocKfortyMcSZeroMed / \NXTPilotPtwocKfortyMcSOneMed & \NXTPilotPtwocKfortyMcAbove / \NXTPilotPtwocKfortyMcN & $\ge$ \NXTPilotPrimaryMin: \NXTPilotMeaningful \\
+\Ptwoc{} $k=40$ & \mistill{} $-$ \randheads{} & \NXTPilotPtwocKfortyMrMed & \pci{\NXTPilotPtwocKfortyMrMean}{\NXTPilotPtwocKfortyMrLo}{\NXTPilotPtwocKfortyMrHi} & \NXTPilotPtwocKfortyMrSZeroMed / \NXTPilotPtwocKfortyMrSOneMed & \NXTPilotPtwocKfortyMrAbove / \NXTPilotPtwocKfortyMrN & $\ge$ \NXTPilotVsRandomMin \\
+\Ptwoc{} $k=40$ & \randheads{} $-$ \vanillakd{} & \NXTPilotPtwocKfortyRcMed & \pci{\NXTPilotPtwocKfortyRcMean}{\NXTPilotPtwocKfortyRcLo}{\NXTPilotPtwocKfortyRcHi} & \NXTPilotPtwocKfortyRcSZeroMed / \NXTPilotPtwocKfortyRcSOneMed & \NXTPilotPtwocKfortyRcAbove / \NXTPilotPtwocKfortyRcN & --- \\
+\Ptwoc{} $k=29$ & \mistill{} $-$ \vanillakd{} & \NXTPilotPtwocKtwonineMcMed & \pci{\NXTPilotPtwocKtwonineMcMean}{\NXTPilotPtwocKtwonineMcLo}{\NXTPilotPtwocKtwonineMcHi} & \NXTPilotPtwocKtwonineMcSZeroMed / \NXTPilotPtwocKtwonineMcSOneMed & \NXTPilotPtwocKtwonineMcAbove / \NXTPilotPtwocKtwonineMcN & sensitivity \\
+\Ptwoc{} $k=29$ & \mistill{} $-$ \randheads{} & \NXTPilotPtwocKtwonineMrMed & \pci{\NXTPilotPtwocKtwonineMrMean}{\NXTPilotPtwocKtwonineMrLo}{\NXTPilotPtwocKtwonineMrHi} & \NXTPilotPtwocKtwonineMrSZeroMed / \NXTPilotPtwocKtwonineMrSOneMed & \NXTPilotPtwocKtwonineMrAbove / \NXTPilotPtwocKtwonineMrN & sensitivity \\
+\Ptwoc{} $k=29$ & \randheads{} $-$ \vanillakd{} & \NXTPilotPtwocKtwonineRcMed & \pci{\NXTPilotPtwocKtwonineRcMean}{\NXTPilotPtwocKtwonineRcLo}{\NXTPilotPtwocKtwonineRcHi} & \NXTPilotPtwocKtwonineRcSZeroMed / \NXTPilotPtwocKtwonineRcSOneMed & \NXTPilotPtwocKtwonineRcAbove / \NXTPilotPtwocKtwonineRcN & sensitivity \\
+\midrule
+raw gain (nats), $k=40$ & \mistill{} $-$ \vanillakd{} & \NXTPilotRawKfortyMcMed & \pci{\NXTPilotRawKfortyMcMean}{\NXTPilotRawKfortyMcLo}{\NXTPilotRawKfortyMcHi} & \NXTPilotRawKfortyMcSZeroMed / \NXTPilotRawKfortyMcSOneMed & --- & --- \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{pass@1 on the \NXTPilotPassMcN{} development tasks (\NXTPilotPassGroups{} groups); seed columns: mean pass-rate changes}} \\
+pass@1 & \mistill{} $-$ \vanillakd{} & --- & \pci{\NXTPilotPassMcMean}{\NXTPilotPassMcLo}{\NXTPilotPassMcHi} & \NXTPilotPassMcSZeroMean / \NXTPilotPassMcSOneMean & --- & $\ge$ \NXTPilotPassFloor: \NXTPilotAcceptable{} (point) \\
+pass@1 & \mistill{} $-$ \randheads{} & --- & \pci{\NXTPilotPassMrMean}{\NXTPilotPassMrLo}{\NXTPilotPassMrHi} & \NXTPilotPassMrSZeroMean / \NXTPilotPassMrSOneMean & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

@@ -1,0 +1,69 @@
+{
+ "campaign": "DT-008",
+ "what": "SmolLM3-3B RandBoth (random heads at random positions), tier-1 size: the fourth cell of the positions x heads square on the student where the recovery must be built",
+ "locked": "2026-11-16T04:09:24-0500",
+ "code_commit_at_lock": "0ed751b7cd6106ef3822efeaed438b2d1f0920b8",
+ "code_sha256": {
+  "scripts/train_student.py": "75c6029684216bdc0b1f23156ef9f7216f7d370974d39e4cc026f8116b6b3098",
+  "src/mistill/mech.py": "fcefe2508d75d32c3f045abb5236739f23c0af2dce4e0f2445ad1f215c812cbe",
+  "src/mistill/targets.py": "0d9ec2184d2364d9be0dac700373f5d950eef4135e2ce2bb637234799c8098bf",
+  "slurm/dt001_grid.sh": "ef430f6870ee669ba5cde969a4c34963b3c98a46ad6ab1bc003e4930720e9103",
+  "slurm/dt_train.sbatch": "2ded69b1a74fafe47ce035ba752396bbf9a0384652602a72bc99802632d3015e",
+  "slurm/dt_train_body.sh": "844b07a98b01f922d913d4f366b1fedfeb333b572486880609e2ab5cbb616e16",
+  "slurm/dt_eval.sbatch": "e3c65951cb0a615606f40f6d614e43fd70c1982b66c653c82ee16dd3b267b31d",
+  "slurm/dt_eval_body.sh": "194c09f56a0d22f3a0b10496708f219bdf23d7b2bfafba277b0e29ab17137f08",
+  "slurm/dt001_s6_arm.sbatch": "23c42a643f1eadab509b0bfb1653fe8c13d9563fcf442c6c1e7fb9b07afed866",
+  "slurm/lambda_dt001_chain.sh": "176f444dd7fe004e1d9c07186d63217d557b5970dcbe26a894b132e1ac63ac7e",
+  "slurm/hd001_attribute.sbatch": "c39554e80b261ee30ca7677d8969ed62de71165a8c062913604b3ebb74a19ac1",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "scripts/read_m4.py": "79487e4fd416257d0c56695f68fb0ecc6c0e139c82e74a577933a60e5bde4a20",
+  "scripts/read_ablations.sh": "7474fa01d4ce433cdbcb2708c71213aed41452c645ef33e662470870c0553ccf"
+ },
+ "arms": {
+  "primary": {
+   "run": "SmolLM3-3B__mech_randboth_t1__s0",
+   "seed": 0,
+   "pool_seed": "= seed (0): the pool of SmolLM3-3B__mech_randheads_t1__s0"
+  },
+  "replicate": {
+   "run": "SmolLM3-3B__mech_randboth_t1__s1",
+   "seed": 1,
+   "pool_seed": "= seed (1): another pool, other positions, other data order"
+  }
+ },
+ "flags": "--arm mech --terms attn,inter --write-norm znote --probe-mode answer --lambda-p1 0.1 --lambda-p2 0.1 --heads random --positions random; epochs 2, global batch 8, bf16 params, kl-mode uld, yarn 1.0, k 40, all 493 training notes",
+ "launcher": "STUDENT=SmolLM3-3B MODE=ablations ARMS=randboth NAME_SUFFIX=_t1 TRAIN_LIMIT= LP1=0.1 LP2=0.1 EVAL_ON=test SEEDS='0 1' bash slurm/dt001_grid.sh",
+ "inputs_explorer": {
+  "student_head_sets (HD-S-SmolLM3-3B/head_sets_contrast.json)": "dd4382939121b4b4e7522da48bcd2c73d0f800178223601d070ff1d9211c1e41",
+  "mech_targets (DT-001/targets_mech_dtk)": {
+   "n": 493,
+   "listing_sha256_16": "d13588d1b8630f82",
+   "bytes": 1369384061
+  },
+  "model (models/SmolLM3-3B/config.json)": "c72b1031274ff4626e434d0019e88e95a767460135db9ee492eb80652b786af1"
+ },
+ "reference_cells_explorer (M6-SmolLM3-3B__<arm>/faithfulness2.json)": {
+  "base": "c8527306d73a579b3b9924b9d426ccc7d48b41791a0c01f9eff5e018566af6ac",
+  "mech__s0": "ba01f1ef0fc04e5ce6777c89d878f98757c3069f8cd154642d9bbb83c93f396c",
+  "mech__s1": "5543da943dafb09c65733cb2eb5571c5382688b8860696bc8ff51aed2d4ad3ef",
+  "mech__s2": "f1c52d843e615c5ef074b3baa0b365ae949cb21019a7ebd3fce272f5805b9240",
+  "mech_randheads_t1__s0": "6e29e98098fa30455c731c3ef50267475b98c03575d68a697bf0860e89b8336d",
+  "mech_randpos_t1__s0": "61ddec369c2ab56846b4f678e582f47bcce7878bd1d6342f48b3cc9309c8a600",
+  "vanilla_bf16__s0": "6404ef4f8f291327155b690ead812d1c187dd49105a94e335babbbc459c97b09",
+  "vanilla__s0": "197671427a03cbff556a508f4ec1200e198260e4d05c52625f7727099b0eb80a",
+  "vanilla__s1": "1ce703a315a8c76a261568715778803a16a46dcdcefadf618aba6dc3f235431d",
+  "mech_bottom_t1__s0": "6401e51c23027bb2107aae6e05280addc7d7bb29a6838a91efbf9ec739de1482",
+  "mech_bottom_t1__s1": "97ac9ee1f65616cde2f431a258d4a8e2f8459b1e63cc7c15d86ef8bb06ebde7a",
+  "mech_k8_t1__s0": "595793c355e4816f6f12573438a36fd1b0467b3e05381be94a7e9c2b7b2cb43e",
+  "feature_kd__s0": "1cbede0e795f1c46c342e1c2757f662cc96d01f042e366ca272a3e4f8f2a39f1"
+ },
+ "reference_evals_explorer (DT-001/eval/SmolLM3-3B__<arm>/metrics.json)": {
+  "mech__s0": "7288c82c8064a1ed16a5a8b318e364973354ec06a5365a63a662823160de6b6c",
+  "mech__s1": "bc67d7043418bf9f738943a555af2fc17e77d36f0357c78d9f17e9bec27886b9",
+  "mech__s2": "e7106d7fb52fe43d37f327e4c4c3b97f19d64ed821d75fff5bbb1fa63faafff5",
+  "mech_randheads_t1__s0": "e7a634d3562edfa83e77b83903d5c1204d437978c6c3788c3bceb9656a257804",
+  "mech_randpos_t1__s0": "ca2c6a5ee6f8c8a98f446111e8dc864856789de2b1cb734f9d2590bb6a19818a"
+ },
+ "readers": "scripts/read_ablations.sh (read_m4.py medians; m4_paired.py per-note paired median difference and two-sided sign test), STUDENT=SmolLM3-3B ARMS='mech_randboth_t1__s0 mech_randboth_t1__s1'",
+ "plan": "PLAN/DT-008-SMOL-RANDBOTH.md (the outcomes of its Section 2 were fixed before any job)"
+}

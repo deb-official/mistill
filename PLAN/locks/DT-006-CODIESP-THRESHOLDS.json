@@ -1,0 +1,21 @@
+{
+ "fixed_by": "Debjyoti Saharoy (author) — approved 2026-10-30 ≈ 12:50 ('I would ask you to the thresholding file yourself. I approve.'); the file written by the assistant on that instruction, values as proposed",
+ "fixed_at": "2026-10-30T11:53:38-0400",
+ "role": "CodiEsp pilot advancement thresholds (PLAN/DT-006-CODIESP.md §1 prediction + §3 'Pilot'), not confirmation of efficacy or noninferiority. The DT-005 programming pilot's thresholds carried over unchanged except the native metric (micro-F1 on the 100 conf documents instead of pass@1).",
+ "meaningful": {
+  "mistill_minus_cotkd_median_min": 0.03,
+  "mistill_minus_random_median_min": 0.015,
+  "both_seed_pairs_positive": true
+ },
+ "acceptable": {
+  "microF1_change_min": -0.03
+ },
+ "additional_significance_requirement": "none",
+ "interpretation": {
+  "mistill_minus_cotkd_median_min": "The DT-005 practical threshold (a median; the clinical reference +0.030 is a mean, so it is motivated by that effect's scale rather than matching it).",
+  "mistill_minus_random_median_min": "The §1 prediction's own rule: MISTILL > matched RandHeads on own-heads P2C recovery at k = 40, median >= +0.015 with both seed pairs positive. On the clinical side of the split this is the predicted (diagonal) outcome and discriminates nothing between concentration and domain; a null here is the informative outcome.",
+  "microF1_change_min": "Three points of seed-averaged pooled micro-F1 on conf (teacher 0.300, reference top-11 0.355 on the same inputs). The exact unrounded result is used; an interval extending below the floor remains relevant uncertainty.",
+  "reported_not_required": "k = 8, the significance tests, intervals, raw margins in nats and the fp32-free bf16 recipe's validity rates are reported without adding another advancement requirement."
+ },
+ "read_before_fixing": "No pilot outcome had been read when this was fixed: no trained CodiEsp run exists (the preparation, AICR 1592837, had not started). The teacher's and the untrained student's conf / b0 micro-F1 (0.300 / 0.175) are references, not pilot outcomes; the §6 transfer evaluation's arms were still generating (nothing read)."
+}

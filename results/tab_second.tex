@@ -1,0 +1,22 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Second-teacher table (tab:app-second). read_knockin.py over REBUTTAL/S2-C/HD-QWQ (QwQ-32B's own contrast rankings, the HD-001 instrument unchanged)
+%% beside HD-001's cells; medians over notes of per-note means; notes = notes where the global set beats random (of 100).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c cc cc c@{}}
+\toprule
+ & & \multicolumn{2}{c}{knock-in, $k=8$} & \multicolumn{2}{c}{knock-in, $k=40$} & necessity, $k=40$ \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+Event & events (QwQ / Qwen3-14B) & QwQ (random) / Qwen3-14B & notes & QwQ (random) / Qwen3-14B & notes & QwQ / Qwen3-14B \\
+\midrule
+\Pone & 4{,}407 / 2{,}064 & 0.60\,{\scriptsize(0.01)} / 0.67 & 100/100 & 0.90\,{\scriptsize(0.03)} / 0.86 & 100/100 & 1.64 / 1.24 \\
+\Ptwo & 4{,}987 / 4{,}587 & 0.17\,{\scriptsize(0.00)} / 0.48 & 100/100 & 0.70\,{\scriptsize(0.01)} / 0.79 & 100/100 & 1.71 / 1.61 \\
+\Ptwoc & 3{,}606 / 1{,}959 & 0.51\,{\scriptsize(0.00)} / 0.69 & 100/100 & 0.72\,{\scriptsize(0.00)} / 0.85 & 100/100 & 0.81 / 0.86 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

@@ -1,0 +1,39 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. G table (tab:hdcompare). HD-002/compare.json (scripts/compare_hd.py) for the rankings, faithfulness, read
+%% side and locus shares; the window-only rows from each run's locus_sets.json / locus.json.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & Full inventory (HD-001) & Shortlist (HD-002) \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Contrast rankings over 1{,}600 heads (agreement between the two; \Pone{} / \Ptwo{} / \Ptwoc)}} \\
+Spearman & \multicolumn{2}{c}{0.55 / 0.63 / 0.55} \\
+top-40 shared (of 40) & \multicolumn{2}{c}{31 / 31 / 32} \\
+top-8 shared (of 8) & \multicolumn{2}{c}{5 / 6 / 7} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Global per-phase sets (median over notes; \Pone{} / \Ptwo{} / \Ptwoc)}} \\
+knock-in, $k=8$ & 0.67 / 0.48 / 0.69 & 0.47 / 0.46 / 0.71 \\
+knock-in, $k=40$ & 0.86 / 0.79 / 0.85 & 0.92 / 0.82 / 0.85 \\
+knock-in, random-40 & 0.04 / 0.02 / 0.02 & 0.04 / 0.03 / 0.02 \\
+necessity, $k=40$ & 1.24 / 1.61 / 0.86 & 1.35 / 1.57 / 0.93 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Read side (top-16 heads)}} \\
+\Pone{} share on the emitted chapter's lines & 0.10 & 0.14 \\
+\Pone{} region lift & 3.54 & 3.04 \\
+\Ptwoc{} share on the near-miss's mentions & 0.074 & 0.054 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prose locus (chapter mentions)}} \\
+median distance (tokens) & 7 & 9 \\
+decided in the window & 0.36 & 0.27 \\
+inherited from an earlier code & 0.29 & 0.35 \\
+never decisive under the probe & 0.32 & 0.37 \\
+prose-time ranking: Spearman / top-40 shared & \multicolumn{2}{c}{0.79 / 31} \\
+window-only ablation, locus top-16 (pass A) & 1.08 & 1.04 \\
+window-only ablation, emission top-16 (pass A) & 0.16 & 0.19 \\
+window-only ablation, global prose-time top-8 (pass B) & 1.00 & 0.73 \\
+\bottomrule
+\end{tabular}

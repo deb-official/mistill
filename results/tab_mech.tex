@@ -1,0 +1,67 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Table 45 (tab:app-mech-seeds). Each arm's OWN heads (HD-S-<arm>, 100 val traces), read on all 150 test notes (M6-<arm>/).
+%% M4: read_m4.py, MEDIAN over notes of the per-note mean recovery at k = 40, random-40 floor in parentheses.
+%% M2: read_mech.py lift of the own top-16 P2C heads (random-16). Prefix share: read_shares.py. Task: that seed's micro-F1.
+%% Seed-matched lines (seed i vs seed i; a one-seed reference pairs with every seed): M4 = m4_paired per-note differences,
+%% NOTE-CLUSTERED (per-note mean over the pairs; median; notes higher/lower; sign test over notes; W0.2) -- the pooled
+%% note-pair statistics stay in numbers.json; M2 = the same over readside.json per-note lifts; task = read_dt.py paired
+%% mean difference [95% CI]. Floors differ by student, so absolute values are not comparable across students.
+%% DistiLLM-2, OPD and GOLD have no own-heads reads.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l cccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{M4 knock-in, own top-40} & \multicolumn{2}{c}{read side (\Ptwoc)} & task \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+Arm & \genhead{\Ptwoc}{(random)} & \Ptwo & \Pone & \genhead{M2 lift}{(random)} & \genhead{prefix}{share} & \microf \\
+\midrule
+\genstackl{Teacher (\teacher)}{HD-002, 100 val.\ notes} & 0.847\,{\scriptsize(0.015)} & 0.821 & 0.915 & 3.38\,{\scriptsize(1.95)} & 0.260 & --- \\
+\midrule
+\multicolumn{7}{@{}l}{\qwenfour} \\
+Base & 0.788\,{\scriptsize(0.030)} & 0.815 & 0.946 & 2.56\,{\scriptsize(1.17)} & 0.185 & 0.104 \\
+\vanillakd s0 & 0.840\,{\scriptsize(0.035)} & 0.749 & 0.945 & 3.23\,{\scriptsize(1.46)} & 0.196 & 0.193 \\
+\quad s1 & 0.848\,{\scriptsize(0.038)} & 0.763 & 0.948 & 3.30\,{\scriptsize(1.28)} & 0.193 & 0.189 \\
+\quad s2 & 0.891\,{\scriptsize(0.035)} & 0.664 & 0.943 & 3.81\,{\scriptsize(1.26)} & 0.236 & 0.180 \\
+\vanillakd{} (bf16) s0 & 0.834\,{\scriptsize(0.037)} & 0.751 & 0.952 & 3.36\,{\scriptsize(1.53)} & 0.187 & 0.136 \\
+\quad s1 & 0.835\,{\scriptsize(0.036)} & 0.758 & 0.951 & 3.60\,{\scriptsize(1.60)} & 0.188 & 0.148 \\
+\quad s2 & 0.847\,{\scriptsize(0.037)} & 0.764 & 0.952 & 3.47\,{\scriptsize(1.62)} & 0.188 & 0.147 \\
+\featkd & 0.844\,{\scriptsize(0.048)} & 0.888 & 0.962 & 3.05\,{\scriptsize(1.57)} & 0.228 & 0.142 \\
+\mistill s0 & 0.873\,{\scriptsize(0.025)} & 0.736 & 0.956 & 3.65\,{\scriptsize(1.56)} & 0.264 & 0.151 \\
+\quad s1 & 0.870\,{\scriptsize(0.025)} & 0.736 & 0.955 & 3.67\,{\scriptsize(1.55)} & 0.265 & 0.147 \\
+\quad s2 & 0.874\,{\scriptsize(0.026)} & 0.734 & 0.958 & 3.57\,{\scriptsize(1.70)} & 0.277 & 0.150 \\
+\mistill{} (fp32, $\lambda$ 0.1) s0 & 0.870\,{\scriptsize(0.022)} & 0.791 & 0.949 & 3.00\,{\scriptsize(1.76)} & 0.362 & 0.161 \\
+\quad s1 & 0.836\,{\scriptsize(0.028)} & 0.755 & 0.949 & 3.14\,{\scriptsize(2.25)} & 0.339 & 0.165 \\
+\quad s2 & 0.850\,{\scriptsize(0.023)} & 0.799 & 0.949 & 2.87\,{\scriptsize(1.66)} & 0.346 & 0.169 \\
+\mistill{} (fp32, $\lambda$ 0.01) s0 & 0.892\,{\scriptsize(0.032)} & 0.670 & 0.949 & 3.48\,{\scriptsize(1.41)} & 0.344 & 0.177 \\
+\quad s1 & 0.897\,{\scriptsize(0.032)} & 0.686 & 0.951 & 3.59\,{\scriptsize(1.52)} & 0.339 & 0.184 \\
+\quad s2 & 0.892\,{\scriptsize(0.031)} & 0.685 & 0.948 & 3.17\,{\scriptsize(0.96)} & 0.341 & 0.166 \\
+\randheads & 0.869\,{\scriptsize(0.032)} & 0.880 & 0.958 & 3.66\,{\scriptsize(2.21)} & 0.290 & 0.133 \\
+\randpos & 0.631\,{\scriptsize(0.042)} & 0.771 & 0.907 & 2.93\,{\scriptsize(1.45)} & 0.076 & 0.129 \\
+\genstackl{\mistill $-$ \vanillakd}{seed-matched, 3 pairs; note-clustered} & \genstackiii{+0.011}{84/66}{$p$ 0.16} & \genstackiii{+0.019}{107/43}{$p$ \ensuremath{2{\times}10^{-7}}} & \genstackiii{+0.013}{105/45}{$p$ \ensuremath{10^{-6}}} & \genstackiii{+0.113}{100/50}{$p$ \ensuremath{5{\times}10^{-5}}} & --- & \genstack{\ensuremath{-}0.034}{[\ensuremath{-}0.050, \ensuremath{-}0.018]} \\
+\genstackl{\mistill $-$ \vanillakd{} (bf16)}{seed-matched, 3 pairs; note-clustered} & \genstackiii{+0.027}{107/43}{$p$ \ensuremath{2{\times}10^{-7}}} & \genstackiii{\ensuremath{-}0.020}{42/108}{$p$ \ensuremath{7{\times}10^{-8}}} & \genstackiii{+0.006}{96/54}{$p$ \ensuremath{8{\times}10^{-4}}} & \genstackiii{+0.253}{118/32}{$p$ \ensuremath{9{\times}10^{-13}}} & --- & \genstack{+0.007}{[\ensuremath{-}0.005, +0.019]} \\
+\genstackl{\mistill{} (fp32, $\lambda$ 0.1) $-$ \vanillakd}{seed-matched, 3 pairs; note-clustered} & \genstackiii{\ensuremath{-}0.005}{71/79}{$p$ 0.57} & \genstackiii{+0.057}{143/7}{$p$ \ensuremath{4{\times}10^{-34}}} & \genstackiii{+0.005}{86/64}{$p$ 0.09} & \genstackiii{\ensuremath{-}0.423}{13/137}{$p$ \ensuremath{3{\times}10^{-27}}} & --- & \genstack{\ensuremath{-}0.024}{[\ensuremath{-}0.039, \ensuremath{-}0.009]} \\
+\genstackl{\mistill{} (fp32, $\lambda$ 0.1) $-$ \vanillakd{} (bf16)}{seed-matched, 3 pairs; note-clustered} & \genstackiii{+0.004}{80/70}{$p$ 0.46} & \genstackiii{+0.022}{99/51}{$p$ \ensuremath{10^{-4}}} & \genstackiii{\ensuremath{-}0.002}{70/80}{$p$ 0.46} & \genstackiii{\ensuremath{-}0.308}{33/117}{$p$ \ensuremath{3{\times}10^{-12}}} & --- & \genstack{+0.017}{[+0.004, +0.030]} \\
+\genstackl{\mistill{} (fp32, $\lambda$ 0.1) $-$ \mistill{} (bf16)}{seed-matched, 3 pairs; note-clustered} & \genstackiii{\ensuremath{-}0.014}{58/92}{$p$ 0.007} & \genstackiii{+0.037}{123/27}{$p$ \ensuremath{8{\times}10^{-16}}} & \genstackiii{\ensuremath{-}0.006}{57/93}{$p$ 0.004} & \genstackiii{\ensuremath{-}0.562}{4/146}{$p$ \ensuremath{3{\times}10^{-38}}} & --- & \genstack{+0.010}{[\ensuremath{-}0.005, +0.025]} \\
+\genstackl{\mistill{} (fp32, $\lambda$ 0.01) $-$ \vanillakd}{seed-matched, 3 pairs; note-clustered} & \genstackiii{+0.032}{118/32}{$p$ \ensuremath{9{\times}10^{-13}}} & \genstackiii{\ensuremath{-}0.041}{5/145}{$p$ \ensuremath{9{\times}10^{-37}}} & \genstackiii{+0.006}{96/54}{$p$ \ensuremath{8{\times}10^{-4}}} & \genstackiii{\ensuremath{-}0.199}{47/103}{$p$ \ensuremath{6{\times}10^{-6}}} & --- & \genstack{\ensuremath{-}0.013}{[\ensuremath{-}0.028, +0.002]} \\
+\midrule
+\multicolumn{7}{@{}l}{\smol} \\
+Base & 0.416\,{\scriptsize(0.107)} & 0.809 & 0.985 & 3.57\,{\scriptsize(1.51)} & 0.121 & 0.003 \\
+\vanillakd s0 & 0.541\,{\scriptsize(0.105)} & 0.735 & 0.975 & 3.75\,{\scriptsize(1.64)} & 0.165 & 0.148 \\
+\quad s1 & 0.523\,{\scriptsize(0.098)} & 0.714 & 0.978 & 3.87\,{\scriptsize(1.34)} & 0.180 & 0.113 \\
+\vanillakd{} (bf16) & 0.476\,{\scriptsize(0.098)} & 0.867 & 0.985 & 3.29\,{\scriptsize(1.39)} & 0.151 & 0.055 \\
+\featkd & 0.628\,{\scriptsize(0.099)} & 0.933 & 0.988 & 2.74\,{\scriptsize(1.37)} & 0.097 & 0.062 \\
+\mistill s0 & 0.789\,{\scriptsize(0.121)} & 0.866 & 1.004 & 2.65\,{\scriptsize(1.31)} & 0.439 & 0.060 \\
+\quad s1 & 0.774\,{\scriptsize(0.127)} & 0.868 & 1.006 & 2.65\,{\scriptsize(1.37)} & 0.441 & 0.042 \\
+\quad s2 & 0.750\,{\scriptsize(0.121)} & 0.857 & 1.005 & 2.65\,{\scriptsize(1.31)} & 0.442 & 0.036 \\
+\randheads & 0.585\,{\scriptsize(0.116)} & 0.725 & 0.999 & 3.93\,{\scriptsize(2.01)} & 0.284 & 0.061 \\
+\randpos & 0.304\,{\scriptsize(0.095)} & 0.891 & 0.993 & 2.52\,{\scriptsize(1.36)} & 0.050 & 0.063 \\
+\genstackl{\mistill $-$ \vanillakd}{seed-matched, 3 pairs; note-clustered} & \genstackiii{+0.233}{132/18}{$p$ \ensuremath{10^{-22}}} & \genstackiii{+0.129}{136/14}{$p$ \ensuremath{3{\times}10^{-26}}} & \genstackiii{+0.028}{143/7}{$p$ \ensuremath{4{\times}10^{-34}}} & \genstackiii{\ensuremath{-}1.186}{0/150}{$p$ \ensuremath{10^{-45}}} & --- & \genstack{\ensuremath{-}0.075}{[\ensuremath{-}0.092, \ensuremath{-}0.058]} \\
+\genstackl{\mistill $-$ \vanillakd{} (bf16)}{seed-matched, 3 pairs; note-clustered} & \genstackiii{+0.310}{130/20}{$p$ \ensuremath{6{\times}10^{-21}}} & \genstackiii{+0.013}{87/63}{$p$ 0.06} & \genstackiii{+0.016}{121/29}{$p$ \ensuremath{10^{-14}}} & \genstackiii{\ensuremath{-}0.659}{5/145}{$p$ \ensuremath{9{\times}10^{-37}}} & --- & \genstack{\ensuremath{-}0.006}{[\ensuremath{-}0.021, +0.011]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

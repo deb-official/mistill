@@ -1,0 +1,37 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Evidence-flip behavioural table (tab:app-ef-behav). DT-003 A1 Stage 6: 14 locked checkpoints on the 33 accepted EF-conf cases (data/mimic4/ef_conf_*), 4 conditions x 4
+%% samples (vLLM path; REBUTTAL/A1/efconf/gen/<arm>/); readers ef_read.sh (ef_score.py + read_ef.py), ef_pooled_pairs.py, read_ef_extra.py. 'agree with orig. v' = the
+%% control condition's v equals the original condition's v at the same sample index (ef_common.case_stats agree_*); 'expected A-only' = expected_rate_*.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l l c c c c c c l@{}}
+\toprule
+Arm & $D$ [95\% CI] & $s$ & \genhead{follows}{orig.\ / flip} & \genhead{paired}{success} & \genhead{agree with}{orig.\ $v$: irr.\ / order} & \genhead{expected A-only}{irr.\ / order} & \genhead{invalid}{orig.\ / flip} & \genhead{$D$ = loss of A-only + gain of B-only;}{category-level $D_{\mathrm{cat}}$} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Per arm: 33 cases $\times$ 4 samples per condition; case-clustered 95\% intervals}} \\
+Teacher (\teacher) & \pci{+0.511}{+0.398}{+0.621} & 0.568 & 0.689 / 0.447 & 0.333 & 0.667 / 0.652 & 0.644 / 0.674 & 0.030 / 0.023 & 0.292 + 0.220; $D_{\mathrm{cat}}$ \pci{+0.593}{+0.472}{+0.706} \\
+\mistill{} (bf16) s0 & \pci{+0.242}{+0.178}{+0.307} & 0.322 & 0.561 / 0.083 & 0.053 & 0.561 / 0.629 & 0.508 / 0.485 & 0.091 / 0.114 & 0.201 + 0.042; $D_{\mathrm{cat}}$ \pci{+0.226}{+0.149}{+0.302} \\
+\quad s1 & \pci{+0.223}{+0.152}{+0.299} & 0.326 & 0.553 / 0.098 & 0.053 & 0.780 / 0.697 & 0.606 / 0.515 & 0.091 / 0.098 & 0.189 + 0.034; $D_{\mathrm{cat}}$ \pci{+0.246}{+0.153}{+0.347} \\
+\quad s2 & \pci{+0.178}{+0.091}{+0.261} & 0.288 & 0.492 / 0.083 & 0.053 & 0.674 / 0.644 & 0.477 / 0.477 & 0.076 / 0.061 & 0.148 + 0.030; $D_{\mathrm{cat}}$ \pci{+0.145}{+0.036}{+0.258} \\
+\vanillakd{} (bf16) s0 & \pci{+0.205}{+0.129}{+0.280} & 0.303 & 0.500 / 0.106 & 0.045 & 0.727 / 0.629 & 0.455 / 0.341 & 0.068 / 0.106 & 0.155 + 0.049; $D_{\mathrm{cat}}$ \pci{+0.230}{+0.137}{+0.335} \\
+\quad s1 & \pci{+0.174}{+0.091}{+0.258} & 0.273 & 0.455 / 0.091 & 0.045 & 0.629 / 0.720 & 0.538 / 0.379 & 0.136 / 0.144 & 0.133 + 0.042; $D_{\mathrm{cat}}$ \pci{+0.258}{+0.165}{+0.359} \\
+\quad s2 & \pci{+0.208}{+0.121}{+0.292} & 0.303 & 0.500 / 0.106 & 0.061 & 0.667 / 0.636 & 0.439 / 0.356 & 0.091 / 0.106 & 0.163 + 0.045; $D_{\mathrm{cat}}$ \pci{+0.262}{+0.145}{+0.383} \\
+\mistill{} (fp32, $\lambda$ 0.01) s0 & \pci{+0.269}{+0.197}{+0.341} & 0.348 & 0.568 / 0.129 & 0.091 & 0.659 / 0.652 & 0.591 / 0.485 & 0.144 / 0.152 & 0.205 + 0.064; $D_{\mathrm{cat}}$ \pci{+0.266}{+0.173}{+0.363} \\
+\quad s1 & \pci{+0.273}{+0.201}{+0.345} & 0.360 & 0.606 / 0.114 & 0.045 & 0.636 / 0.591 & 0.545 / 0.530 & 0.121 / 0.159 & 0.231 + 0.042; $D_{\mathrm{cat}}$ \pci{+0.298}{+0.210}{+0.395} \\
+\quad s2 & \pci{+0.265}{+0.182}{+0.345} & 0.371 & 0.576 / 0.167 & 0.106 & 0.629 / 0.583 & 0.553 / 0.462 & 0.159 / 0.144 & 0.193 + 0.072; $D_{\mathrm{cat}}$ \pci{+0.302}{+0.198}{+0.407} \\
+\vanillakd{} (fp32) s0 & \pci{+0.258}{+0.167}{+0.348} & 0.356 & 0.591 / 0.121 & 0.091 & 0.682 / 0.644 & 0.606 / 0.485 & 0.167 / 0.212 & 0.197 + 0.061; $D_{\mathrm{cat}}$ \pci{+0.327}{+0.206}{+0.444} \\
+\quad s1 & \pci{+0.280}{+0.193}{+0.375} & 0.364 & 0.591 / 0.136 & 0.091 & 0.667 / 0.644 & 0.561 / 0.492 & 0.152 / 0.182 & 0.216 + 0.064; $D_{\mathrm{cat}}$ \pci{+0.254}{+0.133}{+0.379} \\
+\quad s2 & \pci{+0.288}{+0.208}{+0.364} & 0.371 & 0.576 / 0.167 & 0.106 & 0.667 / 0.538 & 0.583 / 0.523 & 0.144 / 0.258 & 0.216 + 0.072; $D_{\mathrm{cat}}$ \pci{+0.319}{+0.230}{+0.403} \\
+\randheads{} (pool 0, $\lambda$ 0.3) s0 & \pci{+0.170}{+0.091}{+0.254} & 0.280 & 0.439 / 0.121 & 0.053 & 0.674 / 0.750 & 0.386 / 0.348 & 0.106 / 0.098 & 0.117 + 0.053; $D_{\mathrm{cat}}$ \pci{+0.226}{+0.125}{+0.335} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Seed-matched pairs pooled per case (\mistill{} $-$ \vanillakd): mean $\Delta D$ [95\% CI]; cases higher / lower / tied; sign $p$; SD; approximate detectable $\delta$}} \\
+locked primary: bf16 s0--s2 pairs & \multicolumn{8}{l}{+0.019 [\ensuremath{-}0.023, +0.061]; 15 / 13 / 5; $p$ 0.85; SD 0.125; detectable $\delta$ 0.061 (pre-registered $\delta$ 0.10); per pair +0.038 [\ensuremath{-}0.034, +0.114], +0.049 [\ensuremath{-}0.027, +0.114], \ensuremath{-}0.030 [\ensuremath{-}0.102, +0.045]} \\
+secondary: fp32 ($\lambda$ 0.01) s0--s2 pairs & \multicolumn{8}{l}{\ensuremath{-}0.006 [\ensuremath{-}0.057, +0.042]; 14 / 15 / 4; $p$ 1.00; SD 0.146; detectable $\delta$ 0.071 (pre-registered $\delta$ 0.10); per pair +0.011 [\ensuremath{-}0.053, +0.076], \ensuremath{-}0.008 [\ensuremath{-}0.106, +0.083], \ensuremath{-}0.023 [\ensuremath{-}0.110, +0.064]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

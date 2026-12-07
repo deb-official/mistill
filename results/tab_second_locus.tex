@@ -1,0 +1,40 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Second-teacher locus table (tab:app-second-locus). read_locus.py and read_locus_sets.py over REBUTTAL/S2-C/HD-QWQ beside HD-001's readouts;
+%% the prose-locus pass used the same forcing suffix, step and threshold.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+Quantity & QwQ-32B & \teacher{} (HD-001) \\
+\midrule
+chapter mentions & 4{,}407 & 2{,}064 \\
+locus in the reasoning window & 34.8\% & 36.3\% \\
+at the code token / inherited / probe never decisive & 2.4\% / 18.2\% / 44.7\% & 2.3\% / 29.5\% / 31.6\% \\
+gold mentions with a window locus & 50\% (347) & 59\% (226) \\
+median locus distance (tokens; p10--p90) & 10 (2--48) & 7 (1--55) \\
+prose-time top-40: median layer (of layers) & 41 (64) & 21 (40) \\
+prose-time top-8 / top-40 shared with the emission set & 1 / 3 & 0 / 9 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Exact ablation at the locus (share of the forced margin destroyed; medians over notes)}} \\
+emission top-16, window and suffix & +0.90 & +1.08 \\
+emission top-16, window positions only & +0.08 & +0.16 \\
+emission top-16, suffix only & +0.90 & +1.01 \\
+the mention's own locus top-16, window only & +0.60 & +1.08 \\
+random-16 & +0.02 & +0.09 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{The fixed global prose-time set (pass B): window only / suffix only / both}} \\
+prose-time top-8 & +0.26 / +0.49 / +0.70 & +1.00 / +0.45 / +1.26 \\
+prose-time top-16 & +0.55 / +0.67 / +1.02 & +1.32 / +0.48 / +1.48 \\
+prose-time top-40 & +0.88 / +0.91 / +1.29 & +1.69 / +0.77 / +1.71 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Attention at the locus token (prose-time top-16; random-16 in parentheses)}} \\
+share on the note & 0.20 (0.03) & 0.25 (0.08) \\
+share on the emitted chapter's lines & 0.07 (0.02) & 0.08 (0.05) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

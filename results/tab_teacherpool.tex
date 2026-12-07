@@ -1,0 +1,45 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% The later controls on SmolLM3-3B (DT-008 RandBoth, DT-009 the teacher's pools replaced, DT-010 the positive control).
+%% P2C top-40 / top-8 and P2 top-40: read_m4.py MEDIANS over the 150 test notes (own heads). Lower than MISTILL (seed 0 / 1 / 2)
+%% and lower than PC (PC-R / PC-T): notes on which the cell is lower, m4_paired per-note pairs. Delta CoT-KD: median per-note
+%% difference from bf16 CoT-KD seed 0 (two-sided sign test). Delta micro-F1: read_dt.py, paired against MISTILL's seed-averaged
+%% notes [95% CI]; RandBoth seed 1 and TU-A seed 0 from the stored read files of the cluster that evaluated them.
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+ & \Ptwoc{} & lower than & lower than & $\Delta$ \vanillakd{} & \Ptwoc{} & \Ptwo{} & \\
+Cell & top-40 & \mistill & PC & (bf16) ($p$) & top-8 & top-40 & $\Delta$ \microf \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{References (stored reads)}} \\
+\mistill, seed 0 & \NOwnSmolMistillSZeroPTwoCKiForty & --- & --- & --- & \NOwnSmolMistillSZeroPTwoCKiEight & \NOwnSmolMistillSZeroPTwoKiForty & --- \\
+\mistill, seed 1 & \NOwnSmolMistillSOnePTwoCKiForty & --- & --- & --- & \NOwnSmolMistillSOnePTwoCKiEight & \NOwnSmolMistillSOnePTwoKiForty & --- \\
+\mistill, seed 2 & \NOwnSmolMistillSTwoPTwoCKiForty & --- & --- & --- & \NOwnSmolMistillSTwoPTwoCKiEight & \NOwnSmolMistillSTwoPTwoKiForty & --- \\
+\vanillakd{} (bf16) & \NOwnSmolVanillaBfSZeroPTwoCKiForty & --- & --- & --- & \NOwnSmolVanillaBfSZeroPTwoCKiEight & \NOwnSmolVanillaBfSZeroPTwoKiForty & --- \\
+untrained & \NOwnSmolBasePTwoCKiForty & --- & --- & --- & \NOwnSmolBasePTwoCKiEight & \NOwnSmolBasePTwoKiForty & --- \\
+\randheads{} (at the events) & \NOwnSmolRandHeadsSZeroPTwoCKiForty & --- & --- & --- & \NOwnSmolRandHeadsSZeroPTwoCKiEight & \NOwnSmolRandHeadsSZeroPTwoKiForty & --- \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Random student heads at random positions; the teacher's ranked target}} \\
+RandBoth, seed 0 & \NTpRbSZeroMed & \NTpRbSZeroLowerSZero\,/\,\NTpRbSZeroLowerSOne\,/\,\NTpRbSZeroLowerSTwo & \NTpRbSZeroLowerPcR\,/\,\NTpRbSZeroLowerPcT & \NTpRbSZeroBfDelta{} (\NTpRbSZeroBfP) & \NTpRbSZeroKEight & \NTpRbSZeroPTwo & \pci{\NTpRbSZeroTaskDelta}{\NTpRbSZeroTaskLo}{\NTpRbSZeroTaskHi} \\
+RandBoth, seed 1 & \NTpRbSOneMed & \NTpRbSOneLowerSZero\,/\,\NTpRbSOneLowerSOne\,/\,\NTpRbSOneLowerSTwo & \NTpRbSOneLowerPcR\,/\,\NTpRbSOneLowerPcT & \NTpRbSOneBfDelta{} (\NTpRbSOneBfP) & \NTpRbSOneKEight & \NTpRbSOnePTwo & \pci{\NTpRbSOneTaskDelta}{\NTpRbSOneTaskLo}{\NTpRbSOneTaskHi} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{The student's side as in \mistill; the teacher's event pools replaced (pools, scope)}} \\
+uniform, attention, seed 0 & \NTpTuASZeroMed & \NTpTuASZeroLowerSZero\,/\,\NTpTuASZeroLowerSOne\,/\,\NTpTuASZeroLowerSTwo & \NTpTuASZeroLowerPcR\,/\,\NTpTuASZeroLowerPcT & \NTpTuASZeroBfDelta{} (\NTpTuASZeroBfP) & \NTpTuASZeroKEight & \NTpTuASZeroPTwo & \pci{\NTpTuASZeroTaskDelta}{\NTpTuASZeroTaskLo}{\NTpTuASZeroTaskHi} \\
+uniform, attention, seed 1 & \NTpTuASOneMed & \NTpTuASOneLowerSZero\,/\,\NTpTuASOneLowerSOne\,/\,\NTpTuASOneLowerSTwo & \NTpTuASOneLowerPcR\,/\,\NTpTuASOneLowerPcT & \NTpTuASOneBfDelta{} (\NTpTuASOneBfP) & \NTpTuASOneKEight & \NTpTuASOnePTwo & \pci{\NTpTuASOneTaskDelta}{\NTpTuASOneTaskLo}{\NTpTuASOneTaskHi} \\
+uniform, full & \NTpTuFMed & \NTpTuFLowerSZero\,/\,\NTpTuFLowerSOne\,/\,\NTpTuFLowerSTwo & \NTpTuFLowerPcR\,/\,\NTpTuFLowerPcT & \NTpTuFBfDelta{} (\NTpTuFBfP) & \NTpTuFKEight & \NTpTuFPTwo & \pci{\NTpTuFTaskDelta}{\NTpTuFTaskLo}{\NTpTuFTaskHi} \\
+random pool 0, attention & \NTpTrZeroAMed & \NTpTrZeroALowerSZero\,/\,\NTpTrZeroALowerSOne\,/\,\NTpTrZeroALowerSTwo & \NTpTrZeroALowerPcR\,/\,\NTpTrZeroALowerPcT & \NTpTrZeroABfDelta{} (\NTpTrZeroABfP) & \NTpTrZeroAKEight & \NTpTrZeroAPTwo & \pci{\NTpTrZeroATaskDelta}{\NTpTrZeroATaskLo}{\NTpTrZeroATaskHi} \\
+random pool 0, full & \NTpTrZeroFMed & \NTpTrZeroFLowerSZero\,/\,\NTpTrZeroFLowerSOne\,/\,\NTpTrZeroFLowerSTwo & \NTpTrZeroFLowerPcR\,/\,\NTpTrZeroFLowerPcT & \NTpTrZeroFBfDelta{} (\NTpTrZeroFBfP) & \NTpTrZeroFKEight & \NTpTrZeroFPTwo & \pci{\NTpTrZeroFTaskDelta}{\NTpTrZeroFTaskLo}{\NTpTrZeroFTaskHi} \\
+random pool 1, attention & \NTpTrOneAMed & \NTpTrOneALowerSZero\,/\,\NTpTrOneALowerSOne\,/\,\NTpTrOneALowerSTwo & \NTpTrOneALowerPcR\,/\,\NTpTrOneALowerPcT & \NTpTrOneABfDelta{} (\NTpTrOneABfP) & \NTpTrOneAKEight & \NTpTrOneAPTwo & \pci{\NTpTrOneATaskDelta}{\NTpTrOneATaskLo}{\NTpTrOneATaskHi} \\
+random pool 1, full & \NTpTrOneFMed & \NTpTrOneFLowerSZero\,/\,\NTpTrOneFLowerSOne\,/\,\NTpTrOneFLowerSTwo & \NTpTrOneFLowerPcR\,/\,\NTpTrOneFLowerPcT & \NTpTrOneFBfDelta{} (\NTpTrOneFBfP) & \NTpTrOneFKEight & \NTpTrOneFPTwo & \pci{\NTpTrOneFTaskDelta}{\NTpTrOneFTaskLo}{\NTpTrOneFTaskHi} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Positive control: \mistill{} seed 0 through the later code}} \\
+PC-R: stored weights, read again & \NTpPcRMed & \NTpPcRLowerSZero\,/\,\NTpPcRLowerSOne\,/\,\NTpPcRLowerSTwo & --- & --- & \NTpPcRKEight & \NTpPcRPTwo & --- \\
+PC-T: retrained & \NTpPcTMed & \NTpPcTLowerSZero\,/\,\NTpPcTLowerSOne\,/\,\NTpPcTLowerSTwo & --- & --- & \NTpPcTKEight & \NTpPcTPTwo & \pci{\NTpPcTTaskDelta}{\NTpPcTTaskLo}{\NTpPcTTaskHi} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

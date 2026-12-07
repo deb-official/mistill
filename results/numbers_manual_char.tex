@@ -1,0 +1,1836 @@
+% ---------------------------------------------------------------------------------------------------------------
+% Hand-maintained numbers for the characterization appendices A--G (sections/appendix_char.tex), which
+% mistill/scripts/paper_numbers.py does not produce. Companion to sections/numbers_manual.tex; input it next to that
+% file. One macro per number, named \NMC<CamelCase> (letters only). Each is preceded by what it is, its line in the
+% mistill walkthroughs (repo 3b1318b, the commit numbers.tex was generated from; WALKTHROUGH/... or LOGBOOK.md), and
+% where the value was checked: an artifact path and field in the local mistill checkout with the raw value found
+% there (the macro holds that value, rounded as the walkthrough prints it), or the cluster-only file / logbook run
+% record when the artifact is not in the local checkout. Where artifact and walkthrough disagree the macro holds the
+% artifact value and the comment says so. Built 2026-09-24 by a script from those sources; if the pipeline later
+% emits one of these numbers, switch the appendix to the pipeline macro and delete the entry here.
+% ---------------------------------------------------------------------------------------------------------------
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. A -- task, data, shortlist
+% ---------------------------------------------------------------------------------------------------------------
+% RT-003 bake-off: zero-shot gte-large encoder alone (arm "dense"), code-level macro recall at K = 500 on the
+% characterization notes. Source: WALKTHROUGH/DISTILLATION.md:182. Checked: artifacts/RT-003/BAKEOFF_tr006.log, row
+% dense, @500 code = 0.45.
+\newcommand{\NMCZeroShotEncoderRecallAtFiveHundredVal}{0.45}
+% RT-003 bake-off, the chosen head + zero-shot fusion (arm "linear+dense"), code-level macro recall at K = 1000 with no
+% sibling completion: the 94 validation (characterization) notes and the 650-note distillation corpus (train + test).
+% Source: WALKTHROUGH/DISTILLATION.md:200 ("1000 / none | 0.89 / 0.92"). Checked: artifacts/RT-003/BAKEOFF_tr006.log and
+% BAKEOFF_dt.log, row linear+dense, @1000 code = 0.89 and 0.92; the corpus exceeds the validation notes at every K there.
+\newcommand{\NMCRetrieverRecallKThousandVal}{0.89}
+\newcommand{\NMCRetrieverRecallKThousandCorpus}{0.92}
+% The same arm at K = 500, no completion. Source: WALKTHROUGH/DISTILLATION.md:199 ("500 / none | 0.80 / 0.84").
+% Checked: artifacts/RT-003/BAKEOFF_tr006.log and BAKEOFF_dt.log, row linear+dense, @500 code = 0.80 and 0.84.
+\newcommand{\NMCRetrieverRecallKFiveHundredVal}{0.80}
+\newcommand{\NMCRetrieverRecallKFiveHundredCorpus}{0.84}
+% Teacher (Qwen3-14B) micro-F1 with the RT-003 shortlist in the prompt, the 100 characterization (validation) notes,
+% TR-007; over the 99 valid traces (micro-P 0.252, R 0.164). Source: WALKTHROUGH/DISTILLATION.md:198. Not recomputed
+% locally: LOGBOOK.md:1164 (TR-007 run record; TR-007 records not in the local checkout).
+\newcommand{\NMCTeacherMicroFShortlistVal}{0.199}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. B -- teacher; the retired anchor-cosine instrument
+% ---------------------------------------------------------------------------------------------------------------
+% Median number of ICD-10-CM chapters spanned by a note's gold codes (TR-006). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:141. Not recomputed locally: LOGBOOK.md:6269.
+\newcommand{\NMCGoldChaptersPerNoteMedian}{8}
+% Anchor-cosine score with the centroid anchor: notes passing (of 100). Source: WALKTHROUGH/CHARACTERIZATION.md:142.
+% Not recomputed locally: LOGBOOK.md:973 (CS-004 artifacts (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCAnchorCentroidNotesPassing}{6}
+% Anchor-cosine score with a per-concept maximum anchor: notes passing (of 100). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:143. Not recomputed locally: LOGBOOK.md:972 (CS-004 artifacts
+% (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCAnchorPerConceptNotesPassing}{19}
+% Per-concept anchor: heads shifting together (Stouffer survivors, positive). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:143. Not recomputed locally: LOGBOOK.md:972 (CS-004 artifacts
+% (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCAnchorPerConceptShiftedHeads}{209}
+% Per-note BH test on the cosine under a complete null: trials (of 800) with a non-empty head set. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:145. Not recomputed locally: LOGBOOK.md:930 (CS-004 artifacts
+% (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCAnchorNullNonemptyTrials}{800}
+% Within-head sign consistency of the null statistic across mentions. Source: WALKTHROUGH/CHARACTERIZATION.md:145. Not
+% recomputed locally: LOGBOOK.md:932-933 (CS-004 artifacts (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCAnchorNullSignConsistency}{81.5\%}
+% Positive control (anchor on the emitted code): notes passing (of 100) against a 200-draw null. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:147. Not recomputed locally: LOGBOOK.md:982 (CS-004 artifacts
+% (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCAnchorPositiveControlNotesTwoHundredDraws}{44}
+% The same positive control against the earlier 20-draw null. Source: WALKTHROUGH/CHARACTERIZATION.md:148. Not
+% recomputed locally: LOGBOOK.md:822, :982 (CS-003/CS-004 run records).
+\newcommand{\NMCAnchorPositiveControlNotesTwentyDraws}{73}
+% L27H17: notes (of 100) with it in the note's top-20 under the anchor-cosine statistic. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:150. Not recomputed locally: LOGBOOK.md:954 (CS-004 artifacts
+% (TR-006-coarse-mention-perpos) not in the local checkout).
+\newcommand{\NMCLTwentySevenHSeventeenRecurrenceNotes}{42}
+% L27H17: rank of 1,600 by chapter (P1) decision-specific importance I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:151.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 128.
+\newcommand{\NMCLTwentySevenHSeventeenRankPOne}{128}
+% L11H10: rank of 1,600 by chapter (P1) I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:151. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 364.
+\newcommand{\NMCLElevenHTenRankPOne}{364}
+% CS-004: Jaccard index between per-note head sets fitted to two halves of a note's mentions (median over notes).
+% Source: LOGBOOK.md:943 (not in the walkthrough). Not recomputed locally: CS-004 artifacts
+% (TR-006-coarse-mention-perpos) not in the local checkout.
+\newcommand{\NMCPerNoteSplitHalfJaccard}{0.000}
+% CS-004: notes (of 100) on which L27H17 clears the rank-1 BH threshold. Source: LOGBOOK.md:944-945 (not in the
+% walkthrough). Not recomputed locally: CS-004 artifacts (TR-006-coarse-mention-perpos) not in the local checkout.
+\newcommand{\NMCPerNoteBHPassNotesLTwentySevenHSeventeen}{2}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. C -- the instrument
+% ---------------------------------------------------------------------------------------------------------------
+% First mentions that are siblings of an earlier mention (share of 2,131). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:188-189. Not recomputed locally: LOGBOOK.md:898 (CS-004 step 0; events.jsonl per
+% note on the clusters).
+\newcommand{\NMCFirstMentionsSiblingPct}{30\%}
+% P1 events: 10th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:389. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.74.
+\newcommand{\NMCPOneMarginPTen}{+0.74}
+% P1 events: 90th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:389. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 10.85.
+\newcommand{\NMCPOneMarginPNinety}{+10.85}
+% P1 events: median entropy over target and competitors. Source: WALKTHROUGH/CHARACTERIZATION.md:389. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.02.
+\newcommand{\NMCPOneEntropyMedian}{0.02}
+% P1 events: share with margin below 5 nats. Source: WALKTHROUGH/CHARACTERIZATION.md:389. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.42.
+\newcommand{\NMCPOneMarginBelowFivePct}{42\%}
+% P1 events: share with margin below 0. Source: WALKTHROUGH/CHARACTERIZATION.md:389. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.06.
+\newcommand{\NMCPOneMarginNegativePct}{6\%}
+% P2 events: 10th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:390. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = -0.49.
+\newcommand{\NMCPTwoMarginPTen}{\ensuremath{-}0.49}
+% P2 events: 90th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:390. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 9.19.
+\newcommand{\NMCPTwoMarginPNinety}{+9.19}
+% P2 events: median entropy over target and competitors. Source: WALKTHROUGH/CHARACTERIZATION.md:390. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.26.
+\newcommand{\NMCPTwoEntropyMedian}{0.26}
+% P2 events: share with margin below 5 nats. Source: WALKTHROUGH/CHARACTERIZATION.md:390. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.68.
+\newcommand{\NMCPTwoMarginBelowFivePct}{68\%}
+% P2 events: share with margin below 0. Source: WALKTHROUGH/CHARACTERIZATION.md:390. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.15.
+\newcommand{\NMCPTwoMarginNegativePct}{15\%}
+% P2C events: 10th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:391. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.
+\newcommand{\NMCPTwoCMarginPTen}{0.00}
+% P2C events: 90th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:391. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 8.
+\newcommand{\NMCPTwoCMarginPNinety}{+8.00}
+% P2C events: median entropy over target and competitors. Source: WALKTHROUGH/CHARACTERIZATION.md:391. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.15.
+\newcommand{\NMCPTwoCEntropyMedian}{0.15}
+% P2C events: share with margin below 5 nats. Source: WALKTHROUGH/CHARACTERIZATION.md:391. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.66.
+\newcommand{\NMCPTwoCMarginBelowFivePct}{66\%}
+% P2C events: share with margin below 0. Source: WALKTHROUGH/CHARACTERIZATION.md:391. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.1.
+\newcommand{\NMCPTwoCMarginNegativePct}{10\%}
+% NULL events: 10th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:392. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = -10.44.
+\newcommand{\NMCNullMarginPTen}{\ensuremath{-}10.44}
+% NULL events: 90th percentile of the decision margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:392. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = -2.68.
+\newcommand{\NMCNullMarginPNinety}{\ensuremath{-}2.68}
+% NULL events: median entropy over target and competitors. Source: WALKTHROUGH/CHARACTERIZATION.md:392. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 1.8.
+\newcommand{\NMCNullEntropyMedian}{1.80}
+% NULL events: share with margin below 5 nats. Source: WALKTHROUGH/CHARACTERIZATION.md:392. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 1.
+\newcommand{\NMCNullMarginBelowFivePct}{100\%}
+% NULL events: share with margin below 0. Source: WALKTHROUGH/CHARACTERIZATION.md:392. Checked:
+% artifacts/HD-001/READOUT.log AUDIT block = 0.99.
+\newcommand{\NMCNullMarginNegativePct}{99\%}
+% Attribution self-test, detached hook: share of the exact top-20 effect recovered by the top-20 by first-order
+% attribution. Source: WALKTHROUGH/CHARACTERIZATION.md:243. Not recomputed locally: LOGBOOK.md:1318; ANALYSIS.log
+% self-test block (cluster only).
+\newcommand{\NMCAttrTopTwentyRecoveredDetached}{48\%}
+% Attribution self-test, intact graph: Spearman with the exact effect. Source: WALKTHROUGH/CHARACTERIZATION.md:251.
+% Not recomputed locally: LOGBOOK.md:6056; ANALYSIS.log self-test block (cluster only).
+\newcommand{\NMCAttrSpearmanIntact}{0.51}
+% Attribution self-test, intact graph: overlap of the top-20 with the exact top-20 (of 20). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:251. Not recomputed locally: LOGBOOK.md:6056; ANALYSIS.log self-test block (cluster
+% only).
+\newcommand{\NMCAttrTopTwentyOverlapIntact}{16}
+% Attribution self-test, intact graph: share of the exact top-20 effect recovered. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:251. Not recomputed locally: LOGBOOK.md:6056-6057; ANALYSIS.log self-test block
+% (cluster only).
+\newcommand{\NMCAttrTopTwentyRecoveredIntact}{92\%}
+% Integrated gradients (5 steps), intact graph: correlation with the exact effect. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:252. Not recomputed locally: LOGBOOK.md:6063; ANALYSIS.log self-test block (cluster
+% only).
+\newcommand{\NMCIGPearsonIntact}{0.63}
+% Direct-logit vs first-order attribution, full attribution pass: median per-event Pearson over P1 events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:261. Checked: artifacts/HD-001/READOUT.log ("Pearson median") = -0.323.
+\newcommand{\NMCDLAVsFirstOrderPearsonMedian}{\ensuremath{-}0.32}
+% P2C events, faithfulness pass: median per-event Pearson between first-order and exact effects of the refined heads.
+% Source: WALKTHROUGH/CHARACTERIZATION.md:270. Checked: artifacts/HD-001/faithfulness2.json
+% P2C_exact.pearson_A_vs_exact_median = 0.7197.
+\newcommand{\NMCPTwoCFirstOrderExactPearsonMedian}{0.72}
+% Integrated gradients (5 steps), detached hook: Pearson with the exact effect, all heads. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:241. Not recomputed locally: LOGBOOK.md:1319; ANALYSIS.log self-test block (cluster
+% only).
+\newcommand{\NMCIGPearsonAllDetached}{0.22}
+% Direct-logit attribution vs the exact effect in the self-test: lowest Pearson of the range reported. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:241. Not recomputed locally: ANALYSIS.log self-test block (cluster only)
+% (LOGBOOK.md:1320 reports "correlates about 0").
+\newcommand{\NMCDLAPearsonSelftestMin}{\ensuremath{-}0.11}
+% Direct-logit attribution vs the exact effect in the self-test: highest Pearson of the range reported. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:241. Not recomputed locally: ANALYSIS.log self-test block (cluster only)
+% (LOGBOOK.md:1320 reports "correlates about 0").
+\newcommand{\NMCDLAPearsonSelftestMax}{+0.07}
+% Integrated gradients, detached hook: Pearson on heads above the noise floor. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:242. Not recomputed locally: LOGBOOK.md:1319; ANALYSIS.log self-test block (cluster
+% only).
+\newcommand{\NMCIGPearsonAboveNoiseDetached}{0.25}
+% Integrated gradients, detached hook: exact top-20 effect recovered by its top-20. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:243. Not recomputed locally: LOGBOOK.md:1319; ANALYSIS.log self-test block (cluster
+% only).
+\newcommand{\NMCIGTopTwentyRecoveredDetached}{29\%}
+% Range of the margin over six identical single-token forwards (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:319.
+% Not recomputed locally: LOGBOOK.md:1314; ANALYSIS.log self-test block (cluster only).
+\newcommand{\NMCNoiseFloorRange}{0.09}
+% Three standard deviations of the forward-pass noise (3 x 0.046 nats). Source: WALKTHROUGH/CHARACTERIZATION.md:320.
+% Not recomputed locally: derived from NMNoiseFloorNats.
+\newcommand{\NMCNoiseFloorThreeSd}{0.14}
+% Self-test: fewest heads per event with an exact effect above 3 sd. Source: WALKTHROUGH/CHARACTERIZATION.md:321. Not
+% recomputed locally: LOGBOOK.md:1315; ANALYSIS.log self-test block (cluster only).
+\newcommand{\NMCHeadsAboveFloorPerEventMin}{71}
+% Self-test: most heads per event with an exact effect above 3 sd. Source: WALKTHROUGH/CHARACTERIZATION.md:321. Not
+% recomputed locally: LOGBOOK.md:1315; ANALYSIS.log self-test block (cluster only).
+\newcommand{\NMCHeadsAboveFloorPerEventMax}{397}
+% Knock-in donor event shares the input token at q (P1 events). Source: WALKTHROUGH/CHARACTERIZATION.md:292-293.
+% Checked: artifacts/HD-001/faithfulness2.json P1.donor.token_match = 0.5547.
+\newcommand{\NMCDonorTokenMatchPOne}{55\%}
+% Knock-in donor event shares the input token at q (P2 events). Source: WALKTHROUGH/CHARACTERIZATION.md:292-293.
+% Checked: artifacts/HD-001/faithfulness2.json P2.donor.token_match = 0.7545.
+\newcommand{\NMCDonorTokenMatchPTwo}{75\%}
+% Knock-in donor event shares the input token at q (P2C events). Source: WALKTHROUGH/CHARACTERIZATION.md:292-293.
+% Checked: artifacts/HD-001/faithfulness2.json P2C.donor.token_match = 0.9459.
+\newcommand{\NMCDonorTokenMatchPTwoC}{95\%}
+% Knock-in donor event at the same character depth (P1 events). Source: WALKTHROUGH/CHARACTERIZATION.md:293. Checked:
+% artifacts/HD-001/faithfulness2.json P1.donor.depth_match = 1.
+\newcommand{\NMCDonorDepthMatchPOne}{100\%}
+% Knock-in donor event at the same character depth (P2 events). Source: WALKTHROUGH/CHARACTERIZATION.md:293. Checked:
+% artifacts/HD-001/faithfulness2.json P2.donor.depth_match = 0.8661.
+\newcommand{\NMCDonorDepthMatchPTwo}{87\%}
+% Knock-in donor event at the same character depth (P2C events). Source: WALKTHROUGH/CHARACTERIZATION.md:293. Checked:
+% artifacts/HD-001/faithfulness2.json P2C.donor.depth_match = 0.8499.
+\newcommand{\NMCDonorDepthMatchPTwoC}{85\%}
+% All-heads knock-in minus clean margin: 10th percentile over events (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:299. Checked: artifacts/HD-001/KNOCKIN.log ceiling line (P1; the same for P2 and
+% P2C) = 0.
+\newcommand{\NMCKnockinCeilingPTen}{0.00}
+% All-heads knock-in minus clean margin: 90th percentile over events (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:299. Checked: artifacts/HD-001/KNOCKIN.log ceiling line (P1; the same for P2 and
+% P2C) = 0.
+\newcommand{\NMCKnockinCeilingPNinety}{0.00}
+% Knock-in: P1 events excluded because the ceiling range is under 1 nat. Source: WALKTHROUGH/CHARACTERIZATION.md:306.
+% Checked: 1 - artifacts/HD-001/faithfulness2.json P1.donor.usable_frac = 0.004845. NB walkthrough/logbook prints 0%;
+% artifact gives 0.5\%; the macro holds the artifact value. (walkthrough says "none"; 10 of 2,064 events (KNOCKIN.log
+% rounds to 100% usable))
+\newcommand{\NMCKiExcludedPOne}{0.5\%}
+% Knock-in: P2 events excluded because the ceiling range is under 1 nat. Source: WALKTHROUGH/CHARACTERIZATION.md:306.
+% Checked: 1 - artifacts/HD-001/faithfulness2.json P2.donor.usable_frac = 0.08938.
+\newcommand{\NMCKiExcludedPTwo}{9\%}
+% Knock-in: P2C events excluded because the ceiling range is under 1 nat. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:306-307. Checked: 1 - artifacts/HD-001/faithfulness2.json P2C.donor.usable_frac =
+% 0.291.
+\newcommand{\NMCKiExcludedPTwoC}{29\%}
+% Knock-in: P1 events on which the corrupted run is against the clean choice. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:310. Checked: artifacts/HD-001/faithfulness2.json P1.donor.corr_negative_frac =
+% 0.9855.
+\newcommand{\NMCCorruptedNegativePctPOne}{99\%}
+% Knock-in: P2 events on which the corrupted run is against the clean choice. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:311. Checked: artifacts/HD-001/faithfulness2.json P2.donor.corr_negative_frac =
+% 0.869.
+\newcommand{\NMCCorruptedNegativePctPTwo}{87\%}
+% Knock-in: P2C events on which the corrupted run is against the clean choice. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:312. Checked: artifacts/HD-001/faithfulness2.json P2C.donor.corr_negative_frac =
+% 0.5447.
+\newcommand{\NMCCorruptedNegativePctPTwoC}{54\%}
+% Knock-in, P2C events: median range between ceiling and corrupted margin (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:314. Checked: artifacts/HD-001/faithfulness2.json P2C.donor.range_median = 3.125.
+\newcommand{\NMCKiRangePTwoCMedian}{3.1}
+% Raw ranking at NULL events: mean |I| of the top-16 (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:503. Checked:
+% artifacts/HD-001/READOUT.log CALIBRATION block = 0.1624.
+\newcommand{\NMCNullTopSixteenMeanEffect}{0.16}
+% Raw ranking at P1 events: mean |I| of the top-16 (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:503. Checked:
+% artifacts/HD-001/READOUT.log CALIBRATION block = 0.2568.
+\newcommand{\NMCPOneTopSixteenMeanEffect}{0.26}
+% Spearman between the raw P1 ranking and the NULL ranking over 1,600 heads. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:516. Checked: artifacts/HD-001/head_sets_contrast.json P1.raw_vs_null_spearman =
+% -0.2449. NB walkthrough/logbook prints -0.25; artifact gives \ensuremath{-}0.24; the macro holds the artifact value.
+\newcommand{\NMCRawNullSpearman}{\ensuremath{-}0.24}
+% Raw P1 top-16 shared with the NULL top-16. Source: WALKTHROUGH/CHARACTERIZATION.md:516. Not recomputed locally:
+% LOGBOOK.md:1394; PHASE_TABLE.log (cluster only).
+\newcommand{\NMCRawNullOverlapTopSixteen}{0}
+% Raw P1 top-40 shared with the NULL top-40. Source: WALKTHROUGH/CHARACTERIZATION.md:516. Not recomputed locally:
+% LOGBOOK.md:1394; PHASE_TABLE.log (cluster only).
+\newcommand{\NMCRawNullOverlapTopForty}{1}
+% Heads with I_c < 0 for the chapter decision at BH q = 0.05. Source: WALKTHROUGH/CHARACTERIZATION.md:517-518.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.bh_neg = 546.
+\newcommand{\NMCPOneBHNeg}{546}
+% Discoveries on pure noise with bootstrap percentile p-values in a synthetic check of the readout. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:487. Not recomputed locally: LOGBOOK.md:1266-1267 (synthetic smoke test; the logbook
+% gives n = 12).
+\newcommand{\NMCBootstrapPvalueSyntheticDiscoveries}{13}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. D -- head tables
+% ---------------------------------------------------------------------------------------------------------------
+% L39H13: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:690.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1573] = 0.4651.
+\newcommand{\NMCIcPOneLThirtyNineHThirteen}{0.47}
+% L39H13: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:690. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 2.
+\newcommand{\NMCRankPOneLThirtyNineHThirteen}{2}
+% L39H13: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:690.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1573] = 0.1155.
+\newcommand{\NMCIcPTwoLThirtyNineHThirteen}{0.12}
+% L39H13: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:690. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 17.
+\newcommand{\NMCRankPTwoLThirtyNineHThirteen}{17}
+% L39H13: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:690.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1573] = 0.01941.
+\newcommand{\NMCIcPTwoCLThirtyNineHThirteen}{0.02}
+% L39H13: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:690. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 68.
+\newcommand{\NMCRankPTwoCLThirtyNineHThirteen}{68}
+% L38H24: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:692.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1544] = 0.3918.
+\newcommand{\NMCIcPOneLThirtyEightHTwentyFour}{0.39}
+% L38H24: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:692. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 4.
+\newcommand{\NMCRankPOneLThirtyEightHTwentyFour}{4}
+% L38H24: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:692.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1544] = 0.2729.
+\newcommand{\NMCIcPTwoLThirtyEightHTwentyFour}{0.27}
+% L38H24: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:692. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 7.
+\newcommand{\NMCRankPTwoLThirtyEightHTwentyFour}{7}
+% L38H24: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:692.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1544] = 0.2659.
+\newcommand{\NMCIcPTwoCLThirtyEightHTwentyFour}{0.27}
+% L38H24: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:692. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 5.
+\newcommand{\NMCRankPTwoCLThirtyEightHTwentyFour}{5}
+% L28H21: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:693.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1141] = 0.3593.
+\newcommand{\NMCIcPOneLTwentyEightHTwentyOne}{0.36}
+% L28H21: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:693. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 5.
+\newcommand{\NMCRankPOneLTwentyEightHTwentyOne}{5}
+% L28H21: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:693.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1141] = 0.2731.
+\newcommand{\NMCIcPTwoLTwentyEightHTwentyOne}{0.27}
+% L28H21: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:693. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 6.
+\newcommand{\NMCRankPTwoLTwentyEightHTwentyOne}{6}
+% L28H21: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:693.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1141] = 0.1116.
+\newcommand{\NMCIcPTwoCLTwentyEightHTwentyOne}{0.11}
+% L28H21: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:693. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 14.
+\newcommand{\NMCRankPTwoCLTwentyEightHTwentyOne}{14}
+% L35H18: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:697.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1418] = 0.212.
+\newcommand{\NMCIcPOneLThirtyFiveHEighteen}{0.21}
+% L35H18: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:697. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 9.
+\newcommand{\NMCRankPOneLThirtyFiveHEighteen}{9}
+% L35H18: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:697.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1418] = 0.1324.
+\newcommand{\NMCIcPTwoLThirtyFiveHEighteen}{0.13}
+% L35H18: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:697. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 16.
+\newcommand{\NMCRankPTwoLThirtyFiveHEighteen}{16}
+% L35H18: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:697.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1418] = 0.1383.
+\newcommand{\NMCIcPTwoCLThirtyFiveHEighteen}{0.14}
+% L35H18: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:697. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 11.
+\newcommand{\NMCRankPTwoCLThirtyFiveHEighteen}{11}
+% L39H29: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:698.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1589] = 0.1931.
+\newcommand{\NMCIcPOneLThirtyNineHTwentyNine}{0.19}
+% L39H29: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:698. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 10.
+\newcommand{\NMCRankPOneLThirtyNineHTwentyNine}{10}
+% L39H29: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:698.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1589] = 0.3086.
+\newcommand{\NMCIcPTwoLThirtyNineHTwentyNine}{0.31}
+% L39H29: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:698. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 3.
+\newcommand{\NMCRankPTwoLThirtyNineHTwentyNine}{3}
+% L39H29: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:698.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1589] = 0.3074.
+\newcommand{\NMCIcPTwoCLThirtyNineHTwentyNine}{0.31}
+% L39H29: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:698. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 3.
+\newcommand{\NMCRankPTwoCLThirtyNineHTwentyNine}{3}
+% L37H6: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:699.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1486] = 0.1903.
+\newcommand{\NMCIcPOneLThirtySevenHSix}{0.19}
+% L37H6: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:699. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 11.
+\newcommand{\NMCRankPOneLThirtySevenHSix}{11}
+% L37H6: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:699.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1486] = 0.2777.
+\newcommand{\NMCIcPTwoLThirtySevenHSix}{0.28}
+% L37H6: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:699. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 5.
+\newcommand{\NMCRankPTwoLThirtySevenHSix}{5}
+% L37H6: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:699.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1486] = 0.2768.
+\newcommand{\NMCIcPTwoCLThirtySevenHSix}{0.28}
+% L37H6: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:699. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 4.
+\newcommand{\NMCRankPTwoCLThirtySevenHSix}{4}
+% L26H18: decision-specific importance I_c, P1 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:700.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1058] = 0.1835.
+\newcommand{\NMCIcPOneLTwentySixHEighteen}{0.18}
+% L26H18: rank of 1,600 by P1 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:700. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 12.
+\newcommand{\NMCRankPOneLTwentySixHEighteen}{12}
+% L26H18: decision-specific importance I_c, P2 (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:700.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.I_contrast[1058] = 0.05794.
+\newcommand{\NMCIcPTwoLTwentySixHEighteen}{0.06}
+% L26H18: rank of 1,600 by P2 I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:700. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2.ranking_contrast = 47.
+\newcommand{\NMCRankPTwoLTwentySixHEighteen}{47}
+% L26H18: decision-specific importance I_c, P2C (nats, mean over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:700.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1058] = 0.01786.
+\newcommand{\NMCIcPTwoCLTwentySixHEighteen}{0.02}
+% L26H18: rank of 1,600 by P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:700. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 74.
+\newcommand{\NMCRankPTwoCLTwentySixHEighteen}{74}
+% Top-40 shared between the exact-merged and first-order P2C rankings. Source: WALKTHROUGH/CHARACTERIZATION.md:737.
+% Checked: artifacts/HD-001/faithfulness2.json P2C_exact.top40_overlap_with_first_order = 33.
+\newcommand{\NMCPTwoCExactFirstOrderOverlapTopForty}{33}
+% Heads with positive exact-merged P2C importance at BH q = 0.05. Source: WALKTHROUGH/CHARACTERIZATION.md:734.
+% Checked: artifacts/HD-001/KNOCKIN.log ("BH (q=0.05) positive discoveries") = 313.
+\newcommand{\NMCPTwoCExactBHPos}{313}
+% L39H12: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:722. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1572] = 0.5393.
+\newcommand{\NMCPTwoCExactCiLoLThirtyNineHTwelve}{0.54}
+% L39H12: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:722. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1572] = 0.7489.
+\newcommand{\NMCPTwoCExactCiHiLThirtyNineHTwelve}{0.75}
+% L39H12: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:722. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.1868.
+\newcommand{\NMCPTwoCFirstOrderILThirtyNineHTwelve}{0.19}
+% L39H10: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:723. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1570] = 0.2944.
+\newcommand{\NMCPTwoCExactCiLoLThirtyNineHTen}{0.29}
+% L39H10: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:723. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1570] = 0.4235.
+\newcommand{\NMCPTwoCExactCiHiLThirtyNineHTen}{0.42}
+% L39H10: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:723. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.2304.
+\newcommand{\NMCPTwoCFirstOrderILThirtyNineHTen}{0.23}
+% L30H11: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:724. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1211] = 0.2525.
+\newcommand{\NMCPTwoCExactCiLoLThirtyHEleven}{0.25}
+% L30H11: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:724. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1211] = 0.3167.
+\newcommand{\NMCPTwoCExactCiHiLThirtyHEleven}{0.32}
+% L30H11: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:724. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.5262.
+\newcommand{\NMCPTwoCFirstOrderILThirtyHEleven}{0.53}
+% L39H38: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:725. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1598] = 0.1981.
+\newcommand{\NMCPTwoCExactCiLoLThirtyNineHThirtyEight}{0.20}
+% L39H38: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:725. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1598] = 0.2521.
+\newcommand{\NMCPTwoCExactCiHiLThirtyNineHThirtyEight}{0.25}
+% L39H38: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:725. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.253.
+\newcommand{\NMCPTwoCFirstOrderILThirtyNineHThirtyEight}{0.25}
+% L39H29: exact-merged P2C importance, raw I (nats, mean over 92 notes). Source: WALKTHROUGH/CHARACTERIZATION.md:726.
+% Checked: artifacts/HD-001/faithfulness2.json P2C_exact.I[1589] = 0.163.
+\newcommand{\NMCPTwoCExactLThirtyNineHTwentyNine}{0.16}
+% L39H29: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:726. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1589] = 0.1405.
+\newcommand{\NMCPTwoCExactCiLoLThirtyNineHTwentyNine}{0.14}
+% L39H29: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:726. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1589] = 0.1866.
+\newcommand{\NMCPTwoCExactCiHiLThirtyNineHTwentyNine}{0.19}
+% L39H29: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:726. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.1581.
+\newcommand{\NMCPTwoCFirstOrderILThirtyNineHTwentyNine}{0.16}
+% L39H25: exact-merged P2C importance, raw I (nats, mean over 92 notes). Source: WALKTHROUGH/CHARACTERIZATION.md:727.
+% Checked: artifacts/HD-001/faithfulness2.json P2C_exact.I[1585] = 0.1437.
+\newcommand{\NMCPTwoCExactLThirtyNineHTwentyFive}{0.14}
+% L39H25: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:727. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1585] = 0.1253.
+\newcommand{\NMCPTwoCExactCiLoLThirtyNineHTwentyFive}{0.13}
+% L39H25: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:727. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1585] = 0.1634.
+\newcommand{\NMCPTwoCExactCiHiLThirtyNineHTwentyFive}{0.16}
+% L39H25: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:727. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.1408.
+\newcommand{\NMCPTwoCFirstOrderILThirtyNineHTwentyFive}{0.14}
+% L39H25: rank of 1,600 by first-order P2C I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:727. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.ranking_contrast = 10.
+\newcommand{\NMCRankPTwoCLThirtyNineHTwentyFive}{10}
+% L38H39: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:728. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1559] = 0.1072.
+\newcommand{\NMCPTwoCExactCiLoLThirtyEightHThirtyNine}{0.11}
+% L38H39: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:728. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1559] = 0.136.
+\newcommand{\NMCPTwoCExactCiHiLThirtyEightHThirtyNine}{0.14}
+% L38H39: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:728. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.2109.
+\newcommand{\NMCPTwoCFirstOrderILThirtyEightHThirtyNine}{0.21}
+% L28H21: exact-merged P2C importance, raw I (nats, mean over 92 notes). Source: WALKTHROUGH/CHARACTERIZATION.md:729.
+% Checked: artifacts/HD-001/faithfulness2.json P2C_exact.I[1141] = 0.04887.
+\newcommand{\NMCPTwoCExactLTwentyEightHTwentyOne}{0.05}
+% L28H21: exact-merged P2C importance, lower end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:729. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_lo[1141] = 0.03522.
+\newcommand{\NMCPTwoCExactCiLoLTwentyEightHTwentyOne}{0.04}
+% L28H21: exact-merged P2C importance, upper end of the 95% bootstrap interval. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:729. Checked: artifacts/HD-001/faithfulness2.json P2C_exact.ci_hi[1141] = 0.06355.
+\newcommand{\NMCPTwoCExactCiHiLTwentyEightHTwentyOne}{0.06}
+% L28H21: first-order raw P2C importance I (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:729. Checked:
+% artifacts/HD-001/KNOCKIN.log exact-refinement table, column "I first-order" = 0.0581.
+\newcommand{\NMCPTwoCFirstOrderILTwentyEightHTwentyOne}{0.06}
+% Pooled weight of the leader (L39H38) at k = 3, P1 (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:522. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.weights.3.w.L39H38 = 0.8057.
+\newcommand{\NMCWeightLeaderKThreePOne}{0.81}
+% Pooled weight of the leader (L39H38) at k = 3, P2C (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:522. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.weights.3.w.L39H38 = 0.665.
+\newcommand{\NMCWeightLeaderKThreePTwoC}{0.66}
+% Pooled weight of L39H38 at the top-40 operating point, P1 (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:523.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.weights.40.w.L39H38 = 0.7421.
+\newcommand{\NMCWeightLThirtyNineHThirtyEightTopFortyPOne}{0.742}
+% Pooled weight of L39H38 at the top-40 operating point, P2 (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:523.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2.weights.40.w.L39H38 = 0.8127.
+\newcommand{\NMCWeightLThirtyNineHThirtyEightTopFortyPTwo}{0.813}
+% Pooled weight of L39H38 at the top-40 operating point, P2C (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:523.
+% Checked: artifacts/HD-001/head_sets_contrast.json P2C.weights.40.w.L39H38 = 0.4437.
+\newcommand{\NMCWeightLThirtyNineHThirtyEightTopFortyPTwoC}{0.444}
+% HD-002 (shortlist): pooled weight of the top-40 leader (L27H11), P1. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:524-525. Checked: artifacts/HD-002/head_sets_contrast.json P1.weights.40.w.L27H11 =
+% 0.2535.
+\newcommand{\NMCShortWeightLeaderTopFortyPOne}{0.254}
+% HD-002 (shortlist): pooled weight of the top-40 leader (L39H10), P2. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:524-525. Checked: artifacts/HD-002/head_sets_contrast.json P2.weights.40.w.L39H10 =
+% 0.3027.
+\newcommand{\NMCShortWeightLeaderTopFortyPTwo}{0.303}
+% HD-002 (shortlist): pooled weight of the top-40 leader (L39H29), P2C. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:524-525. Checked: artifacts/HD-002/head_sets_contrast.json P2C.weights.40.w.L39H29 =
+% 0.2149.
+\newcommand{\NMCShortWeightLeaderTopFortyPTwoC}{0.215}
+% P1 necessity: notes (of 100) on which the global set destroys at least as much as the note's own ranking, lowest
+% over k = 3..40. Source: WALKTHROUGH/CHARACTERIZATION.md:546-549. Checked: artifacts/HD-001/faithfulness2.json
+% P1.wins_nec_global_ge_local (k = 3, 8, 16, 40) = 36.
+\newcommand{\NMCPOneNecGlobalGeOwnNotesMin}{36}
+% The same, highest over k = 3..40. Source: WALKTHROUGH/CHARACTERIZATION.md:546-549. Checked:
+% artifacts/HD-001/faithfulness2.json P1.wins_nec_global_ge_local (k = 3, 8, 16, 40) = 52.
+\newcommand{\NMCPOneNecGlobalGeOwnNotesMax}{52}
+% The same at k = 100. Source: WALKTHROUGH/CHARACTERIZATION.md:550. Checked: artifacts/HD-001/faithfulness2.json
+% P1.wins_nec_global_ge_local["100"] = 72.
+\newcommand{\NMCPOneNecGlobalGeOwnNotesKOneHundred}{72}
+% P1 global top-8 necessity: 10th percentile over notes of per-note means. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:585. Not recomputed locally: LOGBOOK.md:1483; per-note spread; patch2.jsonl /
+% ANALYSIS.log on the clusters, not in the local faithfulness2.json.
+\newcommand{\NMCPOneNecTopEightPTen}{0.30}
+% P1 global top-8 necessity: 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:586. Not recomputed
+% locally: LOGBOOK.md:1483; per-note spread; patch2.jsonl / ANALYSIS.log on the clusters, not in the local
+% faithfulness2.json.
+\newcommand{\NMCPOneNecTopEightPNinety}{1.79}
+% P1 global top-8 knock-in recovery: 10th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:618. Not
+% recomputed locally: LOGBOOK.md:1496; per-note spread; patch2.jsonl / ANALYSIS.log on the clusters, not in the local
+% faithfulness2.json.
+\newcommand{\NMCPOneKiTopEightPTen}{0.56}
+% P1 global top-8 knock-in recovery: 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:618. Not
+% recomputed locally: LOGBOOK.md:1496; per-note spread; patch2.jsonl / ANALYSIS.log on the clusters, not in the local
+% faithfulness2.json.
+\newcommand{\NMCPOneKiTopEightPNinety}{0.74}
+% Notes (of 100) on which the P1 global top-8 recovers more than half. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:618-619. Not recomputed locally: LOGBOOK.md:1496; per-note spread; patch2.jsonl /
+% ANALYSIS.log on the clusters, not in the local faithfulness2.json.
+\newcommand{\NMCPOneKiTopEightAboveHalfNotes}{99}
+% Isolation (keep only the note-own top-k, mean-ablate the rest): margin retained as a share of the clean margin,
+% about the same at every k (range over k given here as the median value). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:590. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block, column "retained"
+% (-0.63 / -0.63 / -0.56 / -0.62 / -0.55 at k = 3..100) = -0.62.
+\newcommand{\NMCIsolationMarginRetained}{\ensuremath{-}0.6}
+% Attribution pass, note-own ranking: P1 necessity at k = 3 (median over notes). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block, column "destroyed:
+% top" = 0.29.
+\newcommand{\NMCAttrPassOwnNecKThree}{0.29}
+% Attribution pass, note-own ranking: P1 necessity at k = 8 (median over notes). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block, column "destroyed:
+% top" = 0.62.
+\newcommand{\NMCAttrPassOwnNecKEight}{0.62}
+% Attribution pass, note-own ranking: P1 necessity at k = 16 (median over notes). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block, column "destroyed:
+% top" = 0.88.
+\newcommand{\NMCAttrPassOwnNecKSixteen}{0.88}
+% Attribution pass, note-own ranking: P1 necessity at k = 40 (median over notes). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block, column "destroyed:
+% top" = 1.22.
+\newcommand{\NMCAttrPassOwnNecKForty}{1.22}
+% Attribution pass, note-own ranking: P1 necessity at k = 100 (median over notes). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block, column "destroyed:
+% top" = 1.42.
+\newcommand{\NMCAttrPassOwnNecKOneHundred}{1.42}
+% Attribution pass: notes (of 100) on which the note-own top-k beats random, lowest over k. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log FAITHFULNESS block = 96.
+\newcommand{\NMCAttrPassOwnNecWinsMin}{96}
+% The same, highest over k. Source: WALKTHROUGH/CHARACTERIZATION.md:592. Checked: artifacts/HD-001/READOUT.log
+% FAITHFULNESS block = 100.
+\newcommand{\NMCAttrPassOwnNecWinsMax}{100}
+% Heads recurring in the notes' top-20 by raw I (binomial, Bonferroni x1,600). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:654. Checked: artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 41.
+\newcommand{\NMCRecurrentHeadsCount}{41}
+% L39H38: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:658. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 100.
+\newcommand{\NMCRecurrenceLThirtyNineHThirtyEight}{100}
+% L39H13: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:659. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 100.
+\newcommand{\NMCRecurrenceLThirtyNineHThirteen}{100}
+% L26H36: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:660. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 95.
+\newcommand{\NMCRecurrenceLTwentySixHThirtySix}{95}
+% L26H37: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:661. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 94.
+\newcommand{\NMCRecurrenceLTwentySixHThirtySeven}{94}
+% L28H21: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:662. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 84.
+\newcommand{\NMCRecurrenceLTwentyEightHTwentyOne}{84}
+% L26H18: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:658. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 78.
+\newcommand{\NMCRecurrenceLTwentySixHEighteen}{78}
+% L27H13: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:659. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 75.
+\newcommand{\NMCRecurrenceLTwentySevenHThirteen}{75}
+% L27H11: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:660. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 74.
+\newcommand{\NMCRecurrenceLTwentySevenHEleven}{74}
+% L24H1: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:661. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 71.
+\newcommand{\NMCRecurrenceLTwentyFourHOne}{71}
+% L39H10: notes (of 100) with it in the note's top-20 by raw I. Source: WALKTHROUGH/CHARACTERIZATION.md:662. Checked:
+% artifacts/HD-001/READOUT.log SPARSITY and RECURRENCE block = 68.
+\newcommand{\NMCRecurrenceLThirtyNineHTen}{68}
+% Calibration noise floor: 95th percentile of |split-half NULL difference| (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:668. Not recomputed locally: PHASE_TABLE.log (cluster only).
+\newcommand{\NMCNullFloorNats}{0.004}
+% Chapter heads with I_c above the calibration noise floor. Source: WALKTHROUGH/CHARACTERIZATION.md:668-669. Not
+% recomputed locally: LOGBOOK.md:1395; PHASE_TABLE.log (cluster only).
+\newcommand{\NMCPOneHeadsAboveFloor}{289}
+% Chapter heads carrying 80% of the decision-specific importance. Source: WALKTHROUGH/CHARACTERIZATION.md:669. Not
+% recomputed locally: LOGBOOK.md:1396; PHASE_TABLE.log (cluster only).
+\newcommand{\NMCPOneHeadsForEightyPct}{92}
+% Per note: heads (raw I above the note-own NULL floor) carrying 80% of the importance, median over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:669-670. Checked: artifacts/HD-001/READOUT.log SPARSITY block = 64.
+\newcommand{\NMCPerNoteHeadsForEightyPctMedian}{64}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. E -- read side
+% ---------------------------------------------------------------------------------------------------------------
+% P1 global top-16: Spearman between region lift and I_c. Source: WALKTHROUGH/CHARACTERIZATION.md:849. Checked:
+% artifacts/HD-001/READSIDE.log P1 block ("Spearman(lift, I_c)") = 0.
+\newcommand{\NMCPOneTopSixteenSpearmanLiftIc}{0.00}
+% P1 global top-16 region lift: 10th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:797. Checked:
+% artifacts/HD-001/readside.json P1.groups.top_P1.per_note_lift, 10th percentile = 2.659.
+\newcommand{\NMCPOneTopSixteenLiftPTen}{2.7}
+% P1 global top-16 region lift: 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:797. Checked:
+% artifacts/HD-001/readside.json P1.groups.top_P1.per_note_lift, 90th percentile = 4.887.
+\newcommand{\NMCPOneTopSixteenLiftPNinety}{4.9}
+% P1 events: global top-16 share of attention on sink. Source: WALKTHROUGH/CHARACTERIZATION.md:797. Checked:
+% artifacts/HD-001/readside.json P1.groups.top_P1.shares = 0.09671.
+\newcommand{\NMCPOneTopSixteenOnSink}{0.10}
+% P1 events: global top-16 share of attention on the inventory's code lines (own line, category, chapter, other
+% chapters, near-miss line; not the separator tokens between lines). Source: WALKTHROUGH/CHARACTERIZATION.md:797.
+% Checked: artifacts/HD-001/readside.json P1.groups.top_P1.shares = 0.2838.
+\newcommand{\NMCPOneTopSixteenOnInventoryLines}{0.28}
+% P1 events: global top-16 share of attention on note. Source: WALKTHROUGH/CHARACTERIZATION.md:797. Checked:
+% artifacts/HD-001/readside.json P1.groups.top_P1.shares = 0.06728.
+\newcommand{\NMCPOneTopSixteenOnNote}{0.07}
+% P1 events: global top-16 share of attention on prose. Source: WALKTHROUGH/CHARACTERIZATION.md:797. Checked:
+% artifacts/HD-001/readside.json P1.groups.top_P1.shares = 0.3811.
+\newcommand{\NMCPOneTopSixteenOnProse}{0.38}
+% P2 events: global top-16 share of attention on sink. Source: WALKTHROUGH/CHARACTERIZATION.md:798. Checked:
+% artifacts/HD-001/readside.json P2.groups.top_P2.shares = 0.1095.
+\newcommand{\NMCPTwoTopSixteenOnSink}{0.11}
+% P2 events: global top-16 share of attention on the inventory's code lines (own line, category, chapter, other
+% chapters, near-miss line; not the separator tokens between lines). Source: WALKTHROUGH/CHARACTERIZATION.md:798.
+% Checked: artifacts/HD-001/readside.json P2.groups.top_P2.shares = 0.3729.
+\newcommand{\NMCPTwoTopSixteenOnInventoryLines}{0.37}
+% P2 events: global top-16 share of attention on note. Source: WALKTHROUGH/CHARACTERIZATION.md:798. Checked:
+% artifacts/HD-001/readside.json P2.groups.top_P2.shares = 0.01947.
+\newcommand{\NMCPTwoTopSixteenOnNote}{0.02}
+% P2 events: global top-16 share of attention on prose. Source: WALKTHROUGH/CHARACTERIZATION.md:798. Checked:
+% artifacts/HD-001/readside.json P2.groups.top_P2.shares = 0.1559.
+\newcommand{\NMCPTwoTopSixteenOnProse}{0.16}
+% P2 events: global top-16 share on the current mention's code prefix. Source: WALKTHROUGH/CHARACTERIZATION.md:856.
+% Checked: artifacts/HD-001/readside.json P2.groups.top_P2.shares.trace_prefix = 0.2509.
+\newcommand{\NMCPTwoTopSixteenOnPrefix}{0.251}
+% P2 events: random-16 panel share on the code prefix (group). Source: WALKTHROUGH/CHARACTERIZATION.md:856. Checked:
+% artifacts/HD-001/readside.json P2.groups.random.shares.trace_prefix = 0.1351.
+\newcommand{\NMCPTwoRandomSixteenOnPrefix}{0.135}
+% P2C events: global top-16 share of attention on sink. Source: WALKTHROUGH/CHARACTERIZATION.md:799. Checked:
+% artifacts/HD-001/readside.json P2C.groups.top_P2C.shares = 0.06642.
+\newcommand{\NMCPTwoCTopSixteenOnSink}{0.07}
+% P2C events: global top-16 share of attention on the inventory's code lines (own line, category, chapter, other
+% chapters, near-miss line; not the separator tokens between lines). Source: WALKTHROUGH/CHARACTERIZATION.md:799.
+% Checked: artifacts/HD-001/readside.json P2C.groups.top_P2C.shares = 0.3157.
+\newcommand{\NMCPTwoCTopSixteenOnInventoryLines}{0.32}
+% P2C events: global top-16 share of attention on note. Source: WALKTHROUGH/CHARACTERIZATION.md:799. Checked:
+% artifacts/HD-001/readside.json P2C.groups.top_P2C.shares = 0.01901.
+\newcommand{\NMCPTwoCTopSixteenOnNote}{0.02}
+% P2C events: global top-16 share of attention on prose. Source: WALKTHROUGH/CHARACTERIZATION.md:799. Checked:
+% artifacts/HD-001/readside.json P2C.groups.top_P2C.shares = 0.1433.
+\newcommand{\NMCPTwoCTopSixteenOnProse}{0.14}
+% P2C events: global top-16 share on the code prefix (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:1065. Checked:
+% artifacts/HD-001/readside.json P2C.groups.top_P2C.shares.trace_prefix = 0.2541.
+\newcommand{\NMCPTwoCTopSixteenOnPrefix}{0.254}
+% P2C events: random-16 panel share on the code prefix (HD-001). Source: WALKTHROUGH/CHARACTERIZATION.md:1065.
+% Checked: artifacts/HD-001/readside.json P2C.groups.random.shares.trace_prefix = 0.1509.
+\newcommand{\NMCPTwoCRandomSixteenOnPrefix}{0.151}
+% P1 events: random-16 panel share on the emitted chapter's inventory lines. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:806. Checked: artifacts/HD-001/readside.json P1.groups.random.shares (region
+% categories) = 0.03374.
+\newcommand{\NMCPOneRandomSixteenOnRegion}{0.03}
+% L26H18, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:815. Checked: artifacts/HD-001/readside.json P1.heads.L26H18.r_share_imp = 0.2172.
+\newcommand{\NMCLTwentySixHEighteenRPOne}{+0.22}
+% L26H36, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:812.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H36.shares.sink = 0.0001184.
+\newcommand{\NMCLTwentySixHThirtySixOnSinkPOne}{0.00}
+% L26H36, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:812.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H36.neff = 23.39.
+\newcommand{\NMCLTwentySixHThirtySixNeffPOne}{23}
+% L28H21, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:813.
+% Checked: artifacts/HD-001/readside.json P1.heads.L28H21.shares.sink = 0.0008436.
+\newcommand{\NMCLTwentyEightHTwentyOneOnSinkPOne}{0.00}
+% L28H21, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:813.
+% Checked: artifacts/HD-001/readside.json P1.heads.L28H21.neff = 43.87.
+\newcommand{\NMCLTwentyEightHTwentyOneNeffPOne}{44}
+% L26H37, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:814.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H37.shares.sink = 0.0007779.
+\newcommand{\NMCLTwentySixHThirtySevenOnSinkPOne}{0.00}
+% L26H37, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:814.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H37.neff = 55.98.
+\newcommand{\NMCLTwentySixHThirtySevenNeffPOne}{56}
+% L26H37, P1 events: share of attention on the note. Source: WALKTHROUGH/CHARACTERIZATION.md:814. Checked:
+% artifacts/HD-001/readside.json P1.heads.L26H37.shares.note = 0.2298.
+\newcommand{\NMCLTwentySixHThirtySevenOnNotePOne}{0.23}
+% L26H18, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:815.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H18.shares (region categories) = 0.0638.
+\newcommand{\NMCLTwentySixHEighteenOnRegionPOne}{0.06}
+% L26H18, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:815. Checked:
+% artifacts/HD-001/readside.json P1.heads.L26H18.shares.trace_prose = 0.4759.
+\newcommand{\NMCLTwentySixHEighteenOnProsePOne}{0.48}
+% L26H18, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:815.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H18.shares.sink = 0.002627.
+\newcommand{\NMCLTwentySixHEighteenOnSinkPOne}{0.00}
+% L26H18, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:815. Checked: artifacts/HD-001/readside.json
+% P1.heads.L26H18.lift = 6.057.
+\newcommand{\NMCLTwentySixHEighteenLiftPOne}{6.1}
+% L26H18, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:815.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H18.neff = 60.01.
+\newcommand{\NMCLTwentySixHEighteenNeffPOne}{60}
+% L26H18, P1 events: share of attention on the note. Source: WALKTHROUGH/CHARACTERIZATION.md:815. Checked:
+% artifacts/HD-001/readside.json P1.heads.L26H18.shares.note = 0.2511.
+\newcommand{\NMCLTwentySixHEighteenOnNotePOne}{0.25}
+% L24H1: P1 decision-specific importance I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:816. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[961] = 0.1732.
+\newcommand{\NMCIcPOneLTwentyFourHOne}{0.17}
+% L24H1, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:816.
+% Checked: artifacts/HD-001/readside.json P1.heads.L24H1.shares (region categories) = 0.16.
+\newcommand{\NMCLTwentyFourHOneOnRegionPOne}{0.16}
+% L24H1, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:816. Checked:
+% artifacts/HD-001/readside.json P1.heads.L24H1.shares.trace_prose = 0.2966.
+\newcommand{\NMCLTwentyFourHOneOnProsePOne}{0.30}
+% L24H1, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:816.
+% Checked: artifacts/HD-001/readside.json P1.heads.L24H1.shares.sink = 0.0003505.
+\newcommand{\NMCLTwentyFourHOneOnSinkPOne}{0.00}
+% L24H1, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:816. Checked: artifacts/HD-001/readside.json
+% P1.heads.L24H1.lift = 4.965.
+\newcommand{\NMCLTwentyFourHOneLiftPOne}{5.0}
+% L24H1, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:816.
+% Checked: artifacts/HD-001/readside.json P1.heads.L24H1.neff = 38.4.
+\newcommand{\NMCLTwentyFourHOneNeffPOne}{38}
+% L24H1, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:816. Checked: artifacts/HD-001/readside.json P1.heads.L24H1.r_share_imp = 0.1079.
+\newcommand{\NMCLTwentyFourHOneRPOne}{+0.11}
+% L25H28: P1 decision-specific importance I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:817. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1028] = 0.1717.
+\newcommand{\NMCIcPOneLTwentyFiveHTwentyEight}{0.17}
+% L25H28, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:817.
+% Checked: artifacts/HD-001/readside.json P1.heads.L25H28.shares (region categories) = 0.09379.
+\newcommand{\NMCLTwentyFiveHTwentyEightOnRegionPOne}{0.09}
+% L25H28, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:817. Checked:
+% artifacts/HD-001/readside.json P1.heads.L25H28.shares.trace_prose = 0.2946. NB walkthrough/logbook prints 0.30;
+% artifact gives 0.29; the macro holds the artifact value.
+\newcommand{\NMCLTwentyFiveHTwentyEightOnProsePOne}{0.29}
+% L25H28, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:817.
+% Checked: artifacts/HD-001/readside.json P1.heads.L25H28.shares.sink = 0.05353.
+\newcommand{\NMCLTwentyFiveHTwentyEightOnSinkPOne}{0.05}
+% L25H28, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:817. Checked: artifacts/HD-001/readside.json
+% P1.heads.L25H28.lift = 3.237.
+\newcommand{\NMCLTwentyFiveHTwentyEightLiftPOne}{3.2}
+% L25H28, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:817.
+% Checked: artifacts/HD-001/readside.json P1.heads.L25H28.neff = 70.24.
+\newcommand{\NMCLTwentyFiveHTwentyEightNeffPOne}{70}
+% L25H28, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:817. Checked: artifacts/HD-001/readside.json P1.heads.L25H28.r_share_imp = 0.32.
+\newcommand{\NMCLTwentyFiveHTwentyEightRPOne}{+0.32}
+% L39H38, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:818.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H38.shares.sink = 6.177e-06.
+\newcommand{\NMCLThirtyNineHThirtyEightOnSinkPOne}{0.00}
+% L39H38, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:818.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H38.neff = 727.1.
+\newcommand{\NMCLThirtyNineHThirtyEightNeffPOne}{727}
+% L39H13, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:819.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H13.shares.sink = 0.1706.
+\newcommand{\NMCLThirtyNineHThirteenOnSinkPOne}{0.17}
+% L39H13, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:819.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H13.neff = 1949. NB walkthrough/logbook prints 1,950; artifact
+% gives 1{,}949; the macro holds the artifact value.
+\newcommand{\NMCLThirtyNineHThirteenNeffPOne}{1{,}949}
+% L38H24, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:820.
+% Checked: artifacts/HD-001/readside.json P1.heads.L38H24.shares.sink = 0.02346.
+\newcommand{\NMCLThirtyEightHTwentyFourOnSinkPOne}{0.02}
+% L38H24, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:820.
+% Checked: artifacts/HD-001/readside.json P1.heads.L38H24.neff = 31.85.
+\newcommand{\NMCLThirtyEightHTwentyFourNeffPOne}{32}
+% L27H11, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:821.
+% Checked: artifacts/HD-001/readside.json P1.heads.L27H11.shares.sink = 0.003779.
+\newcommand{\NMCLTwentySevenHElevenOnSinkPOne}{0.00}
+% L27H11, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:821.
+% Checked: artifacts/HD-001/readside.json P1.heads.L27H11.neff = 54.37.
+\newcommand{\NMCLTwentySevenHElevenNeffPOne}{54}
+% L27H13, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:822.
+% Checked: artifacts/HD-001/readside.json P1.heads.L27H13.shares (region categories) = 0.02429.
+\newcommand{\NMCLTwentySevenHThirteenOnRegionPOne}{0.02}
+% L27H13, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:822. Checked:
+% artifacts/HD-001/readside.json P1.heads.L27H13.shares.trace_prose = 0.5237.
+\newcommand{\NMCLTwentySevenHThirteenOnProsePOne}{0.52}
+% L27H13, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:822.
+% Checked: artifacts/HD-001/readside.json P1.heads.L27H13.shares.sink = 0.03013.
+\newcommand{\NMCLTwentySevenHThirteenOnSinkPOne}{0.03}
+% L27H13, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:822. Checked: artifacts/HD-001/readside.json
+% P1.heads.L27H13.lift = 0.476.
+\newcommand{\NMCLTwentySevenHThirteenLiftPOne}{0.5}
+% L27H13, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:822.
+% Checked: artifacts/HD-001/readside.json P1.heads.L27H13.neff = 24.11.
+\newcommand{\NMCLTwentySevenHThirteenNeffPOne}{24}
+% L27H13, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:822. Checked: artifacts/HD-001/readside.json P1.heads.L27H13.r_share_imp = -0.07802.
+\newcommand{\NMCLTwentySevenHThirteenRPOne}{\ensuremath{-}0.08}
+% L27H13, P1 events: share of attention on other chapters' lines. Source: WALKTHROUGH/CHARACTERIZATION.md:822.
+% Checked: artifacts/HD-001/readside.json P1.heads.L27H13.shares.blk_other_chapter = 0.3159.
+\newcommand{\NMCLTwentySevenHThirteenOnOtherChaptersPOne}{0.32}
+% L39H29, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:823.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H29.shares (region categories) = 0.005471.
+\newcommand{\NMCLThirtyNineHTwentyNineOnRegionPOne}{0.01}
+% L39H29, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:823. Checked:
+% artifacts/HD-001/readside.json P1.heads.L39H29.shares.trace_prose = 0.5225.
+\newcommand{\NMCLThirtyNineHTwentyNineOnProsePOne}{0.52}
+% L39H29, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:823.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H29.shares.sink = 0.3532.
+\newcommand{\NMCLThirtyNineHTwentyNineOnSinkPOne}{0.35}
+% L39H29, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:823. Checked: artifacts/HD-001/readside.json
+% P1.heads.L39H29.lift = 0.8888.
+\newcommand{\NMCLThirtyNineHTwentyNineLiftPOne}{0.9}
+% L39H29, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:823.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H29.neff = 355.2.
+\newcommand{\NMCLThirtyNineHTwentyNineNeffPOne}{355}
+% L39H29, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:823. Checked: artifacts/HD-001/readside.json P1.heads.L39H29.r_share_imp = -0.0338.
+\newcommand{\NMCLThirtyNineHTwentyNineRPOne}{\ensuremath{-}0.03}
+% L35H18, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:824.
+% Checked: artifacts/HD-001/readside.json P1.heads.L35H18.shares (region categories) = 0.08056.
+\newcommand{\NMCLThirtyFiveHEighteenOnRegionPOne}{0.08}
+% L35H18, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:824. Checked:
+% artifacts/HD-001/readside.json P1.heads.L35H18.shares.trace_prose = 0.04648.
+\newcommand{\NMCLThirtyFiveHEighteenOnProsePOne}{0.05}
+% L35H18, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:824.
+% Checked: artifacts/HD-001/readside.json P1.heads.L35H18.shares.sink = 0.1691.
+\newcommand{\NMCLThirtyFiveHEighteenOnSinkPOne}{0.17}
+% L35H18, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:824. Checked: artifacts/HD-001/readside.json
+% P1.heads.L35H18.lift = 2.151.
+\newcommand{\NMCLThirtyFiveHEighteenLiftPOne}{2.2}
+% L35H18, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:824.
+% Checked: artifacts/HD-001/readside.json P1.heads.L35H18.neff = 32.86.
+\newcommand{\NMCLThirtyFiveHEighteenNeffPOne}{33}
+% L35H18, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:824. Checked: artifacts/HD-001/readside.json P1.heads.L35H18.r_share_imp = 0.1106.
+\newcommand{\NMCLThirtyFiveHEighteenRPOne}{+0.11}
+% L35H18, P1 events: share of attention on other chapters' lines. Source: WALKTHROUGH/CHARACTERIZATION.md:824.
+% Checked: artifacts/HD-001/readside.json P1.heads.L35H18.shares.blk_other_chapter = 0.5611.
+\newcommand{\NMCLThirtyFiveHEighteenOnOtherChaptersPOne}{0.56}
+% L37H6, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:825.
+% Checked: artifacts/HD-001/readside.json P1.heads.L37H6.shares (region categories) = 0.06597.
+\newcommand{\NMCLThirtySevenHSixOnRegionPOne}{0.07}
+% L37H6, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:825. Checked:
+% artifacts/HD-001/readside.json P1.heads.L37H6.shares.trace_prose = 0.05481. NB walkthrough/logbook prints 0.06;
+% artifact gives 0.05; the macro holds the artifact value.
+\newcommand{\NMCLThirtySevenHSixOnProsePOne}{0.05}
+% L37H6, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:825.
+% Checked: artifacts/HD-001/readside.json P1.heads.L37H6.shares.sink = 0.1376.
+\newcommand{\NMCLThirtySevenHSixOnSinkPOne}{0.14}
+% L37H6, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:825. Checked: artifacts/HD-001/readside.json
+% P1.heads.L37H6.lift = 1.868.
+\newcommand{\NMCLThirtySevenHSixLiftPOne}{1.9}
+% L37H6, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:825.
+% Checked: artifacts/HD-001/readside.json P1.heads.L37H6.neff = 107.2.
+\newcommand{\NMCLThirtySevenHSixNeffPOne}{107}
+% L37H6, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:825. Checked: artifacts/HD-001/readside.json P1.heads.L37H6.r_share_imp = 0.05274.
+\newcommand{\NMCLThirtySevenHSixRPOne}{+0.05}
+% L39H10, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:826.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H10.shares (region categories) = 0.007632.
+\newcommand{\NMCLThirtyNineHTenOnRegionPOne}{0.01}
+% L39H10, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:826. Checked:
+% artifacts/HD-001/readside.json P1.heads.L39H10.shares.trace_prose = 0.2026.
+\newcommand{\NMCLThirtyNineHTenOnProsePOne}{0.20}
+% L39H10, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:826.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H10.shares.sink = 0.6009.
+\newcommand{\NMCLThirtyNineHTenOnSinkPOne}{0.60}
+% L39H10, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:826. Checked: artifacts/HD-001/readside.json
+% P1.heads.L39H10.lift = 1.089.
+\newcommand{\NMCLThirtyNineHTenLiftPOne}{1.1}
+% L39H10, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:826.
+% Checked: artifacts/HD-001/readside.json P1.heads.L39H10.neff = 1468.
+\newcommand{\NMCLThirtyNineHTenNeffPOne}{1{,}468}
+% L39H10, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:826. Checked: artifacts/HD-001/readside.json P1.heads.L39H10.r_share_imp = -0.09403.
+\newcommand{\NMCLThirtyNineHTenRPOne}{\ensuremath{-}0.09}
+% L26H33: P1 decision-specific importance I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:827. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[1073] = 0.1687.
+\newcommand{\NMCIcPOneLTwentySixHThirtyThree}{0.17}
+% L26H33, P1 events: share of attention on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:827.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H33.shares (region categories) = 0.00553.
+\newcommand{\NMCLTwentySixHThirtyThreeOnRegionPOne}{0.01}
+% L26H33, P1 events: share of attention on the trace prose. Source: WALKTHROUGH/CHARACTERIZATION.md:827. Checked:
+% artifacts/HD-001/readside.json P1.heads.L26H33.shares.trace_prose = 0.1162.
+\newcommand{\NMCLTwentySixHThirtyThreeOnProsePOne}{0.12}
+% L26H33, P1 events: share of attention on the sink (first 8 tokens). Source: WALKTHROUGH/CHARACTERIZATION.md:827.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H33.shares.sink = 0.002081.
+\newcommand{\NMCLTwentySixHThirtyThreeOnSinkPOne}{0.00}
+% L26H33, P1 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:827. Checked: artifacts/HD-001/readside.json
+% P1.heads.L26H33.lift = 1.626.
+\newcommand{\NMCLTwentySixHThirtyThreeLiftPOne}{1.6}
+% L26H33, P1 events: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:827.
+% Checked: artifacts/HD-001/readside.json P1.heads.L26H33.neff = 227.1.
+\newcommand{\NMCLTwentySixHThirtyThreeNeffPOne}{227}
+% L26H33, P1 events: Pearson r between region share and importance across events. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:827. Checked: artifacts/HD-001/readside.json P1.heads.L26H33.r_share_imp = -0.08741.
+\newcommand{\NMCLTwentySixHThirtyThreeRPOne}{\ensuremath{-}0.09}
+% L39H12, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L39H12.shares.trace_prefix
+% = 0.2759.
+\newcommand{\NMCLThirtyNineHTwelveOnPrefixPTwo}{0.28}
+% L39H25, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L39H25.shares.trace_prefix
+% = 0.7386.
+\newcommand{\NMCLThirtyNineHTwentyFiveOnPrefixPTwo}{0.74}
+% L38H22, P2 events: share of attention on the emitted code's category siblings. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked: artifacts/HD-001/readside.json
+% P2.heads.L38H22.shares.blk_same_category = 0.1004.
+\newcommand{\NMCLThirtyEightHTwentyTwoOnCategoryPTwo}{0.10}
+% L28H21, P2 events: share of attention on the emitted code's category siblings. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked: artifacts/HD-001/readside.json
+% P2.heads.L28H21.shares.blk_same_category = 0.2431.
+\newcommand{\NMCLTwentyEightHTwentyOneOnCategoryPTwo}{0.24}
+% L38H22, P2 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked:
+% artifacts/HD-001/readside.json P2.heads.L38H22.lift = 9.301.
+\newcommand{\NMCLThirtyEightHTwentyTwoLiftPTwo}{9}
+% L38H35, P2 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked:
+% artifacts/HD-001/readside.json P2.heads.L38H35.lift = 14.04.
+\newcommand{\NMCLThirtyEightHThirtyFiveLiftPTwo}{14}
+% L28H21, P2 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked:
+% artifacts/HD-001/readside.json P2.heads.L28H21.lift = 10.03.
+\newcommand{\NMCLTwentyEightHTwentyOneLiftPTwo}{10}
+% L39H10, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L39H10.shares.trace_prefix
+% = 0.607.
+\newcommand{\NMCLThirtyNineHTenOnPrefixPTwo}{0.61}
+% L38H35, P2 events: share of attention on the emitted code's category siblings. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked: artifacts/HD-001/readside.json
+% P2.heads.L38H35.shares.blk_same_category = 0.198.
+\newcommand{\NMCLThirtyEightHThirtyFiveOnCategoryPTwo}{0.20}
+% L39H29, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L39H29.shares.trace_prefix
+% = 0.6014.
+\newcommand{\NMCLThirtyNineHTwentyNineOnPrefixPTwo}{0.60}
+% L30H13, P2 events: share of attention on the emitted code's category siblings. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked: artifacts/HD-001/readside.json
+% P2.heads.L30H13.shares.blk_same_category = 0.1681.
+\newcommand{\NMCLThirtyHThirteenOnCategoryPTwo}{0.17}
+% L30H13, P2 events: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:859-860. Checked:
+% artifacts/HD-001/readside.json P2.heads.L30H13.lift = 12.55.
+\newcommand{\NMCLThirtyHThirteenLiftPTwo}{13}
+% L36H10, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L36H10.shares.trace_prefix
+% = 0.5453.
+\newcommand{\NMCLThirtySixHTenOnPrefixPTwo}{0.55}
+% L39H36, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L39H36.shares.trace_prefix
+% = 0.3931.
+\newcommand{\NMCLThirtyNineHThirtySixOnPrefixPTwo}{0.39}
+% L39H37, P2 events: share of attention on the current mention's code prefix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:854-856. Checked: artifacts/HD-001/readside.json P2.heads.L39H37.shares.trace_prefix
+% = 0.3509.
+\newcommand{\NMCLThirtyNineHThirtySevenOnPrefixPTwo}{0.35}
+% L30H11, P2C events: share on the near-miss's earlier mentions, 10th percentile over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:867. Not recomputed locally: per-note values; read.npz on the clusters, not in the
+% local readside.json / READSIDE.log.
+\newcommand{\NMCLThirtyHElevenOnSiblingPTen}{0.20}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:867. Not recomputed locally: per-note
+% values; read.npz on the clusters, not in the local readside.json / READSIDE.log.
+\newcommand{\NMCLThirtyHElevenOnSiblingPNinety}{0.45}
+% L30H11: notes (of 92) on which its share on the near-miss's mentions exceeds the random panel's. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:875. Not recomputed locally: per-note values; read.npz on the clusters, not in the
+% local readside.json / READSIDE.log.
+\newcommand{\NMCLThirtyHElevenAboveRandomNotes}{92}
+% L38H39: notes (of 92) with more attention on the near-miss's earlier mentions than on the code's own. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:869. Not recomputed locally: per-note values; read.npz on the clusters, not in the
+% local readside.json / READSIDE.log.
+\newcommand{\NMCLThirtyEightHThirtyNineSiblingOverOwnNotes}{92}
+% Query-key score Sim_S - Sim_N at the 2,208 P2C events with earlier mentions: largest value over heads. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:766. Checked: artifacts/HD-001/READOUT.log PHASE 2 LOOP-BACK block, rank 1 = 0.0224.
+\newcommand{\NMCQkSMinusNMax}{0.02}
+% L38H22: notes (of 92) with more attention on the near-miss's earlier mentions than on the code's own. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:868. Not recomputed locally: per-note values; read.npz on the clusters, not in the
+% local readside.json / READSIDE.log.
+\newcommand{\NMCLThirtyEightHTwentyTwoSiblingOverOwnNotes}{72}
+% L38H35: P2C decision-specific importance I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:870. Checked:
+% artifacts/HD-001/head_sets_contrast.json P2C.I_contrast[1555] = 0.1238.
+\newcommand{\NMCIcPTwoCLThirtyEightHThirtyFive}{0.12}
+% L38H35, P2C events: share on the near-miss's earlier mentions. Source: WALKTHROUGH/CHARACTERIZATION.md:870. Checked:
+% artifacts/HD-001/readside.json P2C.heads.L38H35.shares.trace_sibling = 0.1111.
+\newcommand{\NMCLThirtyEightHThirtyFiveOnSiblingPTwoC}{0.11}
+% L38H35, P2C events: share on the code's own earlier mentions. Source: WALKTHROUGH/CHARACTERIZATION.md:870. Checked:
+% artifacts/HD-001/readside.json P2C.heads.L38H35.shares.trace_self = 0.1043.
+\newcommand{\NMCLThirtyEightHThirtyFiveOnOwnPTwoC}{0.10}
+% L38H35: notes (of 92) with more attention on the near-miss's earlier mentions than on the code's own. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:870. Not recomputed locally: per-note values; read.npz on the clusters, not in the
+% local readside.json / READSIDE.log.
+\newcommand{\NMCLThirtyEightHThirtyFiveSiblingOverOwnNotes}{49}
+% P2C events: random-16 panel, share on the code's own earlier mentions. Source: WALKTHROUGH/CHARACTERIZATION.md:871.
+% Checked: artifacts/HD-001/readside.json P2C.groups.random.shares.trace_self = 0.008896.
+\newcommand{\NMCPTwoCRandomSixteenOnOwn}{0.01}
+% P2C events: global bottom-16, share on the near-miss's earlier mentions. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:872. Checked: artifacts/HD-001/readside.json
+% P2C.groups.bottom_P2C.shares.trace_sibling = 0.04984.
+\newcommand{\NMCPTwoCBottomSixteenOnSibling}{0.05}
+% P2C events: global bottom-16, share on the code's own earlier mentions. Source: WALKTHROUGH/CHARACTERIZATION.md:872.
+% Checked: artifacts/HD-001/readside.json P2C.groups.bottom_P2C.shares.trace_self = 0.03832.
+\newcommand{\NMCPTwoCBottomSixteenOnOwn}{0.04}
+% Region readers: lowest per-note region lift ("above 4 on every note"). Source: WALKTHROUGH/CHARACTERIZATION.md:887.
+% Not recomputed locally: per-note values; read.npz on the clusters, not in the local readside.json / READSIDE.log.
+\newcommand{\NMCRegionReadersLiftMinOverNotes}{4}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. F -- prose locus
+% ---------------------------------------------------------------------------------------------------------------
+% Forcing probe: lowest share of mentions decisive at the code token over the four suffixes (suffix C). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:343-344. Checked: artifacts/HD-001/locus.json bakeoff.C.decisive_at_q = 0.6429.
+\newcommand{\NMCProbeAgreementLowest}{64\%}
+% Forcing probe, suffix D: share of mentions decisive at the code token. Source: WALKTHROUGH/CHARACTERIZATION.md:345.
+% Checked: artifacts/HD-001/locus.json bakeoff.D.decisive_at_q = 0.7321.
+\newcommand{\NMCProbeDAgreement}{73\%}
+% Forcing probe, suffix B (the one used): share of mentions decisive at the code token (= the theta = 2 value).
+% Source: WALKTHROUGH/CHARACTERIZATION.md:344, :428. Checked: artifacts/HD-001/locus.json bakeoff.B.decisive_at_q =
+% 0.6841.
+\newcommand{\NMCProbeBAgreement}{68\%}
+% Locus outcome "censored" (still decisive 512 tokens back), all 2,064 mentions. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:412. Checked: artifacts/HD-001/locus.json categories.all.censored = 0.002907.
+\newcommand{\NMCLocusCensoredPct}{0.3\%}
+% Locus outcome "at_q" for mentions of kind "gold" (share of that kind). Source: WALKTHROUGH/CHARACTERIZATION.md:408.
+% Checked: artifacts/HD-001/locus.json categories.gold.at_q = 0.02212.
+\newcommand{\NMCLocusAtQPctGold}{2\%}
+% Locus outcome "at_q" for mentions of kind "wrong" (share of that kind). Source: WALKTHROUGH/CHARACTERIZATION.md:408.
+% Checked: artifacts/HD-001/locus.json categories.wrong.at_q = 0.02339.
+\newcommand{\NMCLocusAtQPctWrong}{2\%}
+% Locus outcome "at_q" for mentions of kind "prev_same_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:408. Checked: artifacts/HD-001/locus.json categories.prev_same_chapter.at_q =
+% 0.005519.
+\newcommand{\NMCLocusAtQPctPrevSame}{1\%}
+% Locus outcome "at_q" for mentions of kind "prev_other_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:408. Checked: artifacts/HD-001/locus.json categories.prev_other_chapter.at_q =
+% 0.0397.
+\newcommand{\NMCLocusAtQPctPrevOther}{4\%}
+% Locus outcome "at_q" for mentions of kind "first_of_note" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:408. Checked: artifacts/HD-001/locus.json categories.first_of_note.at_q = 0.01.
+\newcommand{\NMCLocusAtQPctFirst}{1\%}
+% Locus outcome "window" for mentions of kind "gold" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:409. Checked: artifacts/HD-001/locus.json categories.gold.window = 0.5929.
+\newcommand{\NMCLocusWindowPctGold}{59\%}
+% Locus outcome "window" for mentions of kind "wrong" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:409. Checked: artifacts/HD-001/locus.json categories.wrong.window = 0.3351.
+\newcommand{\NMCLocusWindowPctWrong}{34\%}
+% Locus outcome "window" for mentions of kind "prev_same_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:409. Checked: artifacts/HD-001/locus.json categories.prev_same_chapter.window =
+% 0.1203.
+\newcommand{\NMCLocusWindowPctPrevSame}{12\%}
+% Locus outcome "window" for mentions of kind "prev_other_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:409. Checked: artifacts/HD-001/locus.json categories.prev_other_chapter.window =
+% 0.5388.
+\newcommand{\NMCLocusWindowPctPrevOther}{54\%}
+% Locus outcome "window" for mentions of kind "first_of_note" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:409. Checked: artifacts/HD-001/locus.json categories.first_of_note.window = 0.71.
+\newcommand{\NMCLocusWindowPctFirst}{71\%}
+% Locus outcome "inherited" for mentions of kind "gold" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:410. Checked: artifacts/HD-001/locus.json categories.gold.inherited = 0.2301.
+\newcommand{\NMCLocusInheritedPctGold}{23\%}
+% Locus outcome "inherited" for mentions of kind "wrong" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:410. Checked: artifacts/HD-001/locus.json categories.wrong.inherited = 0.3025.
+\newcommand{\NMCLocusInheritedPctWrong}{30\%}
+% Locus outcome "inherited" for mentions of kind "prev_same_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:410. Checked: artifacts/HD-001/locus.json categories.prev_same_chapter.inherited =
+% 0.6689.
+\newcommand{\NMCLocusInheritedPctPrevSame}{67\%}
+% Locus outcome "inherited" for mentions of kind "prev_other_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:410. Checked: artifacts/HD-001/locus.json categories.prev_other_chapter.inherited =
+% 0.00189.
+\newcommand{\NMCLocusInheritedPctPrevOther}{0\%}
+% Locus outcome "inherited" for mentions of kind "first_of_note" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:410. Checked: artifacts/HD-001/locus.json categories.first_of_note.inherited = 0.
+\newcommand{\NMCLocusInheritedPctFirst}{0\%}
+% Locus outcome "probe_fail" for mentions of kind "gold" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:411. Checked: artifacts/HD-001/locus.json categories.gold.probe_fail = 0.1504.
+\newcommand{\NMCLocusProbeFailPctGold}{15\%}
+% Locus outcome "probe_fail" for mentions of kind "wrong" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:411. Checked: artifacts/HD-001/locus.json categories.wrong.probe_fail = 0.3362.
+\newcommand{\NMCLocusProbeFailPctWrong}{34\%}
+% Locus outcome "probe_fail" for mentions of kind "prev_same_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:411. Checked: artifacts/HD-001/locus.json categories.prev_same_chapter.probe_fail =
+% 0.2009.
+\newcommand{\NMCLocusProbeFailPctPrevSame}{20\%}
+% Locus outcome "probe_fail" for mentions of kind "prev_other_chapter" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:411. Checked: artifacts/HD-001/locus.json categories.prev_other_chapter.probe_fail =
+% 0.4187.
+\newcommand{\NMCLocusProbeFailPctPrevOther}{42\%}
+% Locus outcome "probe_fail" for mentions of kind "first_of_note" (share of that kind). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:411. Checked: artifacts/HD-001/locus.json categories.first_of_note.probe_fail =
+% 0.27.
+\newcommand{\NMCLocusProbeFailPctFirst}{27\%}
+% Locus distance d (tokens before the letter), 10th percentile, window-decided mentions. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:415. Checked: artifacts/HD-001/locus.json categories.all.d_p10_p90[0] = 1.
+\newcommand{\NMCLocusDPTen}{1}
+% Locus distance d, 90th percentile, window-decided mentions. Source: WALKTHROUGH/CHARACTERIZATION.md:415. Checked:
+% artifacts/HD-001/locus.json categories.all.d_p10_p90[1] = 55.
+\newcommand{\NMCLocusDPNinety}{55}
+% Per-note share of chapter mentions decided in the window, median over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:417. Checked: artifacts/HD-001/LOCUS.log per-note share line = 0.37.
+\newcommand{\NMCLocusWindowSharePerNoteMedian}{37\%}
+% Per-note share of chapter mentions decided in the window, p10 over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:417. Checked: artifacts/HD-001/LOCUS.log per-note share line = 0.21.
+\newcommand{\NMCLocusWindowSharePerNotePTen}{21\%}
+% Per-note share of chapter mentions decided in the window, p90 over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:417. Checked: artifacts/HD-001/LOCUS.log per-note share line = 0.55.
+\newcommand{\NMCLocusWindowSharePerNotePNinety}{55\%}
+% Per-note share of chapter mentions inherited, median over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:417.
+% Checked: artifacts/HD-001/LOCUS.log per-note share line = 0.26.
+\newcommand{\NMCLocusInheritedSharePerNoteMedian}{26\%}
+% Per-note share of chapter mentions inherited, p10 over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:417. Checked:
+% artifacts/HD-001/LOCUS.log per-note share line = 0.
+\newcommand{\NMCLocusInheritedSharePerNotePTen}{0\%}
+% Per-note share of chapter mentions inherited, p90 over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:417. Checked:
+% artifacts/HD-001/LOCUS.log per-note share line = 0.42.
+\newcommand{\NMCLocusInheritedSharePerNotePNinety}{42\%}
+% Mentions whose forced margin returns above theta at an earlier grid point. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:425-426. Checked: artifacts/HD-001/locus.json transition.flicker = 0.2105.
+\newcommand{\NMCLocusFlickerPct}{21\%}
+% Share decisive at the code token with theta = 1 nat. Source: WALKTHROUGH/CHARACTERIZATION.md:428. Checked:
+% artifacts/HD-001/locus.json theta_sensitivity.1.0.decisive_at_q = 0.767.
+\newcommand{\NMCLocusThetaOneDecisiveAtQ}{77\%}
+% Share decisive at the code token with theta = 3 nats. Source: WALKTHROUGH/CHARACTERIZATION.md:428. Checked:
+% artifacts/HD-001/locus.json theta_sensitivity.3.0.decisive_at_q = 0.6003.
+\newcommand{\NMCLocusThetaThreeDecisiveAtQ}{60\%}
+% Mentions of a sibling of an earlier code: share inherited. Source: WALKTHROUGH/CHARACTERIZATION.md:433. Checked:
+% artifacts/HD-001/locus.json categories.sib_prior.inherited = 0.6284.
+\newcommand{\NMCLocusInheritedPctSibling}{63\%}
+% Forced margin at the end of the prompt (nothing written): share of mentions decisive. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:420. Checked: artifacts/HD-001/locus.json note_only.decisive_all = 0.02907.
+\newcommand{\NMCNoteAloneDecisivePct}{3\%}
+% The same, first codes of a note. Source: WALKTHROUGH/CHARACTERIZATION.md:420. Checked: artifacts/HD-001/locus.json
+% note_only.decisive_first = 0.12.
+\newcommand{\NMCNoteAloneDecisiveFirstCodesPct}{12\%}
+% The same, gold first codes. Source: WALKTHROUGH/CHARACTERIZATION.md:421. Checked: artifacts/HD-001/locus.json
+% note_only.decisive_gold_first = 0.1333.
+\newcommand{\NMCNoteAloneDecisiveGoldFirstCodesPct}{13\%}
+% The same, median forced margin (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:421. Checked:
+% artifacts/HD-001/locus.json note_only.median = -3.64.
+\newcommand{\NMCNoteAloneMedianMargin}{\ensuremath{-}3.6}
+% Locus-token class: word of the emitted code's own description, base rate over window tokens. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:451. Checked: artifacts/HD-001/locus.json locus_token.base[desc_self] = 0.02311.
+\newcommand{\NMCLocusClassOwnDescBase}{2.3\%}
+% Locus-token class "desc_chapter": base rate over window tokens. Source: WALKTHROUGH/CHARACTERIZATION.md:452.
+% Checked: artifacts/HD-001/locus.json locus_token.base[desc_chapter] = 0.05375.
+\newcommand{\NMCLocusClassChapterDescBase}{5.4\%}
+% Locus-token class "desc_chapter": share of loci (d >= 1). Source: WALKTHROUGH/CHARACTERIZATION.md:452. Checked:
+% artifacts/HD-001/locus.json locus_token.locus_window[desc_chapter] = 0.224.
+\newcommand{\NMCLocusClassChapterDescShare}{22.4\%}
+% Locus-token class "desc_chapter": lift (share of loci over base rate). Source: WALKTHROUGH/CHARACTERIZATION.md:452.
+% Checked: artifacts/HD-001/locus.json locus_token.locus_window / base [desc_chapter] = 4.167.
+\newcommand{\NMCLocusClassChapterDescLift}{4.2}
+% Locus-token class "prose": base rate over window tokens. Source: WALKTHROUGH/CHARACTERIZATION.md:453. Checked:
+% artifacts/HD-001/locus.json locus_token.base[prose] = 0.4804.
+\newcommand{\NMCLocusClassProseBase}{48.0\%}
+% Locus-token class "prose": share of loci (d >= 1). Source: WALKTHROUGH/CHARACTERIZATION.md:453. Checked:
+% artifacts/HD-001/locus.json locus_token.locus_window[prose] = 0.3467.
+\newcommand{\NMCLocusClassProseShare}{34.7\%}
+% Locus-token class "prose": lift (share of loci over base rate). Source: WALKTHROUGH/CHARACTERIZATION.md:453.
+% Checked: artifacts/HD-001/locus.json locus_token.locus_window / base [prose] = 0.7217.
+\newcommand{\NMCLocusClassProseLift}{0.7}
+% Locus-token class "desc_other": base rate over window tokens. Source: WALKTHROUGH/CHARACTERIZATION.md:454. Checked:
+% artifacts/HD-001/locus.json locus_token.base[desc_other] = 0.1581.
+\newcommand{\NMCLocusClassOtherDescBase}{15.8\%}
+% Locus-token class "desc_other": share of loci (d >= 1). Source: WALKTHROUGH/CHARACTERIZATION.md:454. Checked:
+% artifacts/HD-001/locus.json locus_token.locus_window[desc_other] = 0.048.
+\newcommand{\NMCLocusClassOtherDescShare}{4.8\%}
+% Locus-token class "desc_other": lift (share of loci over base rate). Source: WALKTHROUGH/CHARACTERIZATION.md:454.
+% Checked: artifacts/HD-001/locus.json locus_token.locus_window / base [desc_other] = 0.3036.
+\newcommand{\NMCLocusClassOtherDescLift}{0.3}
+% Locus-token class "punct": base rate over window tokens. Source: WALKTHROUGH/CHARACTERIZATION.md:455. Checked:
+% artifacts/HD-001/locus.json locus_token.base[punct] = 0.1392.
+\newcommand{\NMCLocusClassPunctBase}{13.9\%}
+% Locus-token class "punct": share of loci (d >= 1). Source: WALKTHROUGH/CHARACTERIZATION.md:455. Checked:
+% artifacts/HD-001/locus.json locus_token.locus_window[punct] = 0.03733.
+\newcommand{\NMCLocusClassPunctShare}{3.7\%}
+% Locus-token class "punct": lift (share of loci over base rate). Source: WALKTHROUGH/CHARACTERIZATION.md:455.
+% Checked: artifacts/HD-001/locus.json locus_token.locus_window / base [punct] = 0.2682.
+\newcommand{\NMCLocusClassPunctLift}{0.3}
+% Locus-token class "code": base rate over window tokens. Source: WALKTHROUGH/CHARACTERIZATION.md:456. Checked:
+% artifacts/HD-001/locus.json locus_token.base[code] = 0.1455.
+\newcommand{\NMCLocusClassCodeBase}{14.5\%}
+% Locus-token class "code": share of loci (d >= 1). Source: WALKTHROUGH/CHARACTERIZATION.md:456. Checked:
+% artifacts/HD-001/locus.json locus_token.locus_window[code] = 0.024.
+\newcommand{\NMCLocusClassCodeShare}{2.4\%}
+% Locus-token class "code": lift (share of loci over base rate). Source: WALKTHROUGH/CHARACTERIZATION.md:456. Checked:
+% artifacts/HD-001/locus.json locus_token.locus_window / base [code] = 0.165.
+\newcommand{\NMCLocusClassCodeLift}{0.2}
+% Share of positive importance at offset bin "locus" (window events). Source: WALKTHROUGH/CHARACTERIZATION.md:900.
+% Checked: artifacts/HD-001/locus.json profile.window.share_pos[0] = 0.08329.
+\newcommand{\NMCImpWindowLocus}{8\%}
+% Share of positive importance at offset bin "1-3" (window events). Source: WALKTHROUGH/CHARACTERIZATION.md:900.
+% Checked: artifacts/HD-001/locus.json profile.window.share_pos[1] = 0.09474.
+\newcommand{\NMCImpWindowOneToThree}{9\%}
+% Share of positive importance at offset bin "4-15" (window events). Source: WALKTHROUGH/CHARACTERIZATION.md:900.
+% Checked: artifacts/HD-001/locus.json profile.window.share_pos[2] = 0.1329.
+\newcommand{\NMCImpWindowFourToFifteen}{13\%}
+% Share of positive importance at offset bin "16-63" (window events). Source: WALKTHROUGH/CHARACTERIZATION.md:900.
+% Checked: artifacts/HD-001/locus.json profile.window.share_pos[3] = 0.2106.
+\newcommand{\NMCImpWindowSixteenToSixtyThree}{21\%}
+% Share of positive importance at offset bin "suffix" (window events). Source: WALKTHROUGH/CHARACTERIZATION.md:900.
+% Checked: artifacts/HD-001/locus.json profile.window.share_pos[4] = 0.4785.
+\newcommand{\NMCImpWindowSuffix}{48\%}
+% Share of positive importance at offset bin "locus" (at_q events). Source: WALKTHROUGH/CHARACTERIZATION.md:901.
+% Checked: artifacts/HD-001/locus.json profile.at_q.share_pos[0] = 0.08544.
+\newcommand{\NMCImpAtQLocus}{9\%}
+% Share of positive importance at offset bin "1-3" (at_q events). Source: WALKTHROUGH/CHARACTERIZATION.md:901.
+% Checked: artifacts/HD-001/locus.json profile.at_q.share_pos[1] = 0.1255.
+\newcommand{\NMCImpAtQOneToThree}{13\%}
+% Share of positive importance at offset bin "4-15" (at_q events). Source: WALKTHROUGH/CHARACTERIZATION.md:901.
+% Checked: artifacts/HD-001/locus.json profile.at_q.share_pos[2] = 0.2125.
+\newcommand{\NMCImpAtQFourToFifteen}{21\%}
+% Share of positive importance at offset bin "16-63" (at_q events). Source: WALKTHROUGH/CHARACTERIZATION.md:901.
+% Checked: artifacts/HD-001/locus.json profile.at_q.share_pos[3] = 0.2564.
+\newcommand{\NMCImpAtQSixteenToSixtyThree}{26\%}
+% Share of positive importance at offset bin "suffix" (at_q events). Source: WALKTHROUGH/CHARACTERIZATION.md:901.
+% Checked: artifacts/HD-001/locus.json profile.at_q.share_pos[4] = 0.3202.
+\newcommand{\NMCImpAtQSuffix}{32\%}
+% Share of positive importance at offset bin "locus" (null events). Source: WALKTHROUGH/CHARACTERIZATION.md:902.
+% Checked: artifacts/HD-001/locus.json profile.null.share_pos[0] = 0.02673.
+\newcommand{\NMCImpNullLocus}{3\%}
+% Share of positive importance at offset bin "1-3" (null events). Source: WALKTHROUGH/CHARACTERIZATION.md:902.
+% Checked: artifacts/HD-001/locus.json profile.null.share_pos[1] = 0.05362.
+\newcommand{\NMCImpNullOneToThree}{5\%}
+% Share of positive importance at offset bin "4-15" (null events). Source: WALKTHROUGH/CHARACTERIZATION.md:902.
+% Checked: artifacts/HD-001/locus.json profile.null.share_pos[2] = 0.139.
+\newcommand{\NMCImpNullFourToFifteen}{14\%}
+% Share of positive importance at offset bin "16-63" (null events). Source: WALKTHROUGH/CHARACTERIZATION.md:902.
+% Checked: artifacts/HD-001/locus.json profile.null.share_pos[3] = 0.3091.
+\newcommand{\NMCImpNullSixteenToSixtyThree}{31\%}
+% Share of positive importance at offset bin "suffix" (null events). Source: WALKTHROUGH/CHARACTERIZATION.md:902.
+% Checked: artifacts/HD-001/locus.json profile.null.share_pos[4] = 0.4715.
+\newcommand{\NMCImpNullSuffix}{47\%}
+% Spearman between prose-time and emission-time chapter I_c over 1,600 heads. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:932. Checked: artifacts/HD-001/locus.json rankings.win_all.spearman_emission =
+% 0.123.
+\newcommand{\NMCProseEmissionSpearman}{+0.12}
+% Prose-time top-40: share of its importance in layers 12-23. Source: WALKTHROUGH/CHARACTERIZATION.md:933. Checked:
+% artifacts/HD-001/locus.json rankings.win_all.layer_share_top.12-23 = 0.7479.
+\newcommand{\NMCProseTopFortyLTwelveToTwentyThreeImportanceShare}{75\%}
+% L26H37: rank in the prose-time ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:936. Checked:
+% artifacts/HD-001/head_sets_locus.json P1_locus.ranking_contrast = 18.
+\newcommand{\NMCProseRankLTwentySixHThirtySeven}{18}
+% L26H36: rank in the prose-time ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:936. Checked:
+% artifacts/HD-001/head_sets_locus.json P1_locus.ranking_contrast = 29.
+\newcommand{\NMCProseRankLTwentySixHThirtySix}{29}
+% L24H19: share of its positive importance at the suffix positions. Source: WALKTHROUGH/CHARACTERIZATION.md:948.
+% Checked: artifacts/HD-001/locus.json top_head_positions.L24H19[3] = 0.5227.
+\newcommand{\NMCLTwentyFourHNineteenSuffixShare}{52\%}
+% L24H1: share of its positive importance at the suffix positions. Source: WALKTHROUGH/CHARACTERIZATION.md:949.
+% Checked: artifacts/HD-001/locus.json top_head_positions.L24H1[3] = 0.5454.
+\newcommand{\NMCLTwentyFourHOneSuffixShare}{55\%}
+% L22H16: share of its positive importance at the suffix positions. Source: WALKTHROUGH/CHARACTERIZATION.md:948-949.
+% Checked: artifacts/HD-001/locus.json top_head_positions.L22H16[3] = 0.5086.
+\newcommand{\NMCLTwentyTwoHSixteenSuffixShare}{51\%}
+% L18H4, L22H15, L18H3: largest share of positive importance at the suffix. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:949-950. Checked: artifacts/HD-001/locus.json
+% top_head_positions.{L18H4,L22H15,L18H3}[3] = 0.2688.
+\newcommand{\NMCProseActingHeadsSuffixShareMax}{27\%}
+% L24H19: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:914. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[979] =
+% 0.265.
+\newcommand{\NMCProseIcLTwentyFourHNineteen}{0.265}
+% L24H19: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:914.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[979] = 0.2436.
+\newcommand{\NMCProseCiLoLTwentyFourHNineteen}{0.244}
+% L24H19: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:914.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[979] = 0.2881.
+\newcommand{\NMCProseCiHiLTwentyFourHNineteen}{0.288}
+% L24H19: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:914.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 36.
+\newcommand{\NMCRankPOneLTwentyFourHNineteen}{36}
+% L24H19: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:914. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[979] = 0.09652.
+\newcommand{\NMCIcPOneLTwentyFourHNineteen}{0.10}
+% L22H16: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:915. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[896] =
+% 0.2491.
+\newcommand{\NMCProseIcLTwentyTwoHSixteen}{0.249}
+% L22H16: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:915.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[896] = 0.2209.
+\newcommand{\NMCProseCiLoLTwentyTwoHSixteen}{0.221}
+% L22H16: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:915.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[896] = 0.2759.
+\newcommand{\NMCProseCiHiLTwentyTwoHSixteen}{0.276}
+% L22H16: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:915.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 49.
+\newcommand{\NMCRankPOneLTwentyTwoHSixteen}{49}
+% L22H16: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:915. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[896] = 0.07038.
+\newcommand{\NMCIcPOneLTwentyTwoHSixteen}{0.07}
+% L24H1: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:916. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[961] =
+% 0.2275.
+\newcommand{\NMCProseIcLTwentyFourHOne}{0.228}
+% L24H1: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:916.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[961] = 0.2061.
+\newcommand{\NMCProseCiLoLTwentyFourHOne}{0.206}
+% L24H1: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:916.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[961] = 0.251.
+\newcommand{\NMCProseCiHiLTwentyFourHOne}{0.251}
+% L24H1: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:916.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 14.
+\newcommand{\NMCRankPOneLTwentyFourHOne}{14}
+% L18H4: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:917. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[724] =
+% 0.1839.
+\newcommand{\NMCProseIcLEighteenHFour}{0.184}
+% L18H4: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:917.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[724] = 0.111.
+\newcommand{\NMCProseCiLoLEighteenHFour}{0.111}
+% L18H4: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:917.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[724] = 0.2507.
+\newcommand{\NMCProseCiHiLEighteenHFour}{0.251}
+% L18H4: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:917.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 127.
+\newcommand{\NMCRankPOneLEighteenHFour}{127}
+% L18H4: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:917. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[724] = 0.02062.
+\newcommand{\NMCIcPOneLEighteenHFour}{0.02}
+% L22H15: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:918. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[895] =
+% 0.1766.
+\newcommand{\NMCProseIcLTwentyTwoHFifteen}{0.177}
+% L22H15: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:918.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[895] = 0.1406.
+\newcommand{\NMCProseCiLoLTwentyTwoHFifteen}{0.141}
+% L22H15: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:918.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[895] = 0.2128.
+\newcommand{\NMCProseCiHiLTwentyTwoHFifteen}{0.213}
+% L22H15: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:918.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 43.
+\newcommand{\NMCRankPOneLTwentyTwoHFifteen}{43}
+% L22H15: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:918. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[895] = 0.08245.
+\newcommand{\NMCIcPOneLTwentyTwoHFifteen}{0.08}
+% L21H11: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:919. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[851] =
+% 0.1597.
+\newcommand{\NMCProseIcLTwentyOneHEleven}{0.160}
+% L21H11: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:919.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[851] = 0.1217.
+\newcommand{\NMCProseCiLoLTwentyOneHEleven}{0.122}
+% L21H11: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:919.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[851] = 0.1976.
+\newcommand{\NMCProseCiHiLTwentyOneHEleven}{0.198}
+% L21H11: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:919.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 67.
+\newcommand{\NMCRankPOneLTwentyOneHEleven}{67}
+% L21H11: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:919. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[851] = 0.04892.
+\newcommand{\NMCIcPOneLTwentyOneHEleven}{0.05}
+% L18H3: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:920. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[723] =
+% 0.1582.
+\newcommand{\NMCProseIcLEighteenHThree}{0.158}
+% L18H3: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:920.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[723] = 0.1041.
+\newcommand{\NMCProseCiLoLEighteenHThree}{0.104}
+% L18H3: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:920.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[723] = 0.2161.
+\newcommand{\NMCProseCiHiLEighteenHThree}{0.216}
+% L18H3: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:920.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 332.
+\newcommand{\NMCRankPOneLEighteenHThree}{332}
+% L18H3: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:920. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[723] = 0.002707.
+\newcommand{\NMCIcPOneLEighteenHThree}{0.00}
+% L22H17: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:921. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[897] =
+% 0.1547.
+\newcommand{\NMCProseIcLTwentyTwoHSeventeen}{0.155}
+% L22H17: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:921.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[897] = 0.1232.
+\newcommand{\NMCProseCiLoLTwentyTwoHSeventeen}{0.123}
+% L22H17: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:921.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[897] = 0.1864.
+\newcommand{\NMCProseCiHiLTwentyTwoHSeventeen}{0.186}
+% L22H17: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:921.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 41.
+\newcommand{\NMCRankPOneLTwentyTwoHSeventeen}{41}
+% L22H17: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:921. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[897] = 0.08477. NB walkthrough/logbook prints 0.09; artifact
+% gives 0.08; the macro holds the artifact value.
+\newcommand{\NMCIcPOneLTwentyTwoHSeventeen}{0.08}
+% L22H18: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:922. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[898] =
+% 0.1513.
+\newcommand{\NMCProseIcLTwentyTwoHEighteen}{0.151}
+% L22H18: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:922.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[898] = 0.1266.
+\newcommand{\NMCProseCiLoLTwentyTwoHEighteen}{0.127}
+% L22H18: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:922.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[898] = 0.1753.
+\newcommand{\NMCProseCiHiLTwentyTwoHEighteen}{0.175}
+% L22H18: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:922.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 169.
+\newcommand{\NMCRankPOneLTwentyTwoHEighteen}{169}
+% L22H18: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:922. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[898] = 0.01436.
+\newcommand{\NMCIcPOneLTwentyTwoHEighteen}{0.01}
+% L20H19: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:923. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[819] =
+% 0.1433.
+\newcommand{\NMCProseIcLTwentyHNineteen}{0.143}
+% L20H19: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:923.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[819] = 0.1174.
+\newcommand{\NMCProseCiLoLTwentyHNineteen}{0.117}
+% L20H19: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:923.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[819] = 0.1697.
+\newcommand{\NMCProseCiHiLTwentyHNineteen}{0.170}
+% L20H19: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:923.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 1557.
+\newcommand{\NMCRankPOneLTwentyHNineteen}{1{,}557}
+% L20H19: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:923. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[819] = -0.03879.
+\newcommand{\NMCIcPOneLTwentyHNineteen}{\ensuremath{-}0.04}
+% L24H16: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:924. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[976] =
+% 0.1279.
+\newcommand{\NMCProseIcLTwentyFourHSixteen}{0.128}
+% L24H16: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:924.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[976] = 0.1078.
+\newcommand{\NMCProseCiLoLTwentyFourHSixteen}{0.108}
+% L24H16: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:924.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[976] = 0.1486.
+\newcommand{\NMCProseCiHiLTwentyFourHSixteen}{0.149}
+% L24H16: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:924.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 37.
+\newcommand{\NMCRankPOneLTwentyFourHSixteen}{37}
+% L24H16: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:924. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[976] = 0.09374.
+\newcommand{\NMCIcPOneLTwentyFourHSixteen}{0.09}
+% L19H38: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:925. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[798] =
+% 0.1154.
+\newcommand{\NMCProseIcLNineteenHThirtyEight}{0.115}
+% L19H38: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:925.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[798] = 0.07488.
+\newcommand{\NMCProseCiLoLNineteenHThirtyEight}{0.075}
+% L19H38: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:925.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[798] = 0.1565.
+\newcommand{\NMCProseCiHiLNineteenHThirtyEight}{0.156}
+% L19H38: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:925.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 123.
+\newcommand{\NMCRankPOneLNineteenHThirtyEight}{123}
+% L19H38: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:925. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[798] = 0.0222.
+\newcommand{\NMCIcPOneLNineteenHThirtyEight}{0.02}
+% L21H1: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:926. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[841] =
+% 0.1128.
+\newcommand{\NMCProseIcLTwentyOneHOne}{0.113}
+% L21H1: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:926.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[841] = 0.08658.
+\newcommand{\NMCProseCiLoLTwentyOneHOne}{0.087}
+% L21H1: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:926.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[841] = 0.1413.
+\newcommand{\NMCProseCiHiLTwentyOneHOne}{0.141}
+% L21H1: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:926.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 40.
+\newcommand{\NMCRankPOneLTwentyOneHOne}{40}
+% L21H1: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:926. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[841] = 0.08533.
+\newcommand{\NMCIcPOneLTwentyOneHOne}{0.09}
+% L19H37: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:927. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[797] =
+% 0.1088.
+\newcommand{\NMCProseIcLNineteenHThirtySeven}{0.109}
+% L19H37: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:927.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[797] = 0.08106.
+\newcommand{\NMCProseCiLoLNineteenHThirtySeven}{0.081}
+% L19H37: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:927.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[797] = 0.139.
+\newcommand{\NMCProseCiHiLNineteenHThirtySeven}{0.139}
+% L19H37: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:927.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 1362.
+\newcommand{\NMCRankPOneLNineteenHThirtySeven}{1{,}362}
+% L19H37: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:927. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[797] = -0.006079.
+\newcommand{\NMCIcPOneLNineteenHThirtySeven}{\ensuremath{-}0.01}
+% L16H38: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:928. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[678] =
+% 0.1086.
+\newcommand{\NMCProseIcLSixteenHThirtyEight}{0.109}
+% L16H38: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:928.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[678] = 0.08076.
+\newcommand{\NMCProseCiLoLSixteenHThirtyEight}{0.081}
+% L16H38: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:928.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[678] = 0.135.
+\newcommand{\NMCProseCiHiLSixteenHThirtyEight}{0.135}
+% L16H38: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:928.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 1259.
+\newcommand{\NMCRankPOneLSixteenHThirtyEight}{1{,}259}
+% L16H38: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:928. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[678] = -0.003425.
+\newcommand{\NMCIcPOneLSixteenHThirtyEight}{0.00}
+% L17H18: prose-time decision-specific importance, summed over window positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:929. Checked: artifacts/HD-001/head_sets_locus.json P1_locus.I_contrast[698] =
+% 0.1063.
+\newcommand{\NMCProseIcLSeventeenHEighteen}{0.106}
+% L17H18: prose-time importance, lower end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:929.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_lo[698] = 0.09148.
+\newcommand{\NMCProseCiLoLSeventeenHEighteen}{0.091}
+% L17H18: prose-time importance, upper end of the 95% bootstrap interval. Source: WALKTHROUGH/CHARACTERIZATION.md:929.
+% Checked: artifacts/HD-001/head_sets_locus.json P1_locus.ci_hi[698] = 0.1208.
+\newcommand{\NMCProseCiHiLSeventeenHEighteen}{0.121}
+% L17H18: rank of 1,600 in the emission-time chapter (P1) I_c ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:929.
+% Checked: artifacts/HD-001/head_sets_contrast.json P1.ranking_contrast = 1224.
+\newcommand{\NMCRankPOneLSeventeenHEighteen}{1{,}224}
+% L17H18: emission-time chapter (P1) I_c (nats). Source: WALKTHROUGH/CHARACTERIZATION.md:929. Checked:
+% artifacts/HD-001/head_sets_contrast.json P1.I_contrast[698] = -0.002666.
+\newcommand{\NMCIcPOneLSeventeenHEighteen}{0.00}
+% L21H25: transport importance I_c summed over suffix positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:938-940. Checked: artifacts/HD-001/head_sets_locus.json P1_transport.I_contrast[865]
+% = 0.9159.
+\newcommand{\NMCTransportIcLTwentyOneHTwentyFive}{0.92}
+% L26H37: transport importance I_c summed over suffix positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:938-940. Checked: artifacts/HD-001/head_sets_locus.json
+% P1_transport.I_contrast[1077] = 0.7691.
+\newcommand{\NMCTransportIcLTwentySixHThirtySeven}{0.77}
+% L24H1: transport importance I_c summed over suffix positions (nats). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:938-940. Checked: artifacts/HD-001/head_sets_locus.json P1_transport.I_contrast[961]
+% = 0.5015.
+\newcommand{\NMCTransportIcLTwentyFourHOne}{0.50}
+% L22H16: rank in the transport ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:940. Checked:
+% artifacts/HD-001/head_sets_locus.json P1_transport.ranking_contrast = 10.
+\newcommand{\NMCTransportRankLTwentyTwoHSixteen}{10}
+% L24H19: rank in the transport ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:940. Checked:
+% artifacts/HD-001/head_sets_locus.json P1_transport.ranking_contrast = 12.
+\newcommand{\NMCTransportRankLTwentyFourHNineteen}{12}
+% L39H38: rank in the transport ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:940. Checked:
+% artifacts/HD-001/head_sets_locus.json P1_transport.ranking_contrast = 14.
+\newcommand{\NMCTransportRankLThirtyNineHThirtyEight}{14}
+% L39H13: rank in the transport ranking. Source: WALKTHROUGH/CHARACTERIZATION.md:940. Checked:
+% artifacts/HD-001/head_sets_locus.json P1_transport.ranking_contrast = 15.
+\newcommand{\NMCTransportRankLThirtyNineHThirteen}{15}
+% Transport top-8 shared with the emission top-8. Source: WALKTHROUGH/CHARACTERIZATION.md:941. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.overlap_emission.8 = 4.
+\newcommand{\NMCTransportOverlapTopEight}{4}
+% Transport top-16 shared with the emission top-16. Source: WALKTHROUGH/CHARACTERIZATION.md:941. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.overlap_emission.16 = 9.
+\newcommand{\NMCTransportOverlapTopSixteen}{9}
+% Transport top-40 shared with the emission top-40. Source: WALKTHROUGH/CHARACTERIZATION.md:941. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.overlap_emission.40 = 21.
+\newcommand{\NMCTransportOverlapTopForty}{21}
+% Spearman between transport and emission I_c over all heads. Source: WALKTHROUGH/CHARACTERIZATION.md:941. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.spearman_emission = 0.3429.
+\newcommand{\NMCTransportEmissionSpearman}{+0.34}
+% The same over the emission top-100. Source: WALKTHROUGH/CHARACTERIZATION.md:941. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.spearman_emission_top100 = 0.4496.
+\newcommand{\NMCTransportEmissionSpearmanTopOneHundred}{+0.45}
+% Transport top-16: heads in layers 12-23. Source: WALKTHROUGH/CHARACTERIZATION.md:942-943. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.layers_top.12-23 = 5.
+\newcommand{\NMCTransportTopSixteenLTwelveToTwentyThreeCount}{5}
+% Transport top-16: share of its importance in layers 12-23. Source: WALKTHROUGH/CHARACTERIZATION.md:942. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.layer_share_top.12-23 = 0.3174.
+\newcommand{\NMCTransportTopSixteenLTwelveToTwentyThreeShare}{32\%}
+% Transport top-16: heads in layers 24-31. Source: WALKTHROUGH/CHARACTERIZATION.md:942-943. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.layers_top.24-31 = 9.
+\newcommand{\NMCTransportTopSixteenLTwentyFourToThirtyOneCount}{9}
+% Transport top-16: share of its importance in layers 24-31. Source: WALKTHROUGH/CHARACTERIZATION.md:942. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.layer_share_top.24-31 = 0.5843.
+\newcommand{\NMCTransportTopSixteenLTwentyFourToThirtyOneShare}{58\%}
+% Transport top-16: heads in layers 32-39. Source: WALKTHROUGH/CHARACTERIZATION.md:942-943. Checked:
+% artifacts/HD-001/locus.json rankings.suf_all.layers_top.32-39 = 2.
+\newcommand{\NMCTransportTopSixteenLThirtyTwoToThirtyNineCount}{2}
+% Pass A: emission-time global top-8 ablated over window and suffix, share of the forced margin destroyed (median over
+% notes). Source: WALKTHROUGH/CHARACTERIZATION.md:959. Checked: artifacts/HD-001/locus.json
+% faithfulness.all.emis_top8.median = 0.743.
+\newcommand{\NMCLocusAEmissionTopEight}{0.74}
+% The same, 10th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:959. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.emis_top8.p10 = 0.5526.
+\newcommand{\NMCLocusAEmissionTopEightPTen}{0.55}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:959. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.emis_top8.p90 = 0.9829.
+\newcommand{\NMCLocusAEmissionTopEightPNinety}{0.98}
+% Pass A: the event's own top-8 (window attribution), share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:959.
+% Checked: artifacts/HD-001/locus.json faithfulness.all.loc_top8.median = 1.623.
+\newcommand{\NMCLocusAOwnTopEight}{1.62}
+% Pass A: random-8, share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:959. Checked: artifacts/HD-001/locus.json
+% faithfulness.all.rand8.median = -0.003697.
+\newcommand{\NMCLocusARandomTopEight}{0.00}
+% Pass A: emission bottom-8, share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:959. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.bot8.median = -0.5776.
+\newcommand{\NMCLocusABottomTopEight}{\ensuremath{-}0.58}
+% Pass A: notes (of 100) on which the emission set beats random, at every k. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:959-961. Checked: artifacts/HD-001/locus.json
+% faithfulness.all.sign_k{8,16,40}.emis_gt_rand = 100.
+\newcommand{\NMCLocusAEmissionWins}{100}
+% Pass A: emission-time global top-16 ablated over window and suffix, share of the forced margin destroyed (median
+% over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:960. Checked: artifacts/HD-001/locus.json
+% faithfulness.all.emis_top16.median = 1.082.
+\newcommand{\NMCLocusAEmissionTopSixteen}{1.08}
+% The same, 10th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:960. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.emis_top16.p10 = 0.7972.
+\newcommand{\NMCLocusAEmissionTopSixteenPTen}{0.80}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:960. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.emis_top16.p90 = 1.34.
+\newcommand{\NMCLocusAEmissionTopSixteenPNinety}{1.34}
+% Pass A: the event's own top-16 (window attribution), share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:960.
+% Checked: artifacts/HD-001/locus.json faithfulness.all.loc_top16.median = 1.948.
+\newcommand{\NMCLocusAOwnTopSixteen}{1.95}
+% Pass A: random-16, share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:960. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.rand16.median = 0.09126.
+\newcommand{\NMCLocusARandomTopSixteen}{0.09}
+% Pass A: emission bottom-16, share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:960. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.bot16.median = -0.1361.
+\newcommand{\NMCLocusABottomTopSixteen}{\ensuremath{-}0.14}
+% Pass A: emission-time global top-40 ablated over window and suffix, share of the forced margin destroyed (median
+% over notes). Source: WALKTHROUGH/CHARACTERIZATION.md:961. Checked: artifacts/HD-001/locus.json
+% faithfulness.all.emis_top40.median = 1.583.
+\newcommand{\NMCLocusAEmissionTopForty}{1.58}
+% The same, 10th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:961. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.emis_top40.p10 = 1.352.
+\newcommand{\NMCLocusAEmissionTopFortyPTen}{1.35}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:961. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.emis_top40.p90 = 1.838.
+\newcommand{\NMCLocusAEmissionTopFortyPNinety}{1.84}
+% Pass A: the event's own top-40 (window attribution), share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:961.
+% Checked: artifacts/HD-001/locus.json faithfulness.all.loc_top40.median = 2.161.
+\newcommand{\NMCLocusAOwnTopForty}{2.16}
+% Pass A: random-40, share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:961. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.rand40.median = 0.1981.
+\newcommand{\NMCLocusARandomTopForty}{0.20}
+% Pass A: emission bottom-40, share destroyed. Source: WALKTHROUGH/CHARACTERIZATION.md:961. Checked:
+% artifacts/HD-001/locus.json faithfulness.all.bot40.median = 1.378.
+\newcommand{\NMCLocusABottomTopForty}{1.38}
+% Pass A: the event's own top-16 ablated at the suffix positions only. Source: WALKTHROUGH/CHARACTERIZATION.md:968.
+% Checked: artifacts/HD-001/locus.json faithfulness.all.loc_top16_suf.median = 1.567.
+\newcommand{\NMCLocusAOwnSuffixTopSixteen}{1.57}
+% Pass B: prose-time top-8 at the suffix positions only (median). Source: WALKTHROUGH/CHARACTERIZATION.md:982.
+% Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top8_suf.median = 0.4536.
+\newcommand{\NMCLocusBProseSuffixTopEight}{0.45}
+% Pass B: largest difference between all attributed mentions and the window-decided mentions alone (medians). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:989. Checked: artifacts/HD-001/locus_sets.json necessity.all vs necessity.window,
+% max |difference| = 0.04276.
+\newcommand{\NMCLocusBWindowDecidedAgreement}{0.04}
+% Pass B: global prose-time top-8 at the window positions only, 10th percentile over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:982. Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top8_win.p10 =
+% 0.5798.
+\newcommand{\NMCLocusBProseWindowTopEightPTen}{0.58}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:982. Checked:
+% artifacts/HD-001/locus_sets.json necessity.all.prose_top8_win.p90 = 1.382.
+\newcommand{\NMCLocusBProseWindowTopEightPNinety}{1.38}
+% Pass B: prose-time top-8 at window and suffix positions (median). Source: WALKTHROUGH/CHARACTERIZATION.md:982.
+% Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top8.median = 1.258.
+\newcommand{\NMCLocusBProseBothTopEight}{1.26}
+% Pass B: prose-time bottom-8 at the window positions (median). Source: WALKTHROUGH/CHARACTERIZATION.md:982. Checked:
+% artifacts/HD-001/locus_sets.json necessity.all.bot8_win.median = -0.1065.
+\newcommand{\NMCLocusBBottomWindowTopEight}{\ensuremath{-}0.11}
+% Pass B: global prose-time top-16 at the window positions only, 10th percentile over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:983. Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top16_win.p10 =
+% 0.8759.
+\newcommand{\NMCLocusBProseWindowTopSixteenPTen}{0.88}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:983. Checked:
+% artifacts/HD-001/locus_sets.json necessity.all.prose_top16_win.p90 = 1.765.
+\newcommand{\NMCLocusBProseWindowTopSixteenPNinety}{1.76}
+% Pass B: prose-time top-16 at window and suffix positions (median). Source: WALKTHROUGH/CHARACTERIZATION.md:983.
+% Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top16.median = 1.477.
+\newcommand{\NMCLocusBProseBothTopSixteen}{1.48}
+% Pass B: prose-time bottom-16 at the window positions (median). Source: WALKTHROUGH/CHARACTERIZATION.md:983. Checked:
+% artifacts/HD-001/locus_sets.json necessity.all.bot16_win.median = -0.01207.
+\newcommand{\NMCLocusBBottomWindowTopSixteen}{\ensuremath{-}0.01}
+% Pass B: global prose-time top-40 at the window positions only, 10th percentile over notes. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:984. Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top40_win.p10 =
+% 1.182.
+\newcommand{\NMCLocusBProseWindowTopFortyPTen}{1.18}
+% The same, 90th percentile over notes. Source: WALKTHROUGH/CHARACTERIZATION.md:984. Checked:
+% artifacts/HD-001/locus_sets.json necessity.all.prose_top40_win.p90 = 2.143.
+\newcommand{\NMCLocusBProseWindowTopFortyPNinety}{2.14}
+% Pass B: prose-time top-40 at the suffix positions only (median). Source: WALKTHROUGH/CHARACTERIZATION.md:984.
+% Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top40_suf.median = 0.7663.
+\newcommand{\NMCLocusBProseSuffixTopForty}{0.77}
+% Pass B: prose-time top-40 at window and suffix positions (median). Source: WALKTHROUGH/CHARACTERIZATION.md:984.
+% Checked: artifacts/HD-001/locus_sets.json necessity.all.prose_top40.median = 1.709.
+\newcommand{\NMCLocusBProseBothTopForty}{1.71}
+% Pass B: prose-time bottom-40 at the window positions (median). Source: WALKTHROUGH/CHARACTERIZATION.md:984. Checked:
+% artifacts/HD-001/locus_sets.json necessity.all.bot40_win.median = 0.08892.
+\newcommand{\NMCLocusBBottomWindowTopForty}{0.09}
+% Prose-time top-16 region share above the random panel's, at the locus token (notes of 100). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1005. Checked: artifacts/HD-001/locus_sets.json read.locus.sign_region = 84.
+\newcommand{\NMCLocusReadRegionAboveRandomNotes}{84}
+% The same at the three window positions where the set's importance is largest. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1006. Checked: artifacts/HD-001/locus_sets.json read.top_positions.sign_region = 71.
+\newcommand{\NMCLocusReadRegionAboveRandomNotesTopPositions}{71}
+% Note readers at the locus: lowest note. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.note = 0.2968.
+\newcommand{\NMCLocusNoteReadersNoteMin}{30\%}
+% Note readers at the locus: highest note. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.note = 0.5284.
+\newcommand{\NMCLocusNoteReadersNoteMax}{53\%}
+% Note readers at the locus: lowest region. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.region =
+% 0.06745.
+\newcommand{\NMCLocusNoteReadersRegionMin}{7\%}
+% Note readers at the locus: highest region. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.region =
+% 0.1611.
+\newcommand{\NMCLocusNoteReadersRegionMax}{16\%}
+% Note readers at the locus: lowest lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.lift = 3.38.
+\newcommand{\NMCLocusNoteReadersLiftMin}{3}
+% Note readers at the locus: highest lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.lift = 8.722.
+\newcommand{\NMCLocusNoteReadersLiftMax}{9}
+% Note readers at the locus: lowest neff. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.neff = 26.9.
+\newcommand{\NMCLocusNoteReadersNeffMin}{27}
+% Note readers at the locus: highest neff. Source: WALKTHROUGH/CHARACTERIZATION.md:1031-1032. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.{L24H19,L24H1,L22H17,L21H1,L21H11,L18H4,L18H3,L24H16}.neff = 64.36.
+\newcommand{\NMCLocusNoteReadersNeffMax}{64}
+% Prose readers at the locus: lowest share on the reasoning so far. Source: WALKTHROUGH/CHARACTERIZATION.md:1033-1034.
+% Checked: artifacts/HD-001/locus_sets.json per_head_locus.{L22H16,L22H18,L19H38,L19H37,L17H18,L20H19}.prose = 0.6034.
+\newcommand{\NMCLocusProseReadersProseMin}{60\%}
+% Prose readers at the locus: highest share on the reasoning so far. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1033-1034. Checked: artifacts/HD-001/locus_sets.json
+% per_head_locus.{L22H16,L22H18,L19H38,L19H37,L17H18,L20H19}.prose = 0.7879.
+\newcommand{\NMCLocusProseReadersProseMax}{79\%}
+% L22H15 at the locus: share on the emitted chapter's lines. Source: WALKTHROUGH/CHARACTERIZATION.md:1034-1035.
+% Checked: artifacts/HD-001/locus_sets.json per_head_locus.L22H15.region = 0.3119.
+\newcommand{\NMCLTwentyTwoHFifteenOnRegionLocus}{0.31}
+% L22H15 at the locus: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1035. Checked:
+% artifacts/HD-001/locus_sets.json per_head_locus.L22H15.lift = 5.97.
+\newcommand{\NMCLTwentyTwoHFifteenLiftLocus}{6}
+% Prose-time top-16 at the locus: largest r between region share and importance. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1035. Checked: artifacts/HD-001/locus_sets.json per_head_locus.*.r_region_imp (max)
+% = 0.2105.
+\newcommand{\NMCLocusRRegionImportanceMax}{0.21}
+% Attention at the locus token, prose_top group: share on other chapters' lines. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1000 (3 dp there). Checked: artifacts/HD-001/locus_sets.json
+% read.locus.prose_top.other_chapter = 0.1227.
+\newcommand{\NMCLocusReadProseOtherChapters}{0.12}
+% The same group: share on the sink. Source: WALKTHROUGH/CHARACTERIZATION.md:1000. Checked:
+% artifacts/HD-001/locus_sets.json read.locus.prose_top.sink = 0.0378.
+\newcommand{\NMCLocusReadProseSink}{0.04}
+% The same group: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1000. Checked: artifacts/HD-001/locus_sets.json
+% read.locus.prose_top.lift = 4.477.
+\newcommand{\NMCLocusReadProseLift}{4.5}
+% The same group: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:1000.
+% Checked: artifacts/HD-001/locus_sets.json read.locus.prose_top.neff = 327.7.
+\newcommand{\NMCLocusReadProseNeff}{328}
+% Attention at the locus token, emission_top group: share on other chapters' lines. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1001 (3 dp there). Checked: artifacts/HD-001/locus_sets.json
+% read.locus.emission_top.other_chapter = 0.2051.
+\newcommand{\NMCLocusReadEmissionOtherChapters}{0.21}
+% The same group: share on the sink. Source: WALKTHROUGH/CHARACTERIZATION.md:1001. Checked:
+% artifacts/HD-001/locus_sets.json read.locus.emission_top.sink = 0.1104.
+\newcommand{\NMCLocusReadEmissionSink}{0.11}
+% The same group: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1001. Checked: artifacts/HD-001/locus_sets.json
+% read.locus.emission_top.lift = 3.133.
+\newcommand{\NMCLocusReadEmissionLift}{3.1}
+% The same group: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:1001.
+% Checked: artifacts/HD-001/locus_sets.json read.locus.emission_top.neff = 174.3.
+\newcommand{\NMCLocusReadEmissionNeff}{174}
+% Attention at the locus token, prose-time bottom-16: share on the region. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1002 (3 dp there). Checked: artifacts/HD-001/locus_sets.json
+% read.locus.prose_bottom.region = 0.05384.
+\newcommand{\NMCLocusReadBottomRegion}{0.05}
+% Attention at the locus token, prose_bottom group: share on other chapters' lines. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1002 (3 dp there). Checked: artifacts/HD-001/locus_sets.json
+% read.locus.prose_bottom.other_chapter = 0.1377.
+\newcommand{\NMCLocusReadBottomOtherChapters}{0.14}
+% Attention at the locus token, prose-time bottom-16: share on the note. Source: WALKTHROUGH/CHARACTERIZATION.md:1002
+% (3 dp there). Checked: artifacts/HD-001/locus_sets.json read.locus.prose_bottom.note = 0.171.
+\newcommand{\NMCLocusReadBottomNote}{0.17}
+% Attention at the locus token, prose-time bottom-16: share on the prose. Source: WALKTHROUGH/CHARACTERIZATION.md:1002
+% (3 dp there). Checked: artifacts/HD-001/locus_sets.json read.locus.prose_bottom.prose = 0.5597.
+\newcommand{\NMCLocusReadBottomProse}{0.56}
+% The same group: share on the sink. Source: WALKTHROUGH/CHARACTERIZATION.md:1002. Checked:
+% artifacts/HD-001/locus_sets.json read.locus.prose_bottom.sink = 0.01404.
+\newcommand{\NMCLocusReadBottomSink}{0.01}
+% The same group: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1002. Checked: artifacts/HD-001/locus_sets.json
+% read.locus.prose_bottom.lift = 2.924.
+\newcommand{\NMCLocusReadBottomLift}{2.9}
+% The same group: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:1002.
+% Checked: artifacts/HD-001/locus_sets.json read.locus.prose_bottom.neff = 287.
+\newcommand{\NMCLocusReadBottomNeff}{287}
+% Attention at the locus token, random group: share on other chapters' lines. Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1003 (3 dp there). Checked: artifacts/HD-001/locus_sets.json
+% read.locus.random.other_chapter = 0.3586.
+\newcommand{\NMCLocusReadRandomOtherChapters}{0.36}
+% The same group: share on the sink. Source: WALKTHROUGH/CHARACTERIZATION.md:1003. Checked:
+% artifacts/HD-001/locus_sets.json read.locus.random.sink = 0.2105.
+\newcommand{\NMCLocusReadRandomSink}{0.21}
+% The same group: region lift. Source: WALKTHROUGH/CHARACTERIZATION.md:1003. Checked: artifacts/HD-001/locus_sets.json
+% read.locus.random.lift = 1.901.
+\newcommand{\NMCLocusReadRandomLift}{1.9}
+% The same group: effective number of inventory tokens attended. Source: WALKTHROUGH/CHARACTERIZATION.md:1003.
+% Checked: artifacts/HD-001/locus_sets.json read.locus.random.neff = 148.4.
+\newcommand{\NMCLocusReadRandomNeff}{148}
+
+% ---------------------------------------------------------------------------------------------------------------
+% App. G -- replication on the shortlist (HD-002)
+% ---------------------------------------------------------------------------------------------------------------
+% HD-002 (shortlist): L30H11 share on the near-miss's earlier mentions (P2C). Source:
+% WALKTHROUGH/CHARACTERIZATION.md:1064. Checked: artifacts/HD-002/readside.json P2C.heads.L30H11.shares.trace_sibling
+% = 0.2629.
+\newcommand{\NMCShortLThirtyHElevenOnSibling}{0.263}
+% HD-002: random-16 panel share on the code prefix at P2C events. Source: WALKTHROUGH/CHARACTERIZATION.md:1065.
+% Checked: artifacts/HD-002/readside.json P2C.groups.random.shares.trace_prefix = 0.08671.
+\newcommand{\NMCShortPTwoCRandomSixteenOnPrefix}{0.087}
+% HD-002: random-16 panel region lift at P1 events. Source: WALKTHROUGH/CHARACTERIZATION.md:1066. Checked:
+% artifacts/HD-002/readside.json P1.groups.random.lift_median = 1.247.
+\newcommand{\NMCShortPOneRandomSixteenLift}{1.25}

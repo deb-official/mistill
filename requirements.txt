@@ -1,0 +1,12 @@
+# Pinned at campaign start; regenerate with `pip freeze > requirements.lock.txt`
+# and record the lock file's sha256 in LOGBOOK.md §3.2.
+torch
+transformers
+datasets
+accelerate
+deepspeed
+numpy
+scipy
+scikit-learn
+pyyaml
+tqdm

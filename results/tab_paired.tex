@@ -1,0 +1,52 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% App. K table (tab:app-paired). read_dt.py paired tests: arm - reference on the same 150 notes, seed-averaged per note;
+%% percentile bootstrap 95% CI (1,000 resamples) and Wilcoxon signed-rank p. Corpus column (W0.1, boot_corpus_f1.py): the
+%% pooled micro-F1 difference with notes resampled 10,000 times (seed-averaged per replicate) and its two-sided bootstrap p;
+%% --- where the pair was not run (the headline pairs only).
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l cccc@{}}
+\toprule
+Arm & \genhead{$\Delta$ per-note F1}{\relax[95\% CI]} & \genhead{$\Delta$ corpus \microf}{\relax[95\% CI], notes resampled} & $\Delta$ \pspfifteen{} [95\% CI] & $\Delta$ \las{} [95\% CI] \\
+\midrule
+\multicolumn{5}{@{}l}{\qwenfour} \\
+\multicolumn{5}{@{}l}{\quad\textit{against \vanillakd}} \\
+\quad Base & \genstack{\pci{\ensuremath{-}0.081}{\ensuremath{-}0.101}{\ensuremath{-}0.063}}{$p$ \ensuremath{3{\times}10^{-11}}} & --- & \genstack{\pci{\ensuremath{-}0.064}{\ensuremath{-}0.080}{\ensuremath{-}0.050}}{$p$ \ensuremath{5{\times}10^{-12}}} & \genstack{\pci{\ensuremath{-}0.174}{\ensuremath{-}0.206}{\ensuremath{-}0.142}}{$p$ \ensuremath{3{\times}10^{-18}}} \\
+\quad \vanillakd{} (bf16) & \genstack{\pci{\ensuremath{-}0.041}{\ensuremath{-}0.056}{\ensuremath{-}0.026}}{$p$ \ensuremath{4{\times}10^{-6}}} & --- & \genstack{\pci{\ensuremath{-}0.037}{\ensuremath{-}0.050}{\ensuremath{-}0.025}}{$p$ \ensuremath{8{\times}10^{-7}}} & \genstack{\pci{\ensuremath{-}0.084}{\ensuremath{-}0.105}{\ensuremath{-}0.065}}{$p$ \ensuremath{10^{-12}}} \\
+\quad \featkd & \genstack{\pci{\ensuremath{-}0.035}{\ensuremath{-}0.049}{\ensuremath{-}0.021}}{$p$ \ensuremath{2{\times}10^{-5}}} & --- & \genstack{\pci{\ensuremath{-}0.034}{\ensuremath{-}0.045}{\ensuremath{-}0.022}}{$p$ \ensuremath{3{\times}10^{-7}}} & \genstack{\pci{\ensuremath{-}0.054}{\ensuremath{-}0.074}{\ensuremath{-}0.035}}{$p$ \ensuremath{3{\times}10^{-8}}} \\
+\quad \distillm & \genstack{\pci{+0.003}{\ensuremath{-}0.016}{+0.021}}{$p$ 0.57} & --- & \genstack{\pci{+0.001}{\ensuremath{-}0.015}{+0.017}}{$p$ 0.80} & \genstack{\pci{+0.004}{\ensuremath{-}0.027}{+0.032}}{$p$ 0.37} \\
+\quad \opd & \genstack{\pci{\ensuremath{-}0.005}{\ensuremath{-}0.025}{+0.015}}{$p$ 0.67} & --- & \genstack{\pci{\ensuremath{-}0.007}{\ensuremath{-}0.023}{+0.010}}{$p$ 0.37} & \genstack{\pci{\ensuremath{-}0.038}{\ensuremath{-}0.065}{\ensuremath{-}0.011}}{$p$ 0.006} \\
+\quad \mistill & \genstack{\pci{\ensuremath{-}0.034}{\ensuremath{-}0.050}{\ensuremath{-}0.018}}{$p$ \ensuremath{4{\times}10^{-5}}} & \genstack{\pci{\ensuremath{-}0.038}{\ensuremath{-}0.054}{\ensuremath{-}0.021}}{$p$ \ensuremath{<10^{-4}}} & \genstack{\pci{\ensuremath{-}0.030}{\ensuremath{-}0.044}{\ensuremath{-}0.016}}{$p$ \ensuremath{3{\times}10^{-5}}} & \genstack{\pci{\ensuremath{-}0.075}{\ensuremath{-}0.095}{\ensuremath{-}0.056}}{$p$ \ensuremath{10^{-11}}} \\
+\quad \mistill{} (fp32, $\lambda$ 0.1) & \genstack{\pci{\ensuremath{-}0.024}{\ensuremath{-}0.039}{\ensuremath{-}0.009}}{$p$ 0.001} & \genstack{\pci{\ensuremath{-}0.022}{\ensuremath{-}0.037}{\ensuremath{-}0.008}}{$p$ 0.003} & \genstack{\pci{\ensuremath{-}0.023}{\ensuremath{-}0.035}{\ensuremath{-}0.010}}{$p$ 0.001} & \genstack{\pci{\ensuremath{-}0.039}{\ensuremath{-}0.058}{\ensuremath{-}0.021}}{$p$ \ensuremath{4{\times}10^{-5}}} \\
+\quad \mistill{} (fp32, $\lambda$ 0.01) & \genstack{\pci{\ensuremath{-}0.013}{\ensuremath{-}0.028}{+0.002}}{$p$ 0.05} & \genstack{\pci{\ensuremath{-}0.012}{\ensuremath{-}0.026}{+0.003}}{$p$ 0.10} & \genstack{\pci{\ensuremath{-}0.010}{\ensuremath{-}0.023}{+0.003}}{$p$ 0.04} & \genstack{\pci{\ensuremath{-}0.016}{\ensuremath{-}0.035}{+0.003}}{$p$ 0.15} \\
+\multicolumn{5}{@{}l}{\quad\textit{against \vanillakd{} (bf16)}} \\
+\quad Base & \genstack{\pci{\ensuremath{-}0.040}{\ensuremath{-}0.056}{\ensuremath{-}0.023}}{$p$ \ensuremath{5{\times}10^{-6}}} & --- & \genstack{\pci{\ensuremath{-}0.027}{\ensuremath{-}0.039}{\ensuremath{-}0.015}}{$p$ \ensuremath{2{\times}10^{-5}}} & \genstack{\pci{\ensuremath{-}0.090}{\ensuremath{-}0.115}{\ensuremath{-}0.062}}{$p$ \ensuremath{5{\times}10^{-11}}} \\
+\quad \vanillakd & \genstack{\pci{+0.041}{+0.026}{+0.056}}{$p$ \ensuremath{4{\times}10^{-6}}} & --- & \genstack{\pci{+0.037}{+0.025}{+0.050}}{$p$ \ensuremath{8{\times}10^{-7}}} & \genstack{\pci{+0.084}{+0.065}{+0.105}}{$p$ \ensuremath{10^{-12}}} \\
+\quad \featkd & \genstack{\pci{+0.006}{\ensuremath{-}0.007}{+0.021}}{$p$ 0.57} & --- & \genstack{\pci{+0.004}{\ensuremath{-}0.008}{+0.015}}{$p$ 0.57} & \genstack{\pci{+0.030}{+0.012}{+0.048}}{$p$ 0.001} \\
+\quad \distillm & \genstack{\pci{+0.044}{+0.024}{+0.063}}{$p$ \ensuremath{4{\times}10^{-5}}} & --- & \genstack{\pci{+0.038}{+0.021}{+0.054}}{$p$ \ensuremath{3{\times}10^{-5}}} & \genstack{\pci{+0.088}{+0.060}{+0.116}}{$p$ \ensuremath{10^{-8}}} \\
+\quad \opd & \genstack{\pci{+0.037}{+0.018}{+0.055}}{$p$ \ensuremath{4{\times}10^{-4}}} & --- & \genstack{\pci{+0.030}{+0.014}{+0.046}}{$p$ \ensuremath{4{\times}10^{-4}}} & \genstack{\pci{+0.046}{+0.021}{+0.073}}{$p$ 0.001} \\
+\quad \mistill & \genstack{\pci{+0.007}{\ensuremath{-}0.005}{+0.019}}{$p$ 0.27} & \genstack{\pci{+0.006}{\ensuremath{-}0.007}{+0.019}}{$p$ 0.35} & \genstack{\pci{+0.007}{\ensuremath{-}0.004}{+0.019}}{$p$ 0.13} & \genstack{\pci{+0.009}{\ensuremath{-}0.007}{+0.025}}{$p$ 0.30} \\
+\quad \mistill{} (fp32, $\lambda$ 0.1) & \genstack{\pci{+0.017}{+0.004}{+0.030}}{$p$ 0.02} & \genstack{\pci{+0.022}{+0.008}{+0.035}}{$p$ 0.002} & \genstack{\pci{+0.015}{+0.004}{+0.027}}{$p$ 0.01} & \genstack{\pci{+0.045}{+0.025}{+0.066}}{$p$ \ensuremath{6{\times}10^{-5}}} \\
+\quad \mistill{} (fp32, $\lambda$ 0.01) & \genstack{\pci{+0.028}{+0.012}{+0.044}}{$p$ 0.004} & \genstack{\pci{+0.032}{+0.017}{+0.047}}{$p$ \ensuremath{<10^{-4}}} & \genstack{\pci{+0.027}{+0.014}{+0.040}}{$p$ \ensuremath{5{\times}10^{-4}}} & \genstack{\pci{+0.068}{+0.048}{+0.089}}{$p$ \ensuremath{2{\times}10^{-9}}} \\
+\midrule
+\multicolumn{5}{@{}l}{\smol} \\
+\multicolumn{5}{@{}l}{\quad\textit{against \vanillakd}} \\
+\quad Base & \genstack{\pci{\ensuremath{-}0.112}{\ensuremath{-}0.130}{\ensuremath{-}0.094}}{$p$ \ensuremath{3{\times}10^{-19}}} & --- & \genstack{\pci{\ensuremath{-}0.083}{\ensuremath{-}0.097}{\ensuremath{-}0.069}}{$p$ \ensuremath{3{\times}10^{-19}}} & \genstack{\pci{\ensuremath{-}0.244}{\ensuremath{-}0.273}{\ensuremath{-}0.217}}{$p$ \ensuremath{8{\times}10^{-23}}} \\
+\quad \vanillakd{} (bf16) & \genstack{\pci{\ensuremath{-}0.069}{\ensuremath{-}0.092}{\ensuremath{-}0.047}}{$p$ \ensuremath{2{\times}10^{-8}}} & --- & \genstack{\pci{\ensuremath{-}0.054}{\ensuremath{-}0.072}{\ensuremath{-}0.038}}{$p$ \ensuremath{4{\times}10^{-9}}} & \genstack{\pci{\ensuremath{-}0.145}{\ensuremath{-}0.179}{\ensuremath{-}0.112}}{$p$ \ensuremath{5{\times}10^{-12}}} \\
+\quad \featkd & \genstack{\pci{\ensuremath{-}0.060}{\ensuremath{-}0.080}{\ensuremath{-}0.038}}{$p$ \ensuremath{2{\times}10^{-7}}} & --- & \genstack{\pci{\ensuremath{-}0.046}{\ensuremath{-}0.062}{\ensuremath{-}0.028}}{$p$ \ensuremath{3{\times}10^{-7}}} & \genstack{\pci{\ensuremath{-}0.109}{\ensuremath{-}0.142}{\ensuremath{-}0.077}}{$p$ \ensuremath{2{\times}10^{-9}}} \\
+\quad \gold{} (6{,}144 cap) & \genstack{\pci{\ensuremath{-}0.115}{\ensuremath{-}0.133}{\ensuremath{-}0.097}}{$p$ \ensuremath{3{\times}10^{-19}}} & --- & \genstack{\pci{\ensuremath{-}0.085}{\ensuremath{-}0.100}{\ensuremath{-}0.072}}{$p$ \ensuremath{3{\times}10^{-19}}} & \genstack{\pci{\ensuremath{-}0.277}{\ensuremath{-}0.305}{\ensuremath{-}0.251}}{$p$ \ensuremath{7{\times}10^{-24}}} \\
+\quad \mistill & \genstack{\pci{\ensuremath{-}0.075}{\ensuremath{-}0.092}{\ensuremath{-}0.058}}{$p$ \ensuremath{8{\times}10^{-14}}} & \genstack{\pci{\ensuremath{-}0.084}{\ensuremath{-}0.104}{\ensuremath{-}0.065}}{$p$ \ensuremath{<10^{-4}}} & \genstack{\pci{\ensuremath{-}0.058}{\ensuremath{-}0.071}{\ensuremath{-}0.045}}{$p$ \ensuremath{10^{-13}}} & \genstack{\pci{\ensuremath{-}0.151}{\ensuremath{-}0.179}{\ensuremath{-}0.126}}{$p$ \ensuremath{10^{-17}}} \\
+\multicolumn{5}{@{}l}{\quad\textit{against \vanillakd{} (bf16)}} \\
+\quad Base & \genstack{\pci{\ensuremath{-}0.043}{\ensuremath{-}0.058}{\ensuremath{-}0.028}}{$p$ \ensuremath{2{\times}10^{-6}}} & --- & \genstack{\pci{\ensuremath{-}0.029}{\ensuremath{-}0.040}{\ensuremath{-}0.019}}{$p$ \ensuremath{6{\times}10^{-8}}} & \genstack{\pci{\ensuremath{-}0.100}{\ensuremath{-}0.128}{\ensuremath{-}0.068}}{$p$ \ensuremath{3{\times}10^{-9}}} \\
+\quad \vanillakd & \genstack{\pci{+0.069}{+0.047}{+0.092}}{$p$ \ensuremath{2{\times}10^{-8}}} & --- & \genstack{\pci{+0.054}{+0.038}{+0.072}}{$p$ \ensuremath{4{\times}10^{-9}}} & \genstack{\pci{+0.145}{+0.112}{+0.179}}{$p$ \ensuremath{5{\times}10^{-12}}} \\
+\quad \featkd & \genstack{\pci{+0.009}{\ensuremath{-}0.011}{+0.029}}{$p$ 0.37} & --- & \genstack{\pci{+0.009}{\ensuremath{-}0.006}{+0.023}}{$p$ 0.22} & \genstack{\pci{+0.036}{+0.001}{+0.071}}{$p$ 0.05} \\
+\quad \gold{} (6{,}144 cap) & \genstack{\pci{\ensuremath{-}0.046}{\ensuremath{-}0.060}{\ensuremath{-}0.032}}{$p$ \ensuremath{10^{-7}}} & --- & \genstack{\pci{\ensuremath{-}0.031}{\ensuremath{-}0.041}{\ensuremath{-}0.021}}{$p$ \ensuremath{10^{-11}}} & \genstack{\pci{\ensuremath{-}0.132}{\ensuremath{-}0.163}{\ensuremath{-}0.104}}{$p$ \ensuremath{2{\times}10^{-13}}} \\
+\quad \mistill & \genstack{\pci{\ensuremath{-}0.006}{\ensuremath{-}0.021}{+0.011}}{$p$ 0.78} & \genstack{\pci{\ensuremath{-}0.009}{\ensuremath{-}0.027}{+0.009}}{$p$ 0.33} & \genstack{\pci{\ensuremath{-}0.004}{\ensuremath{-}0.014}{+0.008}}{$p$ 0.93} & \genstack{\pci{\ensuremath{-}0.007}{\ensuremath{-}0.037}{+0.026}}{$p$ 0.90} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

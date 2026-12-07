@@ -1,0 +1,41 @@
+%% GENERATED FILE -- written by mistill/scripts/paper_numbers.py; do not edit by hand.
+%% Ablation table (DT-001 §7; the layout of walkthrough §5.8 / reviews/docs-sync-2026-09-24/gen_s58_tables.py).
+%% P2C / P2: read_m4.py MEDIANS over notes (k = 40, own heads). Delta vs MISTILL (s0 / s1 / s2; SmolLM3-3B s0 / s1) and
+%% vs base: m4_paired per-note differences (median; two-sided sign test; vs base with higher/lower counts).
+%% M2: read_mech.py; prefix: read_shares.py. Task: read_dt.py over the arm's seeds (\seedmark when > 1) with the
+%% paired difference from MISTILL's seed-averaged notes [95% CI].
+\providecommand{\gensd}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize$\pm$#2}\end{tabular}}
+\providecommand{\genstack}[2]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genstackl}[2]{\begin{tabular}[t]{@{}l@{}}#1\\[-2pt]{\scriptsize #2}\end{tabular}}
+\providecommand{\genhead}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
+\providecommand{\genstackiii}[3]{\begin{tabular}[t]{@{}c@{}}#1\\[-2pt]{\scriptsize #2}\\[-3pt]{\scriptsize #3}\end{tabular}}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+Arm (tier) & \genhead{\Ptwoc}{(random)} & \genhead{$\Delta$ \Ptwoc{} vs \mistill,}{per seed (sign $p$)} & \genhead{vs base}{(higher/lower)} & \Ptwo & \genhead{M2 \Ptwoc}{lift (random)} & prefix & \genhead{\microf}{($\Delta$ vs \mistill)} \\
+\midrule
+\multicolumn{8}{@{}l}{\qwenfour} \\
+RandBoth (A) & 0.863\,{\scriptsize(0.035)} & \genstack{\ensuremath{-}0.005 / \ensuremath{-}0.007 / \ensuremath{-}0.006}{$p$ 0.16 / 0.37 / 0.22} & \genstack{+0.071}{119/31} & 0.738 & 2.69\,{\scriptsize(1.24)} & 0.139 & \genstack{0.138}{\pci{\ensuremath{-}0.010}{\ensuremath{-}0.028}{+0.007}} \\
+bottom-40 (A) & 0.717\,{\scriptsize(0.049)} & \genstack{\ensuremath{-}0.173 / \ensuremath{-}0.175 / \ensuremath{-}0.180}{$p$ \ensuremath{2{\times}10^{-24}} / \ensuremath{3{\times}10^{-26}} / \ensuremath{2{\times}10^{-24}}} & \genstack{\ensuremath{-}0.088}{37/113} & 0.851 & 3.68\,{\scriptsize(0.80)} & 0.146 & \genstack{0.114}{\pci{\ensuremath{-}0.036}{\ensuremath{-}0.054}{\ensuremath{-}0.020}} \\
+\Pone{}-only (A) & 0.802\,{\scriptsize(0.033)} & \genstack{\ensuremath{-}0.057 / \ensuremath{-}0.055 / \ensuremath{-}0.062}{$p$ \ensuremath{7{\times}10^{-8}} / \ensuremath{10^{-10}} / \ensuremath{3{\times}10^{-9}}} & \genstack{+0.028}{89/61} & 0.794 & 3.40\,{\scriptsize(1.59)} & 0.189 & \genstack{0.131}{\pci{\ensuremath{-}0.022}{\ensuremath{-}0.040}{\ensuremath{-}0.001}} \\
+\Ptwo{}-only (A) & 0.864\,{\scriptsize(0.026)} & \genstack{\ensuremath{-}0.006 / \ensuremath{-}0.006 / \ensuremath{-}0.008}{$p$ \ensuremath{8{\times}10^{-4}} / 0.02 / \ensuremath{2{\times}10^{-4}}} & \genstack{+0.073}{121/29} & 0.732 & 3.53\,{\scriptsize(1.42)} & 0.283 & \genstack{0.154}{\pci{+0.004}{\ensuremath{-}0.011}{+0.020}} \\
+$\lambda$ 0.03\,/\,0.03 (B) & 0.880\,{\scriptsize(0.026)} & \genstack{+0.009 / +0.009 / +0.004}{$p$ 0.22 / 0.03 / 0.81} & \genstack{+0.091}{130/20} & 0.748 & 3.75\,{\scriptsize(1.43)} & 0.233 & \genstack{0.150}{\pci{\ensuremath{-}0.002}{\ensuremath{-}0.021}{+0.017}} \\
+attention-only (B) & 0.861\,{\scriptsize(0.039)} & \genstack{\ensuremath{-}0.008 / \ensuremath{-}0.009 / \ensuremath{-}0.012}{$p$ 0.29 / 0.09 / 0.02} & \genstack{+0.078}{117/33} & 0.766 & 3.67\,{\scriptsize(1.71)} & 0.219 & \genstack{0.130}{\pci{\ensuremath{-}0.019}{\ensuremath{-}0.038}{\ensuremath{-}0.002}} \\
+interaction-only (B) & 0.866\,{\scriptsize(0.023)} & \genstack{\ensuremath{-}0.010 / \ensuremath{-}0.010 / \ensuremath{-}0.015}{$p$ \ensuremath{10^{-5}} / \ensuremath{8{\times}10^{-4}} / \ensuremath{5{\times}10^{-5}}} & \genstack{+0.064}{119/31} & 0.712 & 3.24\,{\scriptsize(1.18)} & 0.285 & \genstack{0.157}{\pci{+0.010}{\ensuremath{-}0.008}{+0.027}} \\
+\randheads s1 (C) & 0.838\,{\scriptsize(0.040)} & \genstack{\ensuremath{-}0.031 / \ensuremath{-}0.027 / \ensuremath{-}0.028}{$p$ 0.001 / \ensuremath{10^{-5}} / \ensuremath{10^{-6}}} & \genstack{+0.051}{110/40} & 0.791 & 4.10\,{\scriptsize(1.82)} & 0.244 & \genstack{0.125\seedmark{2}}{\pci{\ensuremath{-}0.023}{\ensuremath{-}0.037}{\ensuremath{-}0.010}} \\
+\randheads{} (pool 0) s1 (C) & 0.821\,{\scriptsize(0.042)} & \genstack{\ensuremath{-}0.054 / \ensuremath{-}0.052 / \ensuremath{-}0.060}{$p$ \ensuremath{3{\times}10^{-8}} / \ensuremath{4{\times}10^{-10}} / \ensuremath{3{\times}10^{-9}}} & \genstack{+0.028}{89/61} & 0.783 & 4.03\,{\scriptsize(1.38)} & 0.241 & \genstack{0.142\seedmark{2}}{\pci{\ensuremath{-}0.007}{\ensuremath{-}0.023}{+0.007}} \\
+\randheads{} (pool 0) s2 (C) & 0.833\,{\scriptsize(0.039)} & \genstack{\ensuremath{-}0.031 / \ensuremath{-}0.034 / \ensuremath{-}0.038}{$p$ \ensuremath{2{\times}10^{-4}} / \ensuremath{3{\times}10^{-5}} / \ensuremath{2{\times}10^{-6}}} & \genstack{+0.038}{102/48} & 0.774 & 4.07\,{\scriptsize(1.39)} & 0.244 & \genstack{0.142\seedmark{2}}{\pci{\ensuremath{-}0.007}{\ensuremath{-}0.023}{+0.007}} \\
+$k=8$ (D) & 0.881\,{\scriptsize(0.029)} & \genstack{+0.007 / +0.008 / +0.007}{$p$ 0.12 / 0.01 / 0.29} & \genstack{+0.086}{124/26} & 0.753 & 3.35\,{\scriptsize(1.65)} & 0.248 & \genstack{0.153}{\pci{+0.005}{\ensuremath{-}0.013}{+0.023}} \\
+$k=100$ (D) & 0.875\,{\scriptsize(0.030)} & \genstack{+0.006 / +0.006 / +0.001}{$p$ 0.37 / 0.09 / 0.81} & \genstack{+0.083}{121/29} & 0.861 & 3.31\,{\scriptsize(1.76)} & 0.268 & \genstack{0.141}{\pci{\ensuremath{-}0.008}{\ensuremath{-}0.025}{+0.009}} \\
+event-weighted \vanillakd (E) & 0.828\,{\scriptsize(0.036)} & \genstack{\ensuremath{-}0.042 / \ensuremath{-}0.043 / \ensuremath{-}0.042}{$p$ \ensuremath{10^{-5}} / \ensuremath{5{\times}10^{-5}} / \ensuremath{2{\times}10^{-6}}} & \genstack{+0.042}{99/51} & 0.761 & 3.28\,{\scriptsize(1.45)} & 0.185 & \genstack{0.141}{\pci{\ensuremath{-}0.018}{\ensuremath{-}0.039}{+0.003}} \\
+uniform attention, all heads (E) & 0.915\,{\scriptsize(0.035)} & \genstack{+0.047 / +0.052 / +0.045}{$p$ \ensuremath{8{\times}10^{-16}} / \ensuremath{2{\times}10^{-16}} / \ensuremath{10^{-14}}} & \genstack{+0.123}{136/14} & 0.889 & 3.68\,{\scriptsize(1.33)} & 0.422 & \genstack{0.121}{\pci{\ensuremath{-}0.028}{\ensuremath{-}0.046}{\ensuremath{-}0.011}} \\
+no window (E) & 0.870\,{\scriptsize(0.025)} & \genstack{\ensuremath{-}0.008 / \ensuremath{-}0.010 / \ensuremath{-}0.011}{$p$ \ensuremath{10^{-9}} / \ensuremath{2{\times}10^{-4}} / \ensuremath{7{\times}10^{-8}}} & \genstack{+0.068}{119/31} & 0.745 & 3.71\,{\scriptsize(1.32)} & 0.281 & \genstack{0.147}{\pci{\ensuremath{-}0.001}{\ensuremath{-}0.018}{+0.014}} \\
+\midrule
+\multicolumn{8}{@{}l}{\smol} \\
+bottom-40 (A$'$) & 0.841\,{\scriptsize(0.098)} & \genstack{+0.034 / +0.070 / +0.062}{$p$ 0.04 / 0.002 / 0.004} & \genstack{+0.409}{141/9} & 0.857 & 2.45\,{\scriptsize(1.93)} & 0.279 & \genstack{0.048\seedmark{2}}{\pci{\ensuremath{-}0.001}{\ensuremath{-}0.014}{+0.012}} \\
+bottom-40 s1 (A$'$) & 0.835\,{\scriptsize(0.096)} & \genstack{+0.010 / +0.026 / +0.040}{$p$ 0.81 / 0.29 / 0.06} & \genstack{+0.407}{137/13} & 0.862 & 2.46\,{\scriptsize(1.70)} & 0.277 & \genstack{0.048\seedmark{2}}{\pci{\ensuremath{-}0.001}{\ensuremath{-}0.014}{+0.012}} \\
+$k=8$ (A$'$) & 0.671\,{\scriptsize(0.115)} & \genstack{\ensuremath{-}0.085 / \ensuremath{-}0.089 / \ensuremath{-}0.069}{$p$ \ensuremath{3{\times}10^{-12}} / \ensuremath{10^{-10}} / \ensuremath{3{\times}10^{-9}}} & \genstack{+0.298}{130/20} & 0.860 & 3.11\,{\scriptsize(1.29)} & 0.388 & \genstack{0.047}{\pci{\ensuremath{-}0.001}{\ensuremath{-}0.016}{+0.015}} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}

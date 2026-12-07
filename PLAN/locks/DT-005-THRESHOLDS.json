@@ -1,0 +1,21 @@
+{
+ "fixed_by": "Debjyoti Saharoy (author)",
+ "fixed_at": "2026-10-28T13:37:55-0400",
+ "role": "Pilot advancement thresholds (gate 4 -> gate 5), not confirmation of efficacy or noninferiority. Passing opens gate 5 to design an independent confirmation; it does not establish that the population effect exceeds either minimum.",
+ "meaningful": {
+  "mistill_minus_cotkd_median_min": 0.03,
+  "mistill_minus_random_median_min": 0.015,
+  "both_seed_pairs_positive": true
+ },
+ "acceptable": {
+  "pass1_change_min": -0.03
+ },
+ "additional_significance_requirement": "none",
+ "interpretation": {
+  "mistill_minus_cotkd_median_min": "A chosen practical threshold. It is a median while the clinical reference (DT-003's pooled +0.030) is a mean, so it is motivated by that effect's scale rather than matching it.",
+  "mistill_minus_random_median_min": "Advantage over the selected random-head configuration (one frozen pool). It does not quantify what fraction of the gain is causally attributable to head ranking.",
+  "pass1_change_min": "Three percentage points of seed-averaged pass@1. The exact unrounded result is used; an interval extending below the floor remains relevant uncertainty even when the point estimate passes.",
+  "reported_not_required": "k = 29, the significance tests, intervals and raw margins are reported without adding another advancement requirement; the independent confirmation should address the uncertainty the pilot leaves."
+ },
+ "read_before_fixing": "No pilot outcome had been read: no trained run's evaluation output value and no trained run's sandbox score. The untrained student's and the teacher's pass@1 (0.51 / 0.57, measured before the lock) are references, not pilot outcomes."
+}
