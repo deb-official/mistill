@@ -1,5 +1,9 @@
 # MISTILL
 
+[![CI](https://github.com/deb-official/mistill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/deb-official/mistill/actions/workflows/ci.yml)
+[![arXiv](https://img.shields.io/badge/arXiv-2606.06840-b31b1b.svg)](https://arxiv.org/abs/2606.06840)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 Code for **Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces**
 (Debjyoti Saha Roy, [arXiv:2606.06840](https://arxiv.org/abs/2606.06840)).
 
@@ -99,7 +103,22 @@ Every comparison on test data was fixed before the test was scored: the campaign
 and a lock in `PLAN/locks/` records the outcome rules, the thresholds and the sha256 of the code it runs. Development
 before this repository was made public happened in a private repository whose history also holds the logbook, so the
 commit ids in the locks refer to that history; `PLAN/locks/README.md` lists the locked files whose bytes differ here
-(site values only) and how.
+(site values only), those that changed after or between their locks, and how.
+
+## Tests and continuous integration
+
+Every push to `main` and every pull request runs `.github/workflows/ci.yml`, as does a weekly scheduled run (details
+in `scripts/ci/README.md`):
+
+- **the tests** (`python -m pytest`) on the cluster environment's versions (CPU build, every package pinned by
+  hash), with the Qwen3 tokenizer the paper used, fetched at its pinned revision and checked by sha256;
+- **the pre-registration locks**: the sha256 of every file a lock records or cites, and of every lock, is recomputed
+  against `PLAN/locks/integrity.json`, so a change to code that a locked comparison ran fails the build;
+- **the repository's hygiene**: no data, run artifacts, note identifiers, keys or tokens, or personal paths;
+- **static checks**: ruff and shellcheck (errors only), bash syntax, and a lint and security audit of the workflows.
+
+The workflows' actions are pinned to commit SHAs and kept current by Dependabot; CodeQL and OpenSSF Scorecard scan
+the repository.
 
 ## Citation
 

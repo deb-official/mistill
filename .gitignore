@@ -1,4 +1,4 @@
-# Data and experiment artifacts — never committed, only their checksums (see LOGBOOK.md)
+# Data and experiment artifacts: never committed (the locks in PLAN/locks/ record their checksums)
 data/
 artifacts/
 runs/
@@ -15,14 +15,25 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
-# Notebook outputs are a known identity-leak vector (paths, usernames, hostnames).
-# Strip before committing; see scripts/check_anonymity.sh
+# Notebook outputs can carry data, paths and user names: clear them before committing (CI refuses a notebook with
+# outputs: scripts/ci/check_hygiene.py)
 *-checkpoint.ipynb
 
 # Env / secrets
 .env
 *.pem
 *.key
+
+# Test and CI outputs
+/reports/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
 
 # OS / editor
 .DS_Store

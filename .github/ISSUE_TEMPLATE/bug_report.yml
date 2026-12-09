@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in the code does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. **Never paste data from MIMIC-III, MIMIC-IV or MIMIC-IV-Note** (note text,
+        reasoning traces, per-note labels or note identifiers), not even in a log: the data use agreement forbids
+        sharing it. Describe the input instead, or reproduce the problem on synthetic text.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command, and the result id or script it belongs to if you know it.
+      render: shell
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: >-
+        The output of `python -c "import sys, torch, transformers; print(sys.version, torch.__version__,
+        transformers.__version__)"`, the GPU if any, and the commit (`git rev-parse --short HEAD`).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The error and the lines before it, with any data removed.
+      render: text
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: >-
+            This report contains no data from credentialed datasets (note text, reasoning traces, per-note labels or
+            note identifiers).
+          required: true

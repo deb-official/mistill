@@ -1,0 +1,6 @@
+# zizmor (run by pre-commit and CI): every action, GitHub's own included, must be pinned to a full commit SHA.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin

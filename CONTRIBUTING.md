@@ -4,12 +4,29 @@ Issues and pull requests are welcome: bug reports, ports to new models, tasks or
 
 ## Before a pull request
 
+With Python 3.11 on Linux x86_64, the platform the hash-pinned files are resolved for:
+
 ```bash
-python -m pytest tests        # unit tests (CPU)
+pip install --require-hashes -r requirements.lock.cpu.txt -r requirements.test.txt -r requirements.dev.txt
+pip install --no-deps -e .
+pre-commit install                    # the repository's checks, on every commit
+python scripts/ci/fetch_tokenizer.py ~/.cache/mistill/qwen3-tokenizer
+BCB_TOK=~/.cache/mistill/qwen3-tokenizer python -m pytest      # the tests (CPU)
 ```
 
-Some tests are scripts (`python tests/<file>.py`, the command in each docstring); `tests/conftest.py` lists the two
-that pytest must not import.
+On macOS with Apple silicon (PyTorch 2.11 publishes no Intel macOS build), replace the first line: install
+`requirements.test.txt` and `requirements.dev.txt` the same way, then the versions in `requirements.lock.cluster.txt`
+without its `torch`, `triton`, `cuda-*` and `nvidia-*` lines, and `torch==2.11.0`.
+
+On either platform, `pre-commit run --all-files` (the pull request checklist) and every commit that changes a workflow
+also need actionlint 1.7.12 on the `PATH`, which `requirements.dev.txt` does not install: a single binary from the
+[release](https://github.com/rhysd/actionlint/releases/tag/v1.7.12) (CI checks the sha256 given in
+`.github/workflows/ci.yml`).
+
+CI runs the same checks and tests on every pull request (`scripts/ci/README.md`). Some tests are scripts
+(`python tests/<file>.py`, the command in each docstring); `tests/test_scripts.py` runs each of them in its own
+interpreter. Without `BCB_TOK`, the two script tests that need a tokenizer are skipped, and
+`tests/test_task_bigcodebench.py` fetches `Qwen/Qwen3-14B`'s tokenizer from the Hugging Face Hub.
 
 Never add data, model outputs or anything derived from credentialed datasets (MIMIC-III, MIMIC-IV) to the repository:
 no note text, reasoning-trace text, per-note labels or note identifiers, not even in a test, a comment or a log.

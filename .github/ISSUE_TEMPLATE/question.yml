@@ -1,0 +1,26 @@
+name: Question
+description: How to reproduce a result, run a script, or port the method
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `RESULTS_INDEX.md` maps each result id in the paper to its plan, walkthrough section and script, and
+        `results/numbers.json` gives each reported number's statistic and source. **Never paste data from MIMIC-III,
+        MIMIC-IV or MIMIC-IV-Note** (note text, reasoning traces, per-note labels or note identifiers).
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What you want to do, and the result id, script or section it concerns.
+    validations:
+      required: true
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: >-
+            This question contains no data from credentialed datasets (note text, reasoning traces, per-note labels
+            or note identifiers).
+          required: true

@@ -1,0 +1,7 @@
+# Every checkout holds the committed bytes: no line-ending conversion on any platform. The pre-registration locks
+# record the sha256 of files, and scripts/ci/check_locks.py hashes the files as checked out.
+* -text
+
+# The numbers pipeline's LaTeX output (results/) is generated data, not the code: keep it out of GitHub's language
+# statistics, which it would otherwise lead.
+results/**/*.tex -linguist-detectable

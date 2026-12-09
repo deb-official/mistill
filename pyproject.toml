@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=78.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mistill"
+# The release number. src/mistill/__init__.py keeps __version__ = "0.0.1": a pre-registration lock records its sha256
+# (PLAN/locks/integrity.json), so that file is not changed.
+version = "1.0.1"
+description = "Code for 'Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces' (arXiv:2606.06840)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Debjyoti Saha Roy" }]
+requires-python = ">=3.11"
+# The library's imports. The training and analysis runs' versions are pinned in requirements.lock.cluster.txt;
+# generation (vLLM) and the on-policy baselines (TRL) ran in a second environment, requirements.lock.opd.cu129.txt.
+dependencies = ["numpy", "scipy", "torch", "transformers"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Private :: Do Not Upload",
+]
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2606.06840"
+Repository = "https://github.com/deb-official/mistill"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-p", "no:anyio"]   # anyio's plugin: no async tests here
+xfail_strict = true
+
+[tool.coverage.run]
+source_pkgs = ["mistill"]
+branch = true
+patch = ["subprocess"]           # the script-style tests run in their own interpreters
+
+[tool.coverage.report]
+precision = 1
+skip_empty = true
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+# Only rules that find code that cannot be right: syntax errors (E9), invalid comparisons (F63), misplaced statements
+# (F7), undefined names (F82) and pylint's errors (PLE). Style is not enforced: the research code is kept as it ran,
+# and the pre-registration locks record the sha256 of many files.
+select = ["E9", "F63", "F7", "F82", "PLE"]
+
+[tool.ruff.lint.per-file-ignores]
+# A nested function reads a variable that the enclosing function deletes after the nested function's last call
+# (`del cache, cur`, to free GPU memory); pyflakes then reports the name as undefined. Every case in these files was
+# checked to be this pattern.
+"scripts/attribute_heads.py" = ["F821"]
+"scripts/diag_mech_terms.py" = ["F821"]
+"scripts/evidence_edit.py" = ["F821"]
+"scripts/follow_through.py" = ["F821"]
+"scripts/key_intervene.py" = ["F821"]
+"scripts/knockin_bins.py" = ["F821"]
+"scripts/locus_sets.py" = ["F821"]
+"scripts/precompute_targets.py" = ["F821"]
+"scripts/prose_locus.py" = ["F821"]
+"scripts/resid_swap.py" = ["F821"]

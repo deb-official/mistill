@@ -1,0 +1,157 @@
+# Continuous integration: the repository's checks and the tests, on every push to main, every pull request, weekly
+# (so that a broken pin or a moved download shows up without a commit; GitHub pauses a schedule after 60 days without
+# activity in the repository) and on demand. Actions are pinned to commit SHAs (Dependabot updates them); Python
+# packages come from hash-pinned files, wheels only; the token can only read the repository.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FORCE_COLOR: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_INPUT: "1"
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.dev.txt
+
+      - name: Install the checkers (hash-pinned, wheels only)
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r requirements.dev.txt
+
+      - name: Install actionlint (the release binary, checked by sha256)
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $archive" | sha256sum --check --strict -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/bin" actionlint
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # hygiene, pre-registration locks, ruff, shell syntax and shellcheck, actionlint and zizmor, config files
+      - name: Run every check on every file
+        env:
+          # zizmor's online audits (known-vulnerable actions, impostor commits, ref confusion) need a token; this one
+          # can only read the repository
+          ZIZMOR_GITHUB_TOKEN: ${{ github.token }}
+        run: pre-commit run --all-files --show-diff-on-failure --color always
+
+  tests:
+    name: Tests (Python 3.11, CPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      # nothing is downloaded during the tests: the tokenizer is a verified local folder
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock.cpu.txt
+            requirements.test.txt
+
+      - name: Install the locked environment (the cluster lock's versions, CPU build; hash-pinned, wheels only)
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r requirements.lock.cpu.txt -r requirements.test.txt
+
+      - name: Install the package
+        run: python -m pip install --no-deps --no-build-isolation --editable .
+
+      - name: Record the environment
+        run: |
+          python -m pip check
+          mkdir -p reports
+          python -m pip freeze --all > reports/environment.txt
+          python -c "import sys, torch, transformers; print('Python', sys.version.split()[0], '| torch', torch.__version__, '| transformers', transformers.__version__)"
+
+      - name: Restore the tokenizer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/qwen3-14b-tokenizer
+          key: qwen3-14b-tokenizer-${{ hashFiles('scripts/ci/fetch_tokenizer.py') }}
+
+      - name: Fetch and verify the tokenizer the paper used
+        run: python scripts/ci/fetch_tokenizer.py "$RUNNER_TEMP/qwen3-14b-tokenizer"
+
+      - name: Run the tests
+        timeout-minutes: 35 # a hang fails this step, not the job, so the summary and the reports below still come
+        env:
+          BCB_TOK: ${{ runner.temp }}/qwen3-14b-tokenizer
+        run: >-
+          python -m pytest
+          --junitxml=reports/junit.xml
+          --cov --cov-report=term --cov-report=xml:reports/coverage.xml
+
+      - name: Summarize
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/junit_summary.py reports/junit.xml reports/coverage.xml >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # the one check for a ruleset on main to require: it passes only if every job above passed
+  ci-passed:
+    name: CI passed
+    if: ${{ always() }}
+    needs: [checks, tests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done

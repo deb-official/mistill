@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem or exposed data
+    url: https://github.com/deb-official/mistill/security/advisories/new
+    about: Report it privately, never in a public issue (see SECURITY.md).
+  - name: The paper
+    url: https://arxiv.org/abs/2606.06840
+    about: "Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces (arXiv:2606.06840)"
