@@ -34,7 +34,8 @@ def inventory_dir():
 
 
 def test_registry_and_spec():
-    assert T is C.TASK and T.spec.name == "codiesp" and T.spec.event_kinds == ("P1", "P2", "P2C") and T.spec.loss_phases == ("P1", "P2")
+    assert T is C.TASK and T.spec.name == "codiesp" and T.spec.event_kinds == ("P1", "P2", "P2C")
+    assert T.spec.loss_phases == ("P2",)              # the loss uses P2 only: no locus head sets exist for this teacher (tasks/codiesp.py)
     assert T.spec.primary_metric_key == "micro_f1" and T.spec.gold_kind == "codes" and not T.spec.has_locus
     assert T.cfg.adapter == "codiesp-v1" and T.cfg.prompt_version == "v1" and T.cfg.doc_header == "DOCUMENT\n\n"
 

@@ -2,7 +2,7 @@
 (no sklearn on this device): fold 0 = the ret_val rows verbatim; no document is ranked by a fit that contains it; every train document
 ranked once; the descriptive macro recall. And the train-batch render path of render_screen.codiesp_rows on a synthetic raw tree
 (gold from train/trainD.tsv, text from train/text_files -- nothing read from dev). Synthetic ids and codes only."""
-import json, sys, tempfile, types
+import json, sys, tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "dt006")); sys.path.insert(0, str(ROOT / "scripts" / "dt005" / "codiesp"))
 import codiesp_pilot_rank_train as RT   # noqa: E402
 import codiesp_io as io                 # noqa: E402
+sys.path.insert(0, str(ROOT / "tests"))
+from _render_screen import import_render_screen   # noqa: E402
 
 CODES = [f"A{i:02d}.{j}" for i in range(10) for j in range(3)]           # 30 inventory codes
 
@@ -62,9 +64,7 @@ def _raw(tmp, ids, gold):
 
 def test_render_train_rows():
     """render_screen.codiesp_rows with --source-split train reads train gold and train text (no dev tree exists in the fixture)."""
-    sys.modules.setdefault("mistill", types.ModuleType("mistill")); sys.modules["mistill.tasks"] = types.ModuleType("mistill.tasks")
-    sys.modules["mistill.tasks"].get_task = lambda name: None                 # render_screen imports get_task at module level (torch); only codiesp_rows is exercised
-    sys.path.insert(0, str(ROOT / "scripts" / "dt005")); import render_screen as RS   # noqa: E402
+    RS = import_render_screen()             # mistill.tasks stubbed only while render_screen is imported (tests/_render_screen.py)
     with tempfile.TemporaryDirectory() as tmp:
         ids = [f"S{i:04d}" for i in range(6)]; gold = {i: [CODES[k], CODES[k + 1]] for k, i in enumerate(ids)}
         raw = _raw(tmp, ids, gold)

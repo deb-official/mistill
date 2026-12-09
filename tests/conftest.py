@@ -1,4 +1,9 @@
-# Two tests are scripts rather than pytest modules: run them as `python tests/<file>.py` (their docstrings give the
-# command; test_targets_model.py takes a tokenizer path and a work folder). pytest must not import them: importing
-# runs their checks at collection, where test_targets_model.py would read pytest's own arguments as its inputs.
-collect_ignore = ["test_keymask.py", "test_targets_model.py"]
+"""pytest configuration for tests/.
+
+The script-style test files (found by tests/_script_tests.py: test_*.py files without a test function) are not collected:
+importing one runs its checks at collection and leaks their global state into later tests (test_targets_model.py would
+also read pytest's own arguments as its inputs). tests/test_scripts.py runs each of them in its own interpreter instead,
+so `python -m pytest` still runs every test."""
+from _script_tests import SCRIPT_TESTS
+
+collect_ignore = list(SCRIPT_TESTS)

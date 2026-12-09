@@ -1,24 +1,23 @@
 """render_screen.codiesp_rows --lang (DT-006 §6c item 3, the language axis): on a synthetic raw tree with text_files (es) and
 text_files_en, `--lang en` reads the English text and labels the manifest row `language: en`, while the shortlist (from --ranking, the
 Spanish ranking) is IDENTICAL to the Spanish render's -- same candidates, same order, same gold; the default stays es; a missing
-English tree fails loudly. mistill.tasks is stubbed as tests/test_codiesp_pilot_rank_train.py does (render_screen imports get_task
-at module level). Synthetic ids, codes and text only. Run: .venv/bin/python tests/test_render_screen_lang.py"""
-import json, sys, tempfile, types
+English tree fails loudly. mistill.tasks is stubbed while render_screen is imported, which imports get_task at module level
+(tests/_render_screen.py). Synthetic ids, codes and text only. Run: .venv/bin/python tests/test_render_screen_lang.py"""
+import json, sys, tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "dt005" / "codiesp"))
 import codiesp_io as io                 # noqa: E402
+sys.path.insert(0, str(ROOT / "tests"))
+from _render_screen import import_render_screen   # noqa: E402
 
 CODES = [f"A{i:02d}.{j}" for i in range(10) for j in range(3)]
 
 
 def _rs():
-    sys.modules.setdefault("mistill", types.ModuleType("mistill")); sys.modules["mistill.tasks"] = types.ModuleType("mistill.tasks")
-    sys.modules["mistill.tasks"].get_task = lambda name: None
-    sys.path.insert(0, str(ROOT / "scripts" / "dt005")); import render_screen as RS   # noqa: E402
-    return RS
+    return import_render_screen()
 
 
 def _raw(tmp, ids, gold, english=True):
