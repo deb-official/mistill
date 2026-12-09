@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/deb-official/mistill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/deb-official/mistill/actions/workflows/ci.yml)
 [![arXiv](https://img.shields.io/badge/arXiv-2606.06840-b31b1b.svg)](https://arxiv.org/abs/2606.06840)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25010693.svg)](https://doi.org/10.5281/zenodo.25010693)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Code for **Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces**
@@ -130,6 +131,9 @@ the repository.
   year    = {2026}
 }
 ```
+
+To cite the code itself, use its archive on Zenodo: [10.5281/zenodo.25010693](https://doi.org/10.5281/zenodo.25010693)
+stands for every release and resolves to the latest, and each release also has a DOI of its own.
 
 ## License
 

@@ -16,6 +16,7 @@ keywords:
   - reasoning
 repository-code: "https://github.com/deb-official/mistill"
 url: "https://arxiv.org/abs/2606.06840"
+doi: "10.5281/zenodo.25010693"
 license: Apache-2.0
 authors:
   - family-names: "Saha Roy"
