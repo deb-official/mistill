@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure 3 of the ICLR paper (R-C6): where the chapter is decided, and by which heads.
+"""Figure 3 of the paper (R-C6): where the chapter is decided, and by which heads.
 
 Reads the HD-001 prose-locus readouts (aggregate statistics only -- head names and numbers; no
 note or trace text, no token strings) and draws three panels:
@@ -31,7 +31,7 @@ Nothing is re-estimated: every value is read from the readers' JSON (read_locus.
 locus.json; read_locus_sets.py wrote locus_sets.json; locus_sets.py wrote read_locus_panel.json;
 read_locus.py wrote head_sets_locus.json). The only arithmetic is the lift ratio of panel a.
 
-Output: a vector PDF for the ICLR text width (5.5 x 2.2 in), Okabe-Ito colours shared with
+Output: a vector PDF for the paper's text width (5.5 x 2.2 in), Okabe-Ito colours shared with
 fig_readside.py (prose-time set vermillion, emission set blue, bottom reddish purple, random
 grey), 7-pt text, no title. Every plotted number is printed; a check table compares each with the
 walkthrough (§5, §7.5) or, where it is silent, the readout logs (LOCUS.log, LOCUS_SETS.log), and

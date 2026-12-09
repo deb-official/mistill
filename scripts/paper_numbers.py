@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""The MISTILL paper's numbers pipeline (ICLR 2027): every result number and table in the paper is generated from the
+r"""The MISTILL paper's numbers pipeline: every result number and table in the paper is generated from the
 experiment artefacts by the existing readers, never typed by hand.
 
 Run on AICR from the repo root, inside an `srun -p cpu` allocation (scripts/paper_numbers.sh does both):
@@ -61,7 +61,7 @@ Macro naming scheme -- \N followed by CamelCase tokens, letters only (every digi
               own heads (median over notes); \NPoolQwenMistillVsVanillaPTwoCDelta = the seed-matched pooled median.
 Every macro is listed, with its statistic and source, in a comment line above its definition in numbers.tex.
 
-The ICLR 2027 revision (reviews/results/ memos W0.x-W3.x, S2-A..E in the paper repo) adds its results through
+The revision (reviews/results/ memos W0.x-W3.x, S2-A..E in the paper repo) adds its results through
 paper_numbers_rebuttal.py (same registry; macro families and tables listed in its header), the fp32 lambda-sweep rows
 (arms mech_fp32_l<L>, test evals under a _test suffix), the third SmolLM3-3B MISTILL seed, the training controls of
 Table tab_ablate's tier E, and note-clustered seed-matched lines (m4_paired --cluster-notes, mirrored and self-checked).

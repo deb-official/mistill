@@ -64,8 +64,8 @@ dt007_screen_reading_2026-11-01.md`).
     detected. Distillation again creates the dependence (untrained −0.003 → students ≈ 0.045 → teacher 0.085).
   - **Reading (§7 item 9):** B2's attention finding holds in domain, on coder-annotated evidence; D1's boundary holds in domain.
     Reading for the author: stamp `review simulation/dt007_screen_reading_2026-11-01.md` §7.
-- **Paper integration MERGED 2026-11-03 (the author's OK):** stamp `main` 1ee18b2, tag `iclr2027-discussion-20261103b`; anonymized
-  release 562167b (tag `iclr2027-revision`, from 6db8841); presubmit 24 PASS / 4 WARN / 0 FAIL, with a fresh pipeline rerun
+- **Paper integration MERGED 2026-11-03 (the author's OK):** stamp `main` 1ee18b2; anonymized
+  release 562167b (from 6db8841); presubmit 24 PASS / 4 WARN / 0 FAIL, with a fresh pipeline rerun
   reproducing all 17,519 numbers. Left to the author: the paper upload.
   Staged on branch `discussion-revision-4` (cc4f352), per the author's decisions of 2026-11-03:
   - The main text emphasises the positive attention reads: new §4.6, plus sentences in the abstract, intro, contribution (3) and

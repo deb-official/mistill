@@ -1,4 +1,4 @@
-# Rebuttal (ICLR 2027 discussion phase) runner shells
+# Revision-phase runner shells
 
 The exact command lines behind the memos in the paper repo's `reviews/results/` (private). Each writes its log into
 `$MISTILL_DURABLE/artifacts/REBUTTAL/<item>/` on AICR; run them under `srun -p cpu`. The analysis scripts they call

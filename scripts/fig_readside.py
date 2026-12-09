@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure 2 of the ICLR paper (R-C5): what the causal heads read at the decision token.
+"""Figure 2 of the paper (R-C5): what the causal heads read at the decision token.
 
 Reads the HD-001 read-side readout (aggregate statistics only -- head names, public ICD structure
 and numbers; no note or trace text) and draws two panels:
@@ -34,7 +34,7 @@ the clusters; they are constants below (NOTE_COUNTS), recorded with the read-sid
 (LOGBOOK.md, "HD-001 read-side results", item 4; WALKTHROUGH §7.4), and the check table marks
 them as such.
 
-Output: a vector PDF sized for the ICLR text width (5.5 x 2.2 in), Okabe-Ito colours shared with
+Output: a vector PDF sized for the paper's text width (5.5 x 2.2 in), Okabe-Ito colours shared with
 fig_locus.py (emission set blue, random panel grey; the contrastive set green), 7-pt text, no
 title. Every plotted number is printed; a check table compares each against the number the
 walkthrough reports (or, where §7.4 is silent, the readout log READSIDE.log). Two §7.4 entries
@@ -68,7 +68,7 @@ CONTRAST_LIGHT = "#A6DDCE"    # the same green at 35% on white: S bars of the co
 RANDOM_LIGHT = "#E3E3E3"      # the random grey, lighter: the random panel's S bar
 INK, MUTED, GRID = "#222222", "#555555", "#E6E6E6"
 
-W, H = 5.5, 2.2               # inches: ICLR text width, one row
+W, H = 5.5, 2.2               # inches: the paper's text width, one row
 Y0, PH = 0.42, 1.46           # plot band shared by both panels (inches from the bottom, height)
 K = 8                         # the global P1 top-8 (heads 4-8 carry §6.4's knock-in jump; 16 rows do not fit a row)
 

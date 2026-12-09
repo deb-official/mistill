@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""The rebuttal-phase numbers of the MISTILL paper (ICLR 2027 revision): every result added after the submission,
+r"""The revision-phase numbers of the MISTILL paper: every result added after the submission,
 read from the readers' JSON under artifacts/REBUTTAL/ and from the new per-arm cells, registered as macros and
 generated tables through paper_numbers.py's registry. Called by paper_numbers.main() after the submission-era tables;
 never run on its own. No statistic is re-implemented beyond what the readers print: where a reader stores per-note

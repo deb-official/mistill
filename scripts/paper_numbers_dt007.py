@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""The paper's numbers for DT-007's evidence reads (ICLR 2027 discussion revision): do the heads that carry the student's chapter
+r"""The paper's numbers for DT-007's evidence reads (revision): do the heads that carry the student's chapter
 decision attend to the evidence a human coder marks for each code, and does the decision depend on it? Two corpora with
 human-annotated evidence: CodiEsp-X (the Spanish case reports of DT-006, read zero-shot; the 250 official test documents) and MDACE
 (MIMIC-III discharge summaries with coder-annotated ICD-10-CM evidence, rendered in the students' training format; the students' own

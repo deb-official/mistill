@@ -1,6 +1,6 @@
 # DT-008 — random heads at random positions on SmolLM3-3B (the fourth cell where the recovery must be built)
 
-> **In the paper (2026-11-18 23:52 EST):** Section 4.5 ("Random heads there do no such harm: they match MISTILL on Qwen3-4B (0.863) but gain nothing on SmolLM3-3B (0.385, 0.394)") and Appendix V, Tables 70 and 71, result id R-D58; merged into the paper's main branch at stamp a2d55de for the final upload of the ICLR 2027 discussion period; the numbers are written by `scripts/paper_numbers_dt009.py`.
+> **In the paper (2026-11-18 23:52 EST):** Section 4.5 ("Random heads there do no such harm: they match MISTILL on Qwen3-4B (0.863) but gain nothing on SmolLM3-3B (0.385, 0.394)") and Appendix V, Tables 70 and 71, result id R-D58; merged into the paper's main branch at stamp a2d55de for the final upload of the discussion period; the numbers are written by `scripts/paper_numbers_dt009.py`.
 > **Status (2026-11-16 15:20 EST): OUTCOME READ — (A2) on both seeds** (Section 6): at P2C, k = 40, RandBoth is below
 > every MISTILL seed (medians 0.385 / 0.394 against 0.750–0.789) and below RandHeads on both seeds; the two seeds do not
 > differ. Every beside quantity is in (Section 6). Pre-registered and locked at f681816 (04:10

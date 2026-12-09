@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rebuttal Stage 2 (ICLR 2027 discussion phase): the three discriminating training controls as NAMED CONFIGS over the
+# Revision Stage 2: the three discriminating training controls as NAMED CONFIGS over the
 # DT-001 trainer, tier-1 size (all train notes, 2 epochs, global batch 8, bf16 params), each followed by its test-split
 # evaluation. Same mechanics as dt001_grid.sh; outputs under artifacts/DT-001/runs|eval/ with their own names.
 #

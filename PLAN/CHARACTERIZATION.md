@@ -60,18 +60,18 @@ One name per object; the definitions are the walkthrough's (`WALKTHROUGH/CHARACT
   8 tokens before a P1 event.
 - **necessity** — share of the clean margin destroyed; **locus necessity** — share of the forced margin destroyed;
   **knock-in** (sufficiency by denoising) and **recovery** as in the walkthrough's §4.3.
-- **near-miss loop-back** — L30H11's attention to N; not the NeurIPS draft's QK term `Sim_S − Sim_N` (retired).
-- **the NeurIPS draft** — the previous submission; "the paper" is the ICLR paper these documents feed.
+- **near-miss loop-back** — L30H11's attention to N; not the earlier draft's QK term `Sim_S − Sim_N` (retired).
+- **the earlier draft** — an earlier version of the paper; "the paper" is the version these documents feed.
 
 ## Context
 
-**The problem the instrument solves.** The paper claims (as the NeurIPS draft did) a two-phase mechanism — coarse
+**The problem the instrument solves.** The paper claims (as the earlier draft did) a two-phase mechanism — coarse
 filtering of the label space, then contrastive refinement — carried by identifiable attention
 heads, and proposes distilling it by supervising pooled head behaviour per phase. That needs,
 per phase, a **ranked head set with causal standing on every example**, in the form the
 pooled loss consumes (`w_h^T`).
 
-**Why the NeurIPS draft's Phase-1 instrument was replaced.** Four runs of the anchor-cosine score
+**Why the earlier draft's Phase-1 instrument was replaced.** Four runs of the anchor-cosine score
 (`CoarseScore = κ(α) · cos(Δ^h, c_anchor)`; CS-001 → CS-004, LOGBOOK §6) established that
 (i) `c_anchor` is not well-formed on real notes (100/100 span > 1 chapter; 6/100 pass vs 5 by
 chance; per-concept max 19/100 but diffuse, 209 heads, none recurring); (ii) every head has a
@@ -80,7 +80,7 @@ not calibrate (800/800 discoveries under a complete null); (iii) the surviving r
 recurrence, finds two heads (L27H17 42/100 notes, L11H10) that HD-001 shows are not causal
 (ranks 128, 364); the per-head cosine has 81.5% sign consistency across mentions under the
 null, and the positive control moves from 73/100 to 44/100 when the null goes from 20 to 200
-draws. The replacement was in the NeurIPS draft's own Phase-2 score: `Δ^h(q) · ∂margin/∂h_final(q)`, a
+draws. The replacement was in the earlier draft's own Phase-2 score: `Δ^h(q) · ∂margin/∂h_final(q)`, a
 first-order causal effect on the model's own margin. HD-001 makes that the instrument for both
 phases and validates every set by intervention.
 
@@ -214,10 +214,10 @@ Full tables and readings: `WALKTHROUGH/CHARACTERIZATION.md` §6–7.
   L39H10 0.36, L30H11 0.28, L39H38 0.22 (first-order had under-estimated L39H12 3× and
   over-estimated L30H11 2×; top-40 overlap 33/40).
 - Layers: P1 top-40 has 0 / 2 / 24 / 14 heads in L0–11 / 12–23 / 24–31 / 32–39 (the 24 in L24–31 carry 53% of its
-  importance) and spans L21–39 — the NeurIPS draft's early-layer claim does not hold for Qwen3-14B at emission; at
+  importance) and spans L21–39 — the earlier draft's early-layer claim does not hold for Qwen3-14B at emission; at
   the prose locus the set is one block earlier still (mid-layer: top-8 in L18–24, top-40 in L15–26 with 31 of 40 in
   L15–23; prose-locus results below).
-- The NeurIPS draft's QK term `Sim_S − Sim_N` tops out at 0.02, layer-wise (L34/35), not head-specific.
+- The earlier draft's QK term `Sim_S − Sim_N` tops out at 0.02, layer-wise (L34/35), not head-specific.
 
 ### Prose locus — method (pass A, pass B)
 Scripts `scripts/prose_locus.py`, `read_locus.py`; pass B `locus_sets.py`, `read_locus_sets.py`.
@@ -261,7 +261,7 @@ importance stored for the link. One prefill with Q/K capture per note (32 GiB), 
   (lift 9–14).
 - P2C: **L30H11 0.33 on the near-miss's earlier mentions** (0.13 on the code's own; sibling >
   own on 91/92 notes; > random panel 0.018 on 92/92; r +0.30); L38H39 0.14 (92/92); the
-  NeurIPS draft's `Sim_S − Sim_N` has the sign backwards for this mechanism.
+  earlier draft's `Sim_S − Sim_N` has the sign backwards for this mechanism.
 - Caveat: attention patterns were not intervened on (attention-pattern patching was not run; disclosed as a
   limitation).
 

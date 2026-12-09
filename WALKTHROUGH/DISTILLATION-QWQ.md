@@ -11,7 +11,7 @@
 
 ## 0. What this document is for
 
-The ICLR 2027 revision (stamp `main` e5c12d0) shows the characterization recurs in QwQ-32B (App. H) and the transfer
+The revised paper (stamp `main` e5c12d0) shows the characterization recurs in QwQ-32B (App. H) and the transfer
 with one teacher, Qwen3-14B. This document is the account from which the second-teacher distillation enters the paper:
 one sentence in the abstract / §4.4 / §6 and a short App. H.x subsection with two tables (R-D30 task / LAS / M1, R-D31
 own-heads recovery). Every number here is written by `scripts/paper_numbers_dt002.py` from the artifacts, as the rest of

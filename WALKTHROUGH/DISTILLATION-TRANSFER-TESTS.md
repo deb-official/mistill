@@ -4,8 +4,8 @@
 
 > **Status (2026-10-22): the campaign is CLOSED and the paper carries its results.** Every GPU stage closed by Oct 19; the user's four
 > closing reviews (Oct 19) and closing assessment (Oct 21)
-> were applied; the integration was merged into stamp `main` (88a6f32, tag `iclr2027-discussion-20261022`), the anonymized code release
-> re-synced (tag `iclr2027-revision`), and the pre-submission check is green (25 PASS / 3 WARN / 0 FAIL). The three questions, in the
+> were applied; the integration was merged into stamp `main` (88a6f32), the anonymized code release
+> re-synced, and the pre-submission check is green (25 PASS / 3 WARN / 0 FAIL). The three questions, in the
 > approved wording of the paper: (1) *evidence use* — **tested, not detected (outcome C)**: on 33 patient-disjoint, teacher-success-conditioned,
 > approved evidence-flip cases the teacher shows positive directional sensitivity with incomplete switching (D 0.51) and every student is lower;
 > MISTILL showed no detected improvement over CoT-KD (pooled ΔD +0.019 [−0.023, +0.061]; approximate detectable δ 0.061), and decode-time masking

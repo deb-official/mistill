@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""The paper's numbers for the later controls on SmolLM3-3B (ICLR 2027 discussion revision, Appendix V "Later controls on
+r"""The paper's numbers for the later controls on SmolLM3-3B (revision, Appendix V "Later controls on
 SmolLM3-3B: random placement, the teacher's pools, and a positive control"): DT-008 (random student heads at random positions,
 RandBoth, two pools), DT-009 (the teacher's ranked event pools replaced by unselected heads, the student's side unchanged: three
 control targets, read in two scopes, seven cells) and DT-010 (the positive control: MISTILL seed 0's stored weights read again, and

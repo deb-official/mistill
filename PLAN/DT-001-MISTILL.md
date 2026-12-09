@@ -3,7 +3,7 @@
 # DT-001 — MISTILL: distilling the two-phase mechanism, and showing it is the mechanism that helps
 
 > **Status (closed 2026-09-26): §1–§7 complete and measured; §7.6 answered; the paper written from this plan and
-> `WALKTHROUGH/DISTILLATION.md` was submitted (ICLR 2027, 2026-09-26), which meets §10's closing rule — §4–§7 are in
+> `WALKTHROUGH/DISTILLATION.md` was submitted for review (2026-09-26), which meets §10's closing rule — §4–§7 are in
 > the walkthrough with CIs (§5.3–5.9) and the §6 mechanism-recovery account is written. With bf16 weights Mech ties
 > vanilla on the task (branch A); with fp32 master weights (fp32 MISTILL, three seeds) it trails fp32 vanilla by
 > 0.024 [0.009, 0.039] — the task cost depends on the precision (user: the paper says so, 2026-09-25). Own heads at
@@ -47,10 +47,10 @@
 
 ## Context
 
-The previous submission's distillation section failed review for reasons DT-000 was built to
-remove: numbers that could not be traced, an identical rank order across every metric
-("written rather than measured"), gains only on metrics we invented, no generic attention-KD
-control, and the circularity objection — if the loss matches attention at the heads the loss
+DT-000 and DT-001 exist to meet five requirements that the earlier draft's distillation section
+did not: numbers that can be traced, rank orders measured per metric,
+metrics with established parents rather than only ones we invented, a generic attention-KD
+control, and an answer to the circularity objection — if the loss matches attention at the heads the loss
 was built from, a metric on those heads proves nothing. DT-000 answered the first four (run IDs
 and dumped configs behind every number, pre-registered metrics with established parents, three
 seeds on the decisive comparison, the feature-KD row, and — new since this plan was first

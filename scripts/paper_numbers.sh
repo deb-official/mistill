@@ -17,7 +17,7 @@
 #       --out ~/research/drafts/stamp/figures/fig_$f.pdf; done
 # (numbers.json -- every number with its statistic and source -- and paper_numbers.log stay in ~/paper_numbers_out.)
 # The paper \inputs every tab_*.tex (main text: tab_faithfulness_main, tab_main, tab_mech_main = Tables 1-3; the appendix:
-# the rest) and main_iclr.tex numbers.tex; fig_ablation.py / fig_curve.py draw Figures 2, 5 and 6 from fig_data.json into
+# the rest) and, from its main file, numbers.tex; fig_ablation.py / fig_curve.py draw Figures 2, 5 and 6 from fig_data.json into
 # stamp/figures/.
 set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"

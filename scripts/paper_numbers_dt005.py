@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""The paper's numbers for the DT-005 cross-task screen (ICLR 2027 discussion revision): the structural first-mention
+r"""The paper's numbers for the DT-005 cross-task screen (revision): the structural first-mention
 characterization of the teacher on EURLEX57K and BigCodeBench (development batch b1 and the fresh `conf` inputs), the
 earlier-naming read-back controls, native task performance, the r1 extraction audits, the Wikipedia coverage sentence, and the
 locked programming distillation pilot (PILOT_RESULT.json). Called by paper_numbers.main() after paper_numbers_rebuttal; never run

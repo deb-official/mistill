@@ -80,11 +80,11 @@
 HD-001 is complete: global per-phase head sets with causal standing (`head_sets_contrast.json`,
 top-40 operating point), a prose-time chapter set (`head_sets_locus.json`), and read-side
 targets (region readers' mass on the emitted chapter's inventory lines; contrastive heads' mass on
-the near-miss). The paper's distillation half now has to be rebuilt on that instrument, and the
-previous submission's distillation section is what sank it: untraceable numbers, an identical
-rank order across 8 metrics × 6 methods (reviewer: "written rather than measured"), +0.01 LAS
-against the best baseline, gains only on metrics we invented, no generic attention-KD control,
-and cross-family students with no stated tokenizer alignment.
+the near-miss). The paper's distillation half now has to be rebuilt on that instrument, to a standard the
+earlier draft's distillation section did not meet: numbers traceable to runs, rank orders
+measured per metric, the comparison with the best baseline made over seeds with intervals,
+metrics with established parents rather than only ones we invented, a generic attention-KD control,
+and a stated tokenizer alignment for cross-family students.
 
 Before implementing mechanistic distillation, settle (1) two student models, one cross-family
 and one smaller Qwen; (2) the baselines — the paper's four if their code can be obtained, else

@@ -2,7 +2,7 @@
 
 # Generality of MISTILL — a public multi-hop QA task, the evidence-pair test and a calibrated causal operator: setup, design, comparators, metrics
 
-> **Status (2026-10-27 00:39 ET): Stages 5–9 done — the author approved the staged diff on 2026-10-27 and it is merged (stamp `main` 0b3ad5a, tag `iclr2027-discussion-20261027`; release re-synced, presubmit 25 / 3 / 0); Stage 10 closed 00:49 ET, final two-sided audit 54 / 54. CAMPAIGN CLOSED.** The fixed sequence, read against the lock: recovery transfer
+> **Status (2026-10-27 00:39 ET): Stages 5–9 done — the author approved the staged diff on 2026-10-27 and it is merged (stamp `main` 0b3ad5a; release re-synced, presubmit 25 / 3 / 0); Stage 10 closed 00:49 ET, final two-sided audit 54 / 54. CAMPAIGN CLOSED.** The fixed sequence, read against the lock: recovery transfer
 > not detected (−0.002 [−0.025, +0.019], bounded within ±0.03; the matched random pool recovers more), the native task held (−0.002 [−0.011,
 > +0.007]), behaviour unresolved (+0.026 [−0.013, +0.050]), the causal operator INCONCLUSIVE on the teacher → no student causal run. §5.5–§5.6
 > carry the results with both counts and intervals; §6 holds the author's scope framing and the merged Limitations wording. > MuSiQue training questions found a clear answer-emission event (the final answer line's P2: 24 / 25 valid in the author's audit; necessity

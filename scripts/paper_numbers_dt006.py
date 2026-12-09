@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""The paper's numbers for DT-006's zero-shot transfer of the installed mechanism (ICLR 2027 discussion revision): the locked
+r"""The paper's numbers for DT-006's zero-shot transfer of the installed mechanism (revision): the locked
 MIMIC-trained students, evaluated without further training, on CodiEsp-D (Spanish clinical case reports: the development batch b1
 and the 100 fresh `conf` documents), on the organisers' English machine translation of `conf`, for the SmolLM3-3B students on the
 same batches, and for the clinical Qwen3-4B students at MuSiQue-Ans answer events. Called by paper_numbers.main() after

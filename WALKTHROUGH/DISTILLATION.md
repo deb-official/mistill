@@ -3,8 +3,8 @@
 # MISTILL — distilling the two-phase mechanism: setup, baselines, metrics
 
 > **Status (final, 2026-09-26): closed — DT-000 and DT-001 are complete and measured, including DT-001's ablations
-> (§5.8) and its precision control (§5.9), and this document is the account the submitted paper (ICLR 2027,
-> 2026-09-26) was written from.** §5.1 has the retriever bake-off and the HD-002 comparison; §5.2 the students and
+> (§5.8) and its precision control (§5.9), and this document is the account the paper submitted for review on
+> 2026-09-26 was written from.** §5.1 has the retriever bake-off and the HD-002 comparison; §5.2 the students and
 > decoding protocol; **§5.3 the main table** (base, vanilla, **Mech**, DistiLLM-2, OPD, feature-KD, GOLD); **§5.4 M4
 > causal recovery on every arm's own heads at 150 test notes, with the RandHeads / RandPos controls**; **§5.5 M2 / M3
 > / M5 on the same notes**; §5.6 MISTILL's selection stage on val; §5.7 the learning curve and the extra tier-1 cells;
@@ -37,8 +37,8 @@ sufficiency on every note), that for the mentions decided in the reasoning a mid
 emission top-8 makes the decision in prose a few tokens before the letter, and that contrastive (near-miss)
 refinement is carried by its own set.
 This half asks whether those mechanisms can be **distilled** into smaller students better than
-generic distillation does — and it has to do so in a way that survives the objections the
-previous submission drew: numbers traceable to runs, real seeds and intervals, external metrics,
+generic distillation does — and it has to do so to a standard the
+earlier draft did not meet: numbers traceable to runs, real seeds and intervals, external metrics,
 generic attention/representation-KD controls, and a stated tokenizer-alignment procedure for
 cross-family students.
 

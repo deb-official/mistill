@@ -47,9 +47,9 @@ One name per object; `PLAN/CHARACTERIZATION.md` carries the same block.
   window**, the 8 tokens before a P1 event.
 - **necessity** — share of the clean margin destroyed (§6.3); **locus necessity** — share of the forced margin
   destroyed (§7.5); **knock-in** (sufficiency by denoising) and **recovery** as in §4.3.
-- **near-miss loop-back** — L30H11's attention to N (§7.4); not the NeurIPS draft's QK term `Sim_S − Sim_N`
+- **near-miss loop-back** — L30H11's attention to N (§7.4); not the earlier draft's QK term `Sim_S − Sim_N`
   (retired, §7.3).
-- **the NeurIPS draft** — the previous submission; "the paper" is the ICLR paper these documents feed.
+- **the earlier draft** — an earlier version of the paper; "the paper" is the version these documents feed.
 
 ---
 
@@ -135,7 +135,7 @@ under five hours of wall time on two to seven lanes.
 
 ## 2. Why the anchor-cosine instrument was retired (disclosure for App. B)
 
-The NeurIPS draft's Phase-1 score, `CoarseScore(h) = E_q[ κ(α^h_q) · cos(Δ^h(q), c_anchor) ]`, asks
+The earlier draft's Phase-1 score, `CoarseScore(h) = E_q[ κ(α^h_q) · cos(Δ^h(q), c_anchor) ]`, asks
 whether a head's write into the residual stream *points toward a direction we chose*. Four
 runs (CS-001 → CS-004, LOGBOOK §6) established, with controls:
 
@@ -153,7 +153,7 @@ runs (CS-001 → CS-004, LOGBOOK §6) established, with controls:
   **128 and 364** of 1,600. The recurrence was real as a correlation and was about something
   other than the decision.
 
-The replacement was already in the NeurIPS draft: its Phase-2 score contains `Δ^h(q) · ∂margin/∂h_final(q)`
+The replacement was already in the earlier draft: its Phase-2 score contains `Δ^h(q) · ∂margin/∂h_final(q)`
 — a head's first-order *causal effect on the model's own logit margin*. HD-001 makes that the
 instrument for both phases, grounds the margins at the token level where they are mechanical,
 and validates every set by intervention. The numbers above are the disclosure the paper needs
@@ -173,13 +173,13 @@ lift (§7.4) are the inventory lines sharing the emitted letter. Letters map imp
 chapters (A–B, S–T and V–Y each form one chapter; D and H are each split across two); where a true ICD-10-CM chapter
 is meant (§1's "21 of the 22"), it is named as such.
 
-That gives the two phases the NeurIPS draft argued for a concrete, mechanical footing:
+That gives the two phases the earlier draft argued for a concrete, mechanical footing:
 
 | event | the decision | position *q* | target | competitors | count over 100 traces |
 |---|---|---|---|---|---|
 | **P1** (Phase 1, coarse) | which *chapter* (first letter) — i.e. which region of the label space | the input token whose *output* is the letter | the emitted letter | the other chapter letters in the inventory (same spacing variant) | **2,064** (96.9% of 2,131 first mentions; 67 excluded for tokenisation) |
 | **P2** (Phase 2, refine) | which category / subcode *within the prefix so far* | the input token whose output is the character | the emitted character | characters that continue the prefix to some *other* inventory code (skipped when none) | **7,688** (4,587 in the faithfulness pass: ≤ 50 per note, seeded) |
-| **P2C** (Phase 2, contrastive) | same, at the character where the code diverges from a **sibling the trace named earlier** (`N18.9` after `N18.1` — the NeurIPS draft's near-miss) | that character's position | the emitted character | the sibling's character | **3,855** (2,208 with earlier mentions of the code itself; 1,959 in the faithfulness pass: ≤ 40 per note; 92 notes have any) |
+| **P2C** (Phase 2, contrastive) | same, at the character where the code diverges from a **sibling the trace named earlier** (`N18.9` after `N18.1` — the earlier draft's near-miss) | that character's position | the emitted character | the sibling's character | **3,855** (2,208 with earlier mentions of the code itself; 1,959 in the faithfulness pass: ≤ 40 per note; 92 notes have any) |
 | **NULL** (calibration) | no decision | 20 prose positions per trace, ≥ 8 tokens from any code | a *random* chapter letter | the other letters | **2,000** |
 
 Contrastive events are capped at two per (code, sibling) pair — the first mention and the
@@ -206,7 +206,7 @@ the coarse decision itself. Positive = the model favours what it emitted; the en
 ### 4.1 Activation patching, and why we mean-ablate
 
 **In the literature.** Activation patching (Vig et al. 2020; the "causal tracing" of Meng et
-al. 2022; Heimersheim & Nanda 2024, which the NeurIPS draft cites) replaces one internal activation
+al. 2022; Heimersheim & Nanda 2024, which the earlier draft cites) replaces one internal activation
 with a substitute and reads the change in a downstream metric. It answers a causal question —
 *what does the model do without this component?* — rather than a correlational one about what
 the component's activation looks like. The substitute matters: zeroing puts the model far off
@@ -530,7 +530,7 @@ the shortlist (HD-002, whose sets the distillation used) the weights are spread 
 
 **In the literature.** Circuit-discovery work validates a proposed component set by
 *intervening on it* and measuring how much of the model's behaviour disappears (Wang et al.
-2022; Conmy et al. 2023). The NeurIPS draft's Phase-1 figure does this with cumulative bins of
+2022; Conmy et al. 2023). The earlier draft's Phase-1 figure does this with cumulative bins of
 top-ranked heads (Top 3, 8, 16, 40, 100) against random and low-ranked count-matched controls —
 on a metric (`Focus`, a cosine to `c_anchor`) that §2 showed is not well-formed. HD-001 runs
 the identical bin protocol on the model's own margin, **at every event of every note**, with
@@ -754,16 +754,16 @@ Of the 40 highest-importance chapter heads:
 | 24–31 | **24** | **53%** |
 | 32–39 | 14 | 45% |
 
-The NeurIPS draft reported Phase-1 heads in layers 1–6 of Llama-3.3-70B. For Qwen3-14B at the
+The earlier draft reported Phase-1 heads in layers 1–6 of Llama-3.3-70B. For Qwen3-14B at the
 emission token, **the region decision is executed mid-to-late.** At the prose locus (§7.5)
 the picture shifts one block earlier — the top-40 prose-time heads are 31 in layers 12–23
 (75% of the importance) and 9 in layers 24–31, still none in layers 0–11 — so the narrowing
 is a mid-layer computation and its transport a late one. The early-layer claim as stated is
 not supported for this model at either position.
 
-### 7.3 The NeurIPS draft's Phase-2 QK term (retired)
+### 7.3 The earlier draft's Phase-2 QK term (retired)
 
-The NeurIPS draft's RefineScore multiplies OV-helpfulness by a "loop-back" term — the head's query at
+The earlier draft's RefineScore multiplies OV-helpfulness by a "loop-back" term — the head's query at
 a refinement position against its keys at the earlier mentions of the code (S) minus those of the near-miss (N).
 Computed as written, at the 2,208 contrastive events with earlier mentions of the
 code: the term tops out at **0.02** and its top-20 is a flat block of layer-34/35 heads with
@@ -836,7 +836,7 @@ between its on-region share and its measured importance at that event:
    share — over an effective 23–44 block tokens, i.e. a few lines. L26H37 and L26H18 split
    between the region and the note, L24H1 between the region and the prose. All five are in layers 24–28; three
    (L26H36, L26H37, L26H18) are chapter-specific in §7.1 and L28H21 is shared, and not every mid-layer
-   chapter-specific head reads the region — L27H11 and L27H13 read the prose (reading 3). This is the NeurIPS draft's
+   chapter-specific head reads the region — L27H11 and L27H13 read the prose (reading 3). This is the earlier draft's
    "attend sharply to the relevant region", measured on heads with causal standing.
 2. *For the region readers, reading the region is what makes them matter.* Event by event,
    the more L26H36 reads the emitted chapter's lines, the larger its measured effect on that
@@ -880,7 +880,7 @@ The contrastive-specific head L30H11 puts a third of its attention on the earlie
 of the **near-miss** — nineteen times the random rate, above the random panel on 92/92 notes,
 and more than on the code's own earlier mentions on 91/92 — and its measured effect grows
 with that share (r = +0.30). L38H39, the other contrastive-specific head, does the same
-(0.14, sibling > own on every note). This is the NeurIPS draft's Phase-2 loop-back as a mechanism:
+(0.14, sibling > own on every note). This is the earlier draft's Phase-2 loop-back as a mechanism:
 the head re-reads the alternative it is ruling out. It also explains §7.3: the draft's QK
 term is `Sim_S − Sim_N` (earlier mentions of the code, S, minus those of the near-miss, N), and the head that
 actually loops back attends to N more than S, so the term as defined ranks it *negatively*. The read side says
@@ -1166,11 +1166,11 @@ student) for their global sets, then M2–M5 (`WALKTHROUGH/DISTILLATION.md` §5.
 
 ---
 
-## 10. From the NeurIPS draft to the new results (mapping for the disclosure appendix)
+## 10. From the earlier draft to the new results (mapping for the disclosure appendix)
 
 The draft's names appear only in the first two columns, which are retired; the third is what this document measured.
 
-| NeurIPS draft element | in the draft (retired) | now |
+| Earlier-draft element | in the draft (retired) | now |
 |---|---|---|
 | Phase-1 score (`eq:coarse_score`) | `κ · cos(Δ, c_anchor)` | decision-margin attribution with exact patching; `c_anchor` retired with its numbers disclosed (§2) |
 | patching metric (`Focus`) | cosine to `c_anchor` | the model's own chapter margin |
