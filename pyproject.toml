@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "mistill"
 # The release number. src/mistill/__init__.py keeps __version__ = "0.0.1": a pre-registration lock records its sha256
 # (PLAN/locks/integrity.json), so that file is not changed.
-version = "1.0.1"
+version = "1.0.2"
 description = "Code for 'Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces' (arXiv:2606.06840)"
 readme = "README.md"
 license = "Apache-2.0"

@@ -1,6 +1,19 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper."
 title: "MISTILL"
+abstract: >-
+  Code for "Characterize Then Distill: Mechanistic Reasoning in Large Output Spaces" (arXiv:2606.06840): causal
+  attention-head discovery in reasoning language models, and MISTILL, distillation that supervises where the student
+  attends at the teacher's decision tokens as well as what it writes. The repository holds the library, the experiment
+  scripts and job files, the pre-registered plans and their locks, the numbers pipeline and the tests; it holds no data.
+keywords:
+  - attention
+  - clinical NLP
+  - ICD coding
+  - knowledge distillation
+  - large language models
+  - mechanistic interpretability
+  - reasoning
 repository-code: "https://github.com/deb-official/mistill"
 url: "https://arxiv.org/abs/2606.06840"
 license: Apache-2.0
