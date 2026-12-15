@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """W3.1 4c: read the P2C audit labels against the mechanism cells.
 
-Joins audit_labels.csv (item_id,type,meaningful,notes; written by the credentialed author) with audit_key.jsonl
+Joins audit_labels.csv (item_id,type,meaningful,notes; for the paper's audit, assigned by an AI assistant: App. C)
+with audit_key.jsonl
 (internal: note, event, codes, strata) and reports
   * label shares, raw and population-weighted (each stratum weighted by its population / sampled count), with
     Clopper-Pearson 95% intervals;

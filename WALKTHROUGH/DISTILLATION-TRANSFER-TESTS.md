@@ -68,15 +68,15 @@ cluster and torn down after verified pulls. Three AICR nodes with uncorrectable-
 ## 2. What is tested (design)
 
 **A1 — evidence flip (as locked, memo A1 §1b).** For each approved case, four prompts that differ only in the controlled way: (1) the
-original note; (2) the *flipped* note — the credentialed author's minimal clinical edit of the evidence sentence(s) toward B (the generator's
-word substitution was rejected on development, 0 / 30, and replaced by authored flips before any confirmatory output existed; the evidence
-spans are the diff between the original and the authored note, frozen by hash before any generation); (3) an *irrelevant matched edit* of
-as many other-chapter clinical words as the author changed; (4) an *order control* with A and B swapped in the candidate list. One candidate
+original note; (2) the *flipped* note — a minimal clinical edit of the evidence sentence(s) toward B, drafted with generative-AI assistance and retained after the credentialed author's clinical review (the generator's
+word substitution was rejected on development, 0 / 30, and replaced by reviewed flips before any confirmatory output existed; the evidence
+spans are the diff between the original and the flipped note, frozen by hash before any generation); (3) an *irrelevant matched edit* of
+as many other-chapter clinical words as the flip changed; (4) an *order control* with A and B swapped in the candidate list. One candidate
 list per case is frozen before any condition is built. Expected directions, fixed before any model runs: A, B, A, A. Every arm generates
 N = 4 samples per prompt with the eval's decoding (temperature 0.6, top-p 0.95, top-k 20, 16,384 new tokens, YaRN ×2) and a sampling key
 shared across conditions (pairing, not determinism); a cap hit or unclosed reasoning is invalid, scored 0 and counted. Approval is the
 four-part rule per case (a valid exclusive pair; the edit supports B and no longer A; the rest coherent; the controls preserve the
-judgment), by the single credentialed author who also authored the flips — a disclosed limitation.
+judgment), by the single credentialed author who also reviewed the flips — a disclosed limitation.
 
 *Causal dependency (as run).* Under HF generation in the decode regime (the KeyMask applied at every forward from the last prompt token),
 each fixed checkpoint answers every accepted case in the original and flipped conditions clean, with the authored evidence's key positions
@@ -298,8 +298,9 @@ heads, under HF generation in the decode regime; L = (G_clean − G_target) − 
 
 **How the generator was settled (development only).** Two automatic flip generators were rejected by the author's four-part approval rule
 (0 / 30 twice: sibling-code pairs failed mutual exclusivity; word-substitution flips failed "evidence actually changes direction"), so the
-flipped condition became **author-reviewed** (memo A1 §1.1a item 6): scripts propose the case and the controls, the credentialed author
-writes the flipped note, frozen by hash before any generation. On the development notes 30 proposals → 20 authored → 19 approved.
+flipped condition became **author-reviewed** (memo A1 §1.1a item 6): scripts propose the case and the controls, the flipped note is drafted
+with generative-AI assistance and retained after the credentialed author's clinical review, frozen by hash before any generation. On the
+development notes 30 proposals → 20 flipped notes → 19 approved.
 
 **Pilot results (19 cases / 19 patients, N = 4; nothing claimed).**
 

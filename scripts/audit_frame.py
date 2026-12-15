@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """W3.1 / Stage 4a: the blinded sampling frame for the P2C audit (runs INSIDE the enclave; its output holds trace text
-and never leaves the DUA machine -- only the aggregate shares do).
+and is stored only on the DUA machine; only aggregate shares are reported. For the paper's audit the labels were assigned
+by an AI assistant that read this sheet; see App. C).
 
 Population: every P2C event with an earlier mention of its sibling (N_positions non-empty) in the Qwen-tokenizer
 event records of the 150 test notes (M6-<qwen cell>/<note>/events.jsonl; the records are the same for every Qwen cell
@@ -12,8 +13,8 @@ answer. A stratified random sample (--n, proportional allocation with a floor pe
                     decision, the two codes with their inventory descriptions, and empty label fields:
                     type {rejected alternative, enumeration/list, both endorsed, other}, clinically meaningful
                     contrast {yes, no, unsure}, notes.
-Labels are typed into audit_labels.csv (item_id,type,meaningful,notes) by the credentialed author; read_audit.py (4c)
-joins them with the key.
+Labels go into audit_labels.csv (item_id,type,meaningful,notes); for the paper's audit an AI assistant assigned them under
+the written rule and the author did not relabel them (App. C). read_audit.py (4c) joins them with the key.
 
   python scripts/audit_frame.py --traces artifacts/TR-008 --qwen-cell artifacts/M6-Qwen3-4B__base \
       --smol-cell artifacts/M6-SmolLM3-3B__base --tokenizer models/Qwen3-4B --inventory data/mimic4/dtk/inventory.json \
