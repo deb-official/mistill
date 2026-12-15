@@ -717,7 +717,7 @@ def run2(pn, A: Path, out: Path, T: dict, F: dict, evals, dt: dict, own, ctx: di
     # ================================================================== W3.1: the P2C audit
     sec = "P2C audit (W3.1 + S2-I; REBUTTAL/W3.1/audit_readout.json): what the earlier sibling mentions are, and the reads restricted by type"
     au = jload(REB / "W3.1/audit_readout.json")
-    src = "REBUTTAL/W3.1/audit_readout.json (audit_frame.py, read_audit.py; labels by the author)"
+    src = "REBUTTAL/W3.1/audit_readout.json (audit_frame.py, read_audit.py; labels by an AI assistant)"
     body = []
     if au:
         R.add(("Audit", "N"), au["n_labeled"], str(au["n_labeled"]), stat="labeled events (stratified sample)", src=src, section=sec)
