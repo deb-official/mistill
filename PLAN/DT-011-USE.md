@@ -1,0 +1,161 @@
+# DT-011-USE: can the student's own decision heads be used? Evidence localization and error flagging
+
+Status: **DRAFT pre-registration, 2026-12-15.** Written after the author's go (2026-12-15) and before any DT-011 code or output. It
+becomes binding when `$A/DT-011/USE/LOCK.json` is written, after the smoke and before any real output. Changes after the lock are
+amendments: dated, numbered, and made before the outputs they affect.
+
+## 1. Question
+
+Earlier campaigns measured what the students' own decision heads *attend to* (DT-007 B2 / E-B2: evidence lift on CodiEsp-X and
+MDACE). They never measured whether that attention can be *used*. DT-011-USE asks two things, both answerable from the existing
+checkpoints with no training:
+
+- **A. Evidence localization.** Ranking a note's 32-word windows by the pooled attention of a student's own heads at a code's
+  decision: does the ranking find the windows a human coder marked as that code's evidence better for MISTILL students than for
+  CoT-KD students, and better than random heads trained with the same terms?
+- **B. Error flagging.** Given the codes a student itself emits, do features of its own heads at each code's decision tell right
+  codes from wrong ones, beyond the model's own confidence, and more for MISTILL than for CoT-KD?
+
+A positive answer gives a use of the installed mechanism that a reader can see. A negative answer is reported as one.
+
+## 2. Part A: evidence localization (inference only, teacher-forced)
+
+1. **Corpora.**
+   - **MDACE (PRIMARY):** the DT-007 Stage E set `$D/data/mimic3/mdace/k`, 299 charts, gold = `evidence.json`. Read on the
+     teacher's MDACE traces `$A/DT-007/E/teacher/GEN-mdace`, as in E-B2.
+   - **CodiEsp-X test250 (secondary, replication):** the DT-007 B2 inputs and traces.
+2. **Unit.** An event of the window role, as in E-B2: the 8 trace positions before a P1 event whose code has ≥ 1 gold span
+   (`select_events` unchanged). Secondary roles are the P1 event position and P2C.
+3. **Windows and gold.**
+   - Windows = the adapter's note buckets (`task.build_buckets`, kind `note`; 32 words).
+   - A window is *gold* for an event if it overlaps a gold span of the event's code. This is the `gwin` set of DT-007, now kept
+     per window.
+   - Events whose note has a single window, or where every window is gold, are excluded (no ranking to score) and counted.
+4. **Score per window.** s_w = the pooled attention mass on the window's tokens, summed over the role's positions, for each pool:
+   - `own`: the arm's own in-domain ranking (PRIMARY), P1 pool for the window role;
+   - `random`;
+   - `sup`;
+   - `own_cx` (CodiEsp only);
+   - `teacher`: its prose-time locus pool.
+
+   Pools are built exactly as in DT-007 (`EH.build_pools`).
+5. **Baselines (model-free or per arm).**
+   - **BM25** (k1 1.2, b 0.75) between the code's own inventory description and each window. Tokens: lower-cased words of length
+     ≥ 2; document frequencies over the note's own windows. Computed where the data lives; only scores are stored.
+   - **Gradient × input:** |∇_x m · x| summed over each window's tokens, where m is the P1 margin of the event's chapter letter at
+     the event position. It is computed on the first P1 event of each evidenced code, for three models (untrained, bf16 MISTILL s0,
+     bf16 CoT-KD s0): one backward pass per event over a ~30k-token prompt is the cost. It is compared on the same events.
+   - **All-heads mean:** the uniform average over every head of every layer at the role's positions.
+   - **Uniform-random ranking:** the expected AP of a random order, analytic.
+6. **Metrics, per event.**
+   - **AP** (average precision of the gold windows in the s_w order; ties broken by window index).
+   - **R@3** = |gold ∩ top-3| / min(3, |gold|).
+   - Per input: the mean over its events.
+7. **Arms.**
+   - The 18 E-B2 models (Qwen3-4B): bf16 MISTILL s0–s2, bf16 CoT-KD s0–s2, fp32 CoT-KD s0–s2, fp32 MISTILL λ 0.01 s0–s2,
+     RandHeads pool0 λ 0.3 s0–s2 (fp32, matched selection), no-window s0, the untrained model, the teacher.
+   - Plus the four bf16 RandHeads runs (`mech_randheads_t1` s0, s1; `mech_randheads_pool0_t1` s1, s2), each with its own
+     in-domain head sets.
+   - SmolLM3-3B (secondary, only if its MDACE smoke passes the mapping check): bf16 MISTILL s0–s2, bf16 CoT-KD s0 (plus s1, s2 when
+     those runs exist), fp32 CoT-KD s1, the untrained model.
+8. **PRIMARY.** MDACE, `own` pool, window role, MAP: bf16 MISTILL − bf16 CoT-KD.
+   - Statistic: DT-007's `mean_contrast` (per input, the seed-averaged difference on the common support of the three seed pairs;
+     the mean with a 10,000-draw input bootstrap, seed 0; median; sign test).
+   - **Detected** = interval above 0.
+   - **MEANINGFUL** = detected AND point ≥ +0.05 AND bf16 MISTILL − bf16 RandHeads (the four runs averaged, per input) ≥ +0.02
+     with its interval above 0.
+9. **VALIDITY (reported first).** The teacher's locus pool must localize: teacher MAP − uniform-random expected AP, with the input
+   bootstrap interval above 0. If it fails, Part A is labelled "no target" and is not read as positive.
+10. **Secondaries (reported, decide nothing).**
+    - R@3 for the primary contrast.
+    - The fp32 pair (fp32 MISTILL λ 0.01 − fp32 CoT-KD).
+    - MISTILL − RandHeads, fp32 matched-selection pool.
+    - MISTILL − untrained.
+    - MISTILL − no-window s0 (the window term's share).
+    - The P1 event position and P2C roles.
+    - `sup` and `random` pools.
+    - MISTILL against BM25, gradient × input and all-heads mean (absolute MAP, each with its interval). This is the "would an
+      auditor use it" check: MISTILL more than 0.10 below the best non-attention baseline is reported as "not competitive".
+    - CodiEsp-X test250 replication of the primary.
+    - SmolLM3-3B: bf16 MISTILL − bf16 CoT-KD (one CoT-KD seed unless more exist; stated).
+
+## 3. Part B: error flagging (inference only, on the students' own outputs)
+
+1. **Data.**
+   - The 150 test notes (`data/mimic4/dtk`, test split).
+   - Each arm's own generations `$A/DT-001/eval/<arm>/generations/<ex>.txt`, read as a run (the `own_trace_run.py` layout).
+   - Gold from the manifest.
+2. **Unit.** Each distinct code in the arm's parsed final answer (`parse_answer` on its generation). Label y = 1 if the code is
+   gold. Notes with an invalid answer contribute no units (the count per arm is reported).
+3. **The code's decision.**
+   - The code's P1 event in the arm's own generation. The extractor emits P1 and P2 events only at a code's first mention
+     (`events.extract_events`), so this is the code's first mention, in the reasoning or the answer.
+   - A code with no P1 event (bad tokenization, or a letter without competitors) is not a unit; counted per arm.
+   - The model is teacher-forced on its own generation.
+4. **Features.** All from the arm's own `own` pool, at the window role (8 positions) and at the P1 position.
+   - **Head features (H):**
+     - mass on the code's own candidate line;
+     - mass on all candidate lines;
+     - mass on the note;
+     - the note-window distribution's normalized entropy and its max share;
+     - mass on the trace before the position.
+   - **Confidence features (C):** the P1 margin, the mean margin of the code's later characters (`margins.jsonl`'s definition at
+     these events), and the code's mean token log-probability.
+5. **Model.**
+   - Logistic regression (standardized, L2, C = 1) with note-grouped 5-fold cross-validation, repeated 10 times (seeds 0–9);
+     pooled out-of-fold AUROC.
+   - **Δ_arm** = AUROC(C + H) − AUROC(C).
+6. **PRIMARY.** Qwen3-4B bf16: Δ_MISTILL − Δ_CoT-KD.
+   - Each seed pair is fit separately; the contrast is the mean over the three pairs.
+   - Interval: 2,000 note-bootstrap draws (seed 0), refitting both models inside each draw.
+   - **Detected** = interval above 0.
+   - **MEANINGFUL** = detected AND Δ_MISTILL ≥ +0.03 with its own interval above 0 AND the contrast ≥ +0.02.
+7. **Secondaries.**
+   - Δ for every arm with an interval.
+   - AUROC(C) and AUROC(C + H) absolute.
+   - The fp32 pair.
+   - RandHeads (bf16, four runs).
+   - SmolLM3-3B (reported with its valid-answer counts; small n stated).
+   - Per-feature coefficients, descriptive.
+
+## 4. Readings, fixed now
+
+- **A MEANINGFUL:** the students' own heads localize coder-marked evidence better after MISTILL, and better than the same terms on
+  random heads. This is a usable payoff, stated with the deletion boundary (the decision does not depend on the evidence more;
+  DT-007 D1 / E-D1).
+- **A detected but not meaningful:** a direction, not a payoff.
+- **A not detected, or MISTILL ≈ RandHeads (within ±0.01):** the ranking adds no localization value. Reported.
+- **B MEANINGFUL:** the installed heads carry information about the student's own errors beyond its confidence. Otherwise reported
+  as a null.
+- Neither part changes any earlier result.
+
+## 5. Implementation, guard, lock
+
+- **Scripts:**
+  - `scripts/dt011/use_localize.py`: Part A. It imports DT-007's helpers unchanged and adds per-window masses, BM25,
+    gradient × input and the all-heads pool.
+  - `scripts/dt011/use_flag.py`: Part B features.
+  - `scripts/dt011/use_read.py`: both readers, with the MDACE / CodiEsp / test labels.
+  - `scripts/dt011/use.sbatch`, `scripts/dt011/lock_use.sh`.
+  - `tests/test_dt011_use.py`: AP / R@3 / BM25 / the contrast on synthetic inputs.
+- **Outputs:** numbers and code strings only; no note text is printed or stored.
+- **Smoke:** into `$A/DT-011/USE_smoke` (never read). `LOCK.json` (code, every input, this file's hash) is written after the smoke
+  and before any real output. Every real pass checks the lock. No result file is ever overwritten.
+- **Hardware:** AICR RTX PRO 6000 (inference). The gradient pass needs one backward over a ~30k-token prompt: B200 if it does not fit.
+- **Cost estimate:** Part A ≈ 40–60 GPU-h (27 models × MDACE + CodiEsp; gradient passes the larger share); Part B ≈ 20–30 GPU-h;
+  total ≈ 60–90 GPU-h. Measured on the smoke.
+
+## 6. Run log
+
+- 2026-12-15: draft written after the author's go; nothing has run.
+- 2026-12-15 ≈ 18:35 UTC: smoke on a Lambda H100 (`USE_smoke`, never read as a result). Part A ran on 2 MDACE inputs and one arm (bf16
+  MISTILL s0), with `--all-heads --grad`: ≈ 22 s per input, peak 20.6 GB. Part B ran on 3 test notes, ≈ 2 s per note. Both readers were
+  run on copies of the smoke files to check the code path. What was seen: one arm's levels on 2 inputs; no contrast between arms. Changes
+  from the smoke: none to the design; gradient checkpointing was added to the gradient pass, a memory fix.
+- 2026-12-15: hardware for the real run.
+  - The AICR RTX / B200 queues give no start estimate, so the run goes to Lambda (the author's standing go).
+  - Students: 8× A100 40 GB, eight lanes. Teacher: the H100.
+  - Results are pulled back to AICR `$A/DT-011/USE` and verified by file count and bytes; the boxes are then torn down.
+- 2026-12-15: §2 item 7 clarified. The fp32 CoT-KD checkpoints and their test generations are under `DT-000` (`runs/`, `eval/`). The four
+  bf16 RandHeads runs have no CodiEsp ranking, so they enter the MDACE cells only.
+
