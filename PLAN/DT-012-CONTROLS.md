@@ -134,4 +134,4 @@ it enters the paper.
   - `--teacher` is read only by the feature-KD and DistiLLM-2 arms; the KL targets are precomputed, so the boxes hold the teacher's
     tokenizer files only.
 - 2026-12-15 ≈ 20:10 UTC: boxes A (129.80.79.249) and B (147.224.177.179) launched. Code = `git archive` of the public clone's local
-  branch `dt011-dt012` at 2371294 (not pushed).
+  branch `dt011-dt012` (not pushed); the commit each box runs is in its `SOURCE_REV` and its lock.
