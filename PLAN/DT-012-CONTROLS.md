@@ -106,15 +106,32 @@ it enters the paper.
 
 ## 7. Hardware, order, budget
 
-- AICR's queues are saturated, so the cells run on Lambda boxes (the author's standing go, 2026-12-15).
-  - bf16 SmolLM3-3B cells: one 80 GB GPU (38 GiB measured).
-  - fp32 cells: two 80 GB GPUs (`--student-devices 2`).
-  - Chains: 3 lanes on one 80 GB GPU.
-  - Evaluations: vLLM, on the box.
+- AICR's queues are saturated, so the cells run on Lambda boxes (the author's standing go, 2026-12-15). Two 8× A100-SXM4-80GB boxes
+  (AMD EPYC 7J13, 240 CPUs each); no H100 node had capacity at launch.
+  - Box A, the λ grid (Part P): four fp32 SmolLM3-3B MISTILL cells, two GPUs each (`--student-devices 2`; fp32 SmolLM3-3B vanilla peaked
+    at 66.7 GiB on one card, and MISTILL adds the capture). Each cell's val evaluation follows its training. Then λ* seeds 1 and 2, the
+    winner's test evaluation and the three chains.
+  - Box B, one GPU per cell: fp32 SmolLM3-3B CoT-KD s2; bf16 SmolLM3-3B CoT-KD s1 and s2 (38 GiB measured for bf16 MISTILL); Qwen3-4B
+    interaction-only s1 and s2 (Qwen3-4B bf16 two-phase arms measured 50–64 GiB on 80 GB H100s); SmolLM3-3B interaction-only s0–s2.
+    Each cell runs its test evaluation, then its chain.
+  - Chains: 3 lanes on one 80 GB GPU. Evaluations: vLLM 0.29 (`requirements.lock.opd.cu129.txt`), on the box, with `ninja` on the
+    PATH. A log line "falling back to HF generate" fails the evaluation (playbook rules 43, 65).
+- **Hardware is a disclosed difference.** The reference cells trained and evaluated on H100, B200 and RTX PRO 6000 cards. Every
+  comparison in §2–§4 pairs a new cell with references, so the paper reports the hardware per cell. vLLM's decoding can differ across
+  cards; the own-heads reads (HF, teacher-forced) carry the primaries.
+- **Config audit (before any read):** each new cell's dumped `config.json` is diffed against its reference cell's (named in
+  `scripts/dt012/box_cell.sh`). Only the seed, λ, precision, terms and the machine paths may differ (playbook rule 41).
 - Every artifact is pulled back to AICR and verified by count and bytes; boxes are torn down after.
 - **Order:** P's grid, S and I first (no new code). T after its builders and their smoke.
-- **Estimate:** ≈ 25–30 training cells, plus chains and evaluations, ≈ 300–400 GPU-h on H100-class GPUs.
+- **Estimate:** 14 training cells in Parts P, S and I; Part T adds ≈ 12. At A100 speed this is ≈ 2× the H100 time: ≈ 20–30 h of wall
+  time per box for P, S and I.
 
 ## 8. Run log
 
-- 2026-12-15: draft written; nothing has run.
+- 2026-12-15: draft written. Recipe check against the dumped configs:
+  - SmolLM3-3B fp32 CoT-KD s0 / s1 lack `--thinking`. DT-001 recorded on 2026-09-24 that the flag is nominal for this student (the
+    rendered prompt is byte-identical), so s2 is trained as s1 was.
+  - `--teacher` is read only by the feature-KD and DistiLLM-2 arms; the KL targets are precomputed, so the boxes hold the teacher's
+    tokenizer files only.
+- 2026-12-15 ≈ 20:10 UTC: boxes A (129.80.79.249) and B (147.224.177.179) launched. Code = `git archive` of the public clone's local
+  branch `dt011-dt012` at 2371294 (not pushed).
