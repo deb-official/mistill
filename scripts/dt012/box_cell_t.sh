@@ -22,6 +22,7 @@
 # ST: SmolLM3-3B | Qwen3-4B.  PREC: bf16 (--bf16-params, one GPU) | fp32 (fp32 master weights; GPUS names two cards).
 # LAM: lambda_P1 = lambda_P2 = the matched MISTILL arm's; REF names that arm, and its dumped config.json must carry the same
 #   lambda, terms and precision (checked before training; a mismatch stops the cell).
+# OUT_ROOT_T: the artifacts dir of the run (default DT-001; the step-5 training smokes use DT-012/smoke_train, PLAN §5 item 5).
 # EVAL: test (the 150 test notes into eval/<run>) | none.  LM: the RandHeads-L pool's name (default lm0 = pool seed 0).
 # LANES: the chain's note shards on the one GPU (default 3, as the reference cells; a sharding of the same notes, results
 #   unchanged; 6 on a 180 GB B200).
@@ -62,7 +63,7 @@ TAG="t${VARIANT}"; [ "$VARIANT" = randl ] && TAG="randl_${LM}"
 RUN="${ST}__mech_${TAG}_${PREC}_l${LAM}__s${SEED}"
 NDEV=$(echo "$GPUS" | tr ',' '\n' | wc -l); G0=${GPUS%%,*}
 [ "$PREC" = fp32 ] && [ "$NDEV" -lt 2 ] && refuse "fp32 needs two GPUs (GPUS=$GPUS)"
-R="$D/artifacts/DT-001/runs/$RUN"
+OR="${OUT_ROOT_T:-DT-001}"; R="$D/artifacts/$OR/runs/$RUN"
 # the inputs: the full set (DT-009's rule: no partial set trains a student), its config, the guard's verdict
 n_tgt=$(ls "$MECH_TGT"/*.mech.pt 2>/dev/null | wc -l)
 [ "$n_tgt" -eq 493 ] || refuse "$n_tgt of 493 targets in $MECH_TGT"
@@ -87,7 +88,7 @@ PROBE=""; [ "$PE" -gt 0 ] && PROBE="--probe-every $PE"
 echo "[$(stamp)] $RUN variant $VARIANT, $ST $PREC, lambda $LAM (= $REF), seed $SEED on GPUs $GPUS ($(nvidia-smi --query-gpu=name --format=csv,noheader -i "$G0")); targets $MECH_TGT ($n_tgt); source $(cat SOURCE_REV 2>/dev/null)"
 if [ ! -f "$R/done" ]; then
   lock_ok
-  env CUDA_VISIBLE_DEVICES="$GPUS" OUT_ROOT=DT-001 RUN_NAME="$RUN" STUDENT="$ST" ARM=mech SEED="$SEED" THINKING=1 KL_MODE=$KL YARN_FACTOR=$YF LIMIT="" \
+  env CUDA_VISIBLE_DEVICES="$GPUS" OUT_ROOT="$OR" RUN_NAME="$RUN" STUDENT="$ST" ARM=mech SEED="$SEED" THINKING=1 KL_MODE=$KL YARN_FACTOR=$YF LIMIT="" \
       MECH_TARGETS="$MECH_TGT" STUDENT_HEAD_SETS="$D/artifacts/HD-S-$ST/head_sets_contrast.json" \
       EPOCHS=2 GLOBAL_BATCH=8 ${BF:+BF16_PARAMS=1} STOP_AFTER=0 STUDENT_DEVICES="$NDEV" \
       EXTRA_ARGS="--terms attn,inter $MISTILL_ARGS --lambda-p1 $LAM --lambda-p2 $LAM $PROBE $HEADS" \
