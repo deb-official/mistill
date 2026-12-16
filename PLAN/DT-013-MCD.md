@@ -248,6 +248,12 @@ non-inferiority means the lower 95% bound of the per-note bootstrap of micro-F1 
   - **Disclosed remark (the size of the term).** At α = 10⁵ the circuit term's share of the layer-0 gradient norm is 0.15 % in arm 1,
     0.10 % in arm 3 and 2.3 % in arm 2 (smoke, §6.1); the lenmatched cell raises arm 1's by about the n_trace / 500 factor. Arms 1 and 3
     may therefore read as their references; that is reported as a property of MCD at our sequence lengths, not as a failed run.
+  - **Disclosed remark (hardware; amendment 1, 2026-12-16, before any stage-2 output).** The six training cells run on Lambda
+    A100-SXM4-80GB GPUs (one cell per GPU), not on AICR B200s: the b200-batch queue had not started them an hour after stage 1 finished
+    (routing rule: wait > 45 min → Lambda). Stage 1 ran on AICR B200s and is copied unchanged. The references' training hardware is
+    not the same either (`vanilla_bf16__s0` on AICR, `mech__s0` on Explorer H200); recipe, precision (bf16 parameters), seeds and data
+    are identical and audited per cell (§5.5), so the departure is in kernels and floating-point order only. Evaluations and chains run
+    on AICR as planned.
 
 ### 5.4 Arm 3 (MISTILL + MCD)
 
@@ -374,6 +380,8 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
   on scratch (resubmits itself at the wall), the finished run dir copied to `artifacts/DT-001/runs/<run>`, then its test evaluation and
   own-heads chain submitted.
 - `scripts/dt013/lock_dt013.sh`: the lock (DT-012's pattern, `scripts/dt007/lock.py`). `scripts/dt013/config_diff.py`: the audit (§5.5).
+- `scripts/dt013/lambda_cell.sh`, `scripts/dt013/lambda_pullback.sh`: the cells on Lambda boxes and their verified pull-back to AICR
+  (amendment 1).
 - `scripts/dt013/smoke_pick.py`: the smoke's note choice among trainable notes.
 - `tests/test_dt013_mcd.py` (CPU, tiny random-init Qwen3 models, 17 tests) checks:
   - the vendored hashes;
@@ -400,3 +408,8 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
   `artifacts/DT-001/runs/<run>`, except the weights: /work was 94 % full (69 GB free), so `final/` and stage 1
   (`artifacts/DT-013/mcd_stage1`) stay on scratch behind symlinks and must be copied to /work or touched within 30 days. Test evaluations on rtx-devel, as the reference cells' (vLLM on a B200 falls back to HF generate,
   `slurm/vllm_env.sh`); own-heads chains (STAGES "hds m4", LANES 3) on b200-batch. Job ids in the code repo's run notes.
+- 2026-12-16, amendment 1: AICR stage 1 done (jobs 2208020 / 2208021, 493 notes each side); the stage-2 jobs had not started an hour
+  later, so the six training cells moved to Lambda A100-80GB GPUs (`scripts/dt013/lambda_cell.sh`, each box in its own tree
+  `~/dt013/mistill` with a box lock written by `lock_dt013.sh`; Qwen3-14B staged as config + tokenizer only, which is all stage 2
+  reads of it). Finished run dirs come back to AICR verified by sha256 (`scripts/dt013/lambda_pullback.sh`), which then submits the
+  evaluations and chains as above. The matching AICR jobs are cancelled once the Lambda cells are verified training.
