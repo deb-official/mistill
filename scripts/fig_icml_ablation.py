@@ -3,8 +3,8 @@
 
 Reads the "ablation" key of fig_data.json (scripts/paper_numbers.py; the DT-008/009 control cells from
 paper_numbers_dt009.py) and draws one dot per seed, a tick at the mean, the CoT-KD references as vertical lines and the
-random-40-heads floor as a band. A row whose arm was never run on a student prints "not run" in that panel; a row with no
-data on either student is dropped unless --show-pending (then its cells print "pending").
+random-40-heads floor as a band. A row whose arm was never run on a student prints "not run" in that panel, and a cell
+of a planned arm without data yet prints "pending"; a row with no data on either student is dropped unless --show-pending.
 
     python scripts/fig_icml_ablation.py --data <stamp>/sections/generated/fig_data.json --out <stamp>/figures/fig_icml_ablation.pdf
 
@@ -96,12 +96,12 @@ def visible(data, smol_fp32_arm, show_pending):
 
 
 def layout(rows):
-    """y of each row and of each group header: a header takes its own 0.8-high line above its group."""
+    """y of each row and of each group header: a header takes its own 0.95-high line above its group."""
     ys, heads, y, prev = [], [], 0.0, None
     for r in rows:
         if r.group != prev:
             heads.append((y, r.group))
-            y += 0.8
+            y += 0.95
             prev = r.group
         ys.append(y)
         y += 1.0
@@ -140,9 +140,9 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
     rows_by = visible(data, smol_fp32_arm, show_pending)
     labels = rows_by[STUDENTS[0]]
     ys, heads, ymax = layout(labels)
-    height = 0.155 * ymax + 0.75
+    height = 0.155 * ymax + 0.81
     fig, axes = plt.subplots(1, 2, figsize=(6.75, height), squeeze=False)
-    fig.subplots_adjust(left=0.265, right=0.992, bottom=0.5 / height, top=1 - 0.27 / height, wspace=0.08)
+    fig.subplots_adjust(left=0.265, right=0.992, bottom=0.56 / height, top=1 - 0.27 / height, wspace=0.08)
     any_full = False
 
     for col, student in enumerate(STUDENTS):
@@ -167,7 +167,7 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
                 if student not in row.students:
                     ax.text(lo + 0.008 * (hi - lo), y, "not run", ha="left", va="center", fontsize=6.0,
                             color=MUTED, zorder=5)
-                elif show_pending:
+                else:                     # planned here; the row is shown because the other student has data
                     ax.text(lo + 0.008 * (hi - lo), y, "pending", ha="left", va="center", fontsize=6.0,
                             color=MUTED, style="italic", zorder=5)
                 continue
