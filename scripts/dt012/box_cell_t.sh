@@ -30,7 +30,7 @@
 set -uo pipefail
 D="${DT012T_ROOT:-$HOME/dt012t/mistill}"; cd "$D/repo" || exit 2
 export MISTILL_DURABLE="$D" MISTILL_ROOT="$D" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME="$D/hf_home" TOKENIZERS_PARALLELISM=false \
-       PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+       PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH="$D/repo/src:$D/repo/scripts${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p "$D/hf_home" "$D/slurmlogs"
 VARIANT="${VARIANT:?}" ST="${ST:?}" PREC="${PREC:?}" LAM="${LAM:?}" SEED="${SEED:?}" GPUS="${GPUS:?}" REF="${REF:?}"
 EVAL="${EVAL:-test}" CHAIN="${CHAIN:-1}" LM="${LM:-lm0}"

@@ -7,7 +7,7 @@
 set -euo pipefail
 D="${DT012T_ROOT:-$HOME/dt012t/mistill}"; A=$D/artifacts; T=$A/DT-012
 cd "$D/repo"; source "$D/envs/mistill/bin/activate"
-CODE=$(ls scripts/dt012/box_cell_t.sh scripts/dt012/box_queue_t.sh scripts/dt012/t_build.sh scripts/dt012/build_t_targets.py scripts/dt012/t_teacher_pass.py \
+CODE=$(ls scripts/dt012/box_cell_t.sh scripts/dt012/box_queue_t.sh scripts/dt012/lambda_pullback_t.sh scripts/dt012/t_build.sh scripts/dt012/build_t_targets.py scripts/dt012/t_teacher_pass.py \
   scripts/dt007/lock.py scripts/dt009/target_divergence.py scripts/dt009/splice_kept.py scripts/precompute_targets.py \
   scripts/train_student.py scripts/eval_student.py scripts/eval_mechanism.py scripts/vllm_generate.py scripts/las_simulator.py \
   scripts/attribute_heads.py slurm/*.sh slurm/*.sbatch src/mistill/*.py src/mistill/tasks/*.py tests/test_dt012_t.py PLAN/DT-012-T.md PLAN/DT-012-AMENDMENTS.md)
