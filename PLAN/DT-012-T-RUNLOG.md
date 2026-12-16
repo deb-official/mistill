@@ -40,3 +40,10 @@ utilisation mostly 0 %, ≈ 5–7 cores per process), so the 36 cells run as 24 
   per cell: sha256-verified copy to scratch, run dir to `/work/.../artifacts/DT-001/runs/<run>` with `final` → scratch, then the
   test evaluation (rtx-devel ×2) and the chain (b200-batch). Scratch purges at 30 days by mtime: the weights pulled on day d
   must be copied to /work or touched before d + 30 (first pulls ≈ 2026-12-17 → by 2027-01-15).
+- Step 5 of the 24 packed cells (3 per B200): elapsed SmolLM3-3B 1,070–1,166 s, Qwen3-4B 1,485–1,609 s (≈ 1.6× a cell alone; ≈ 1.9×
+  the throughput of one cell per card); peak 38.4–39.2 / 50.3–51.5 GiB per cell, ≤ 159 GB per card; load ≈ 263 on 208 cores.
+  Seed-0 CE / KL equal the references' step 5 within 0.003 for every variant.
+- B200 pace: alone ≈ 137 s/step (SmolLM3-3B) and ≈ 192 s/step (Qwen3-4B) (step-5 elapsed / 5, start-up included); packed ≈ 220 and
+  ≈ 310 s/step. 124 steps per cell: seeds 0–1 finish ≈ 02:30 UTC (SmolLM3-3B) and ≈ 05:40 UTC (Qwen3-4B) on 2026-12-17; seed 2
+  starts as SmolLM3-3B workers free and finishes ≈ 08:30–12:00 UTC 2026-12-17. Projected box time ≈ 19 h from launch
+  (≈ $1,150–1,250 at $61.52/h), plus the last pull-back.
