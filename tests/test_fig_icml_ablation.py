@@ -119,5 +119,5 @@ def test_rendered_layout_has_no_text_or_dot_overlap():
 def test_not_run_cells_only_where_an_arm_is_not_planned():
     rows = fig2.rows_for("Qwen3-4B")
     assert all("Qwen3-4B" not in r.students for r in rows if r.group == "which teacher heads")
-    assert all(set(r.students) == set(fig2.STUDENTS) for r in rows if r.group != "which teacher heads")
+    assert all(set(r.students) == set(fig2.STUDENTS) for r in rows if r.group != "which teacher heads" and r.arms != ("mech_uniform_t1",))
 

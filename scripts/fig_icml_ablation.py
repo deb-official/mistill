@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 # palette: categorical slots 1-2 of the reference palette (CVD-safe as a pair), plus neutral inks
 MISTILL_C, VANILLA_C = "#2a78d6", "#eb6834"
@@ -59,9 +61,11 @@ def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.01")
         RowSpec("references", "untrained", base=True),
         RowSpec("references", "CoT-KD (fp32)", ("vanilla",)),
         RowSpec("references", "CoT-KD (bf16)", ("vanilla_bf16",)),
+        RowSpec("references", "Feature-KD", ("feature_kd",)),
         RowSpec("MISTILL", "MISTILL (bf16)", ("mech",)),
         RowSpec("MISTILL", "MISTILL (fp32)", (fp32,)),
         RowSpec("where", "random positions", ("mech_randpos_t1",)),
+        RowSpec("where", "random positions and heads", ("mech_randboth_t1",)),
         RowSpec("which teacher heads", "all heads of the ranked layers", ("mech_tuniA_t1", "mech_tuni_t1"), SMOL),
         RowSpec("which teacher heads", "40 random teacher heads",
                 ("mech_trand0A_t1", "mech_trand1A_t1", "mech_trand0_t1", "mech_trand1_t1"), SMOL),
@@ -69,9 +73,11 @@ def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.01")
         RowSpec("which teacher heads", "shuffled teacher target", (T_SHUFFLE,), SMOL),
         RowSpec("which teacher heads", "attention-chosen teacher heads", (T_ATTN,), SMOL),
         RowSpec("which teacher heads", "equal head weights", (T_EQUAL,), SMOL),
-        RowSpec("which student heads", "40 random student heads",
+        RowSpec("which supervised heads", "40 random heads",
                 ("mech_randheads_t1", "mech_randheads_pool0_t1")),
-        RowSpec("which student heads", "… from the ranked layers", (RANDHEADS_L,)),
+        RowSpec("which supervised heads", "… from the ranked layers", (RANDHEADS_L,)),
+        RowSpec("which supervised heads", "bottom-40 (most negative)", ("mech_bottom_t1",)),
+        RowSpec("which supervised heads", "all pool-layer heads, unranked", ("mech_uniform_t1",), ("Qwen3-4B",)),
         RowSpec("terms", "interaction term only", ("mech_interonly_t1",)),
     ]
 
@@ -116,8 +122,10 @@ def xrange_for(st, rows):
             if s.get("rand") is not None:
                 floors.append(s["rand"])
     floor = max(floors) if floors else None
-    vals += [0.0] + ([floor] if floor is not None else [])
-    return max(0.0, min(vals) - 0.03), min(1.02, max(vals) + 0.03), floor
+    if not vals:
+        return 0.0, 1.0, floor
+    lo = max(0.0, math.floor((min(vals) - 0.04) * 10) / 10)    # each panel starts near its lowest arm (not at 0)
+    return lo, min(1.02, max(vals) + 0.03), floor
 
 
 def draw_refs(ax, st, y0, y1):
@@ -142,17 +150,19 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
     ys, heads, ymax = layout(labels)
     height = 0.155 * ymax + 0.81
     fig, axes = plt.subplots(1, 2, figsize=(6.75, height), squeeze=False)
-    fig.subplots_adjust(left=0.265, right=0.992, bottom=0.56 / height, top=1 - 0.27 / height, wspace=0.08)
-    any_full = False
+    fig.subplots_adjust(left=0.265, right=0.992, bottom=0.56 / height, top=1 - 0.27 / height, wspace=0.12)
+    any_full = any_band = False
 
     for col, student in enumerate(STUDENTS):
         ax, st, srows = axes[0][col], data[student], rows_by[student]
         lo, hi, floor = xrange_for(st, srows)
         y0, y1 = -0.3, ymax - 0.2
         ax.set_xlim(lo, hi)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
         ax.set_ylim(y1, y0)
-        if floor is not None:
-            ax.axvspan(0, floor, color=GRID, alpha=0.42, lw=0, zorder=-1)
+        if floor is not None and floor > lo:
+            ax.axvspan(lo, floor, color=GRID, alpha=0.42, lw=0, zorder=-1)
+        any_band |= floor is not None and floor > lo
         draw_refs(ax, st, y0, y1)
         ax.grid(axis="x", color=GRID, lw=0.5, zorder=0)
         ax.set_axisbelow(True)
@@ -191,7 +201,8 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.spines["bottom"].set_color("#c3c2b7")
-        ax.set_title(TITLES[student], fontsize=8, color=INK, pad=3)
+        title = TITLES[student] + (f"; random-40 floor {floor:.2f}" if floor is not None and floor <= lo else "")
+        ax.set_title(title, fontsize=8, color=INK, pad=3)
         ax.set_xlabel("own-heads recovery, contrastive decision (k = 40)", color=INK2, fontsize=6.7, labelpad=2)
 
     handles = [
@@ -205,8 +216,9 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
         Line2D([], [], color=MUTED, lw=1.0, ls=(0, (1, 1.5)), label="untrained"),
         Line2D([], [], color=VANILLA_C, lw=1.1, label="CoT-KD fp32"),
         Line2D([], [], color=VANILLA_C, lw=1.1, ls=(0, (4, 2)), label="CoT-KD bf16"),
-        plt.Rectangle((0, 0), 1, 1, color=GRID, alpha=0.6, lw=0, label="random 40 heads"),
     ]
+    if any_band:
+        handles.append(plt.Rectangle((0, 0), 1, 1, color=GRID, alpha=0.6, lw=0, label="random 40 heads"))
     fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.005), ncol=len(handles),
                frameon=False, fontsize=6.1, handlelength=1.6, columnspacing=0.9, handletextpad=0.4)
     return fig
