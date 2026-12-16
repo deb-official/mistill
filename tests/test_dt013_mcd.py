@@ -229,3 +229,27 @@ def test_dry_run_resume_is_exact(tmp_path):
     from safetensors.torch import load_file
     wa, wb = load_file(a / "final" / "model.safetensors"), load_file(b / "final" / "model.safetensors")
     assert all(torch.equal(wa[k], wb[k]) for k in wa)
+
+
+# ---------------------------------------------------------------- smoke fixes (job 2206654)
+def test_check_only_rejects_untrainable_ids():
+    items = [{"example_id": "a"}, {"example_id": "b"}]
+    A.check_only(["a", "b", ""], items)                      # all trainable: fine
+    A.check_only([""], items)                                # no --only: fine
+    with pytest.raises(ValueError, match="1 of 3"):
+        A.check_only(["a", "b", "z"], items)
+    with pytest.raises(ValueError, match="1 of 1"):
+        A.check_only(["z"], [])                              # the mech arm's failure in 2206654: now named, not bare
+
+
+def test_smoke_pick_ranks_only_eligible_notes():
+    import smoke_pick as SP
+    sizes = {f"n{i}": 1000 - i for i in range(20)}
+    sizes["big_other_split"] = 10 ** 6                      # the largest file is not eligible
+    eligible = [f"n{i}" for i in range(20) if i != 1]
+    longest, med = SP.pick(sizes, eligible, 5, 3)
+    assert longest == ["n0", "n2", "n3", "n4", "n5"]
+    assert "big_other_split" not in longest + med and not set(longest) & set(med)
+    rest = [f"n{i}" for i in range(6, 20)]                   # 14 left; median window of 3 around index 7
+    assert med == rest[6:9]
+    assert SP.pick(sizes, [], 5, 3) == ([], [])

@@ -338,6 +338,17 @@ def combine(chosen: CircuitParts, rejected: CircuitParts | None):
     return vals[0] if len(vals) == 1 else (vals[0] + vals[1]) / 2.0
 
 
+def check_only(only, items, what="--only"):
+    """--only must name trainable notes. load_corpus drops a requested id silently (another split, an invalid trace,
+    no targets, no mech targets for the mech arm); here that is an error, not a smaller run (the first GPU smoke,
+    job 2206654, picked 8 ids by targets-file size and trained 5). The message carries counts only."""
+    req = {x for x in only if x}
+    miss = req - {it["example_id"] for it in items}
+    if miss:
+        raise ValueError(f"{what}: {len(miss)} of {len(req)} requested notes are not trainable here "
+                         "(another split, an invalid trace, or no targets / mech targets)")
+
+
 def warmup_factor(step, warmup):
     """trainer._calculate_warmup_factor: global_step / warmup while global_step <= warmup, then 1 (0 at step 0)."""
     if warmup <= 0:

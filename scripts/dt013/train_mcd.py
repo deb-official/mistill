@@ -277,7 +277,8 @@ def main(argv=None) -> int:
         from mistill.rope import max_len, yarn_config
         items = TS.load_corpus(args.data, args.traces, args.targets if args.kl_mode in ("topk", "uld") else "", args.split, args.limit,
                                mech_targets=args.mech_targets if args.arm == "mech" else "", only=[x for x in args.only.split(",") if x])
-        assert items, "no trainable examples"
+        A.check_only(args.only.split(","), items)
+        assert items, "no trainable examples" + (" (the mech arm keeps only notes with mech targets)" if args.arm == "mech" else "")
         tok = AutoTokenizer.from_pretrained(args.student)
         dtype = torch.bfloat16 if args.bf16_params else torch.float32
         if args.student_devices > 1:
