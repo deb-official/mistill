@@ -159,3 +159,14 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
 - 2026-12-15: §2 item 7 clarified. The fp32 CoT-KD checkpoints and their test generations are under `DT-000` (`runs/`, `eval/`). The four
   bf16 RandHeads runs have no CodiEsp ranking, so they enter the MDACE cells only.
 
+- 2026-12-16 (AMENDMENT 1, the author's decision, made before any DT-011 output is read: `use_read.py` has not run on the real
+  outputs). Two arms are added to §2 item 7, because the round-1 readers asked whether the use beats a student trained with
+  attention supervision but no characterization (R1, R3) and a student distilled through features rather than attention:
+  - `Qwen3-4B__mech_uniform_t1__s0` (DT-001; all pool-layer heads, unranked; the only seed that exists) and
+    `Qwen3-4B__feature_kd__s0` (DT-000; the only Feature-KD seed with its own in-domain head sets; DT-000's adapter-seed caveat
+    applies). Both run Part A on MDACE (no CodiEsp ranking exists for either) and Part B, by the same code, in their own box tree
+    with their own lock.
+  - Reading, fixed now and **descriptive only** (one seed each; it changes no §4 reading and not the PRIMARY): per input, the
+    bf16 MISTILL seed-average minus the arm, on the common support, with the same bootstrap, median and sign test as item 8;
+    reported as "above", "not distinguished" or "below" by its interval. Feature-KD s1–s2 lack own head sets (they need the HD
+    attribution passes first) and are not added.
