@@ -1,8 +1,9 @@
 # DT-013-MCD: Meta Circuit Distillation, from its official code, as a baseline
 
-Status: **DRAFT pre-registration, 2026-12-16.** Written after the author's go (2026-12-16) and before any DT-013 GPU work. Code and CPU
-tests are in place (§3, §9); nothing has run on a GPU. The plan becomes binding when its lock is written, after the GPU smoke (§6) and
-before the first training of a cell. Changes after the lock are dated, numbered amendments, made before the outputs they affect.
+Status: **PRE-REGISTERED, locked 2026-12-16** (`artifacts/DT-013/LOCK.json` on AICR, written by `scripts/dt013/lock_dt013.sh` from
+the clone the cells run, before stage 1's first output; the commit and every hash are in the lock). Written after the author's go
+(2026-12-16); the GPU smoke (§6.1) and the coordinator's review came before the lock, and α is set by the §5.3 rule on the smoke's
+numbers. Changes after the lock are dated, numbered amendments, made before the outputs they affect.
 
 ## 1. Why
 
@@ -137,6 +138,7 @@ Hard-coded: first layer 0 and last layer L−1; the first 512 answer tokens. `at
 | Arm | Run name | Recipe = reference cell's dumped config + | Reference(s) |
 |---|---|---|---|
 | 1. CoT-KD + MCD | `Qwen3-4B__cotkd_mcd__s{0,1,2}` | `vanilla_bf16__s0` + MCD as released (first 512 response rows, chosen + rejected) | bf16 CoT-KD `Qwen3-4B__vanilla_bf16__s{0,1,2}`; MISTILL `Qwen3-4B__mech__s{0,1,2}` |
+| 1b. §5.3 sensitivity | `Qwen3-4B__cotkd_mcd_lenmatched__s0` | arm 1 with α × n_trace / 500 per note (`--mcd-alpha-lenmatch 500`): MCD at its own effective weight | bf16 CoT-KD; arm 1 |
 | 2. MCD at our events | `Qwen3-4B__mcd_events__s0` (s1, s2 if §5.2 is detected) | `vanilla_bf16__s0` + MCD with the answer mask = the teacher's P1 / P2 / P2C event tokens (chosen only) | bf16 CoT-KD; arm 1 |
 | 3. MISTILL + MCD | `Qwen3-4B__mech_mcd__s0` (s1, s2 if §5.3 is detected) | `mech__s0` (L_CoT + 0.1 (L_attn + L_inter), znote) + MCD as in arm 1 | MISTILL; arm 1 |
 
@@ -234,6 +236,18 @@ non-inferiority means the lower 95% bound of the per-note bootstrap of micro-F1 
     reported as such.
   - For arm 2: if its ρ exceeds 1 (the circuit term outweighs L_CoT), it runs with the denominator of arm 1 (n_trace) instead. That is
     recorded as an amendment before training.
+- **Decision (fixed by the rule above on the smoke's numbers, §6.1; no author choice involved):**
+  - **Arm 1: α = 10⁵ (MCD as released) plus the seed-0 cell `cotkd_mcd_lenmatched`.** For the chosen half the yardstick-to-ρ ratio is
+    n_trace / 500 by construction (512-row cap, ÷ n_trace vs ÷ 500): median 17× over the smoke notes (ρ_chosen 0.0007 vs 0.0122), 12×
+    over the 493-note corpus (median n_trace 6,000). Both exceed 10×. The lenmatched cell multiplies the whole per-note term (both halves)
+    by the chosen trace's n_trace / 500.
+  - **Arm 2: the event-row denominator stays** (upstream's masked-count rule): ρ median 0.0148 < 1.
+  - **Disclosed remark (the ρ reading).** ρ as defined above includes the rejected half (median 0.0012). Set against the chosen-only
+    yardstick that ratio is 10.2×, at the threshold; the like-for-like reading (both halves ÷ 500, per note) gives 12–29×. The rule is
+    read like-for-like; the outcome (> 10×) is the same under either reading.
+  - **Disclosed remark (the size of the term).** At α = 10⁵ the circuit term's share of the layer-0 gradient norm is 0.15 % in arm 1,
+    0.10 % in arm 3 and 2.3 % in arm 2 (smoke, §6.1); the lenmatched cell raises arm 1's by about the n_trace / 500 factor. Arms 1 and 3
+    may therefore read as their references; that is reported as a property of MCD at our sequence lengths, not as a failed run.
 
 ### 5.4 Arm 3 (MISTILL + MCD)
 
@@ -246,8 +260,11 @@ non-inferiority means the lower 95% bound of the per-note bootstrap of micro-F1 
 
 - `mcd_none` = 0 on every note that has rows.
 - The stage-1 transcoders' final normalised MSE is below their first-step value.
-- **Config audit:** each cell's `config.json` is diffed against its reference's. Only the seed, the `mcd_*` keys, `dt013`, the paths and
-  the trainer name may differ (playbook rule 41). A small script compares the two key sets; it is written with the lock.
+- **Config audit (before training; a refusal stops the cell):** `scripts/dt013/config_diff.py` diffs the cell's `config.json`
+  (`train_mcd.py --config-only`) against its reference's: `vanilla_bf16__s0` for arms 1, 1b and 2, `mech__s0` for arm 3. Allowed to
+  differ: the seed, the `mcd_*` keys and `dt013`, machine paths (equal after the site root `.../mistill/`), run metadata (`out`,
+  `started`, `torch`, `stop_after`), and the head-pool records train_student added after the references ran (`pools`, ...). A key on
+  one side only is allowed only at its parser default. Everything else, `example_ids` included, must be equal (playbook rule 41).
 
 ## 6. GPU smoke (next; one 80 GB GPU, ≈ 3–4 GPU-h)
 
@@ -352,8 +369,13 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
 - `scripts/dt013/mcd_stage1.py`: stage 1 (`--side teacher|student`, resumable, `--dry-run`).
 - `scripts/dt013/train_mcd.py`: stage 2 (arms vanilla / mech + MCD, resumable, `--dry-run`).
 - `scripts/dt013/box_cell.sh`: one KIND per call (stage1_teacher, stage1_student, cotkd_mcd, mcd_events, mech_mcd), then its evaluation
-  and chain. It checks the DT-013 lock once that exists; `lock_dt013.sh` is written with the lock.
-- `tests/test_dt013_mcd.py` (CPU, tiny random-init Qwen3 models, 13 tests) checks:
+  and chain, on a rented box.
+- `scripts/dt013/aicr_cell.sbatch`, `scripts/dt013/aicr_launch.sh`: the same cells on AICR (§10): lock check, config audit, training
+  on scratch (resubmits itself at the wall), the finished run dir copied to `artifacts/DT-001/runs/<run>`, then its test evaluation and
+  own-heads chain submitted.
+- `scripts/dt013/lock_dt013.sh`: the lock (DT-012's pattern, `scripts/dt007/lock.py`). `scripts/dt013/config_diff.py`: the audit (§5.5).
+- `scripts/dt013/smoke_pick.py`: the smoke's note choice among trainable notes.
+- `tests/test_dt013_mcd.py` (CPU, tiny random-init Qwen3 models, 17 tests) checks:
   - the vendored hashes;
   - that the tap equals upstream's MLP input (recomputed by hand);
   - equality with `AttributionLoss.forward`, including the 512 cap and the denominator;
@@ -361,8 +383,19 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
   - the short-circuit pass under checkpointing;
   - the transcoder trainer's accumulation;
   - the end-to-end dry run of both position modes, with the retrain;
-  - an exact resume.
+  - an exact resume;
+  - `--only` refusing untrainable ids, and the smoke's note choice;
+  - the config audit's allowed and refused differences;
+  - the lenmatched scaling and `--config-only`.
 
 ## 10. Run log
 
 - 2026-12-16: draft, code and CPU tests (branch `dt013-mcd` of the code repo, based on `dt011-dt012`; not pushed). No GPU work.
+- 2026-12-16: GPU smoke on AICR (jobs 2206654, 2207757; ≈ 0.18 B200 GPU-h), results §6.1; the first job's note choice ranked files of
+  every split (fixed: `check_only`, `smoke_pick.py`). α by the §5.3 rule (above). Coordinator review of the smoke, D1–D15 and two code
+  claims; approved for lock.
+- 2026-12-16: lock and launch on AICR, from a bundle clone of the locked commit (`MISTILL_ROOT=/scratch/$USER/dt013_run`, its `repo`
+  linking the clone; `MISTILL_DURABLE` = the /work tree): stage 1 (both sides, 493 notes) on b200-batch / b200-devel; arm 1 s0–s2, 1b s0,
+  arm 2 s0 and arm 3 s0 on b200-batch after stage 1. Training checkpoints on scratch; finished run dirs (no checkpoint) copied to
+  `artifacts/DT-001/runs/<run>`. Test evaluations on rtx-devel, as the reference cells' (vLLM on a B200 falls back to HF generate,
+  `slurm/vllm_env.sh`); own-heads chains (STAGES "hds m4", LANES 3) on b200-batch. Job ids in the code repo's run notes.

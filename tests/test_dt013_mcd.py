@@ -253,3 +253,43 @@ def test_smoke_pick_ranks_only_eligible_notes():
     rest = [f"n{i}" for i in range(6, 20)]                   # 14 left; median window of 3 around index 7
     assert med == rest[6:9]
     assert SP.pick(sizes, [], 5, 3) == ([], [])
+
+
+# ---------------------------------------------------------------- the lock's launch checks
+def _ref_cfg():
+    return {"student": "/work/x/mistill/models/Qwen3-4B", "teacher": "/work/x/mistill/models/Qwen3-14B", "arm": "vanilla",
+            "lr": 1e-05, "global_batch": 8, "bf16_params": True, "seed": 0, "stop_after": 13500.0, "student_traces": "",
+            "d2_beta": 1.0, "teacher_device": "", "n_examples": 493, "n_skipped": 0, "example_ids": ["a", "b", "c"],
+            "out": "/work/x/mistill/artifacts/DT-001/runs/ref", "started": "t0", "torch": "2.11"}
+
+
+def test_config_diff_allows_only_seed_mcd_and_paths():
+    import config_diff as CD
+    defaults = CD.parser_defaults(str(ROOT / "scripts" / "train_student.py"))
+    ref = _ref_cfg()
+    run = {k: v for k, v in ref.items() if k not in ("student_traces", "d2_beta", "teacher_device")}   # options train_mcd lacks
+    run.update(seed=2, stop_after=39600.0, out="/scratch/u/dt013/run", started="t1", student="/projects/Y/mistill/models/Qwen3-4B",
+               mcd_alpha=1e5, mcd_positions="first512", mcd_alpha_lenmatch=0.0, config_only=False, dt013={"x": 1}, pools=[1])
+    assert CD.diff(ref, run, defaults) == []
+    for k, v in (("lr", 2e-5), ("bf16_params", False), ("example_ids", ["a", "c", "b"]), ("n_examples", 492),
+                 ("student", "/work/x/mistill/models/Qwen3-8B")):
+        bad = CD.diff(ref, {**run, k: v}, defaults)
+        assert len(bad) == 1 and bad[0].startswith(k), (k, bad)
+    assert CD.diff(ref, {**run, "event_weight": 3.0}, defaults)          # a recipe option off its default: refused
+    assert CD.diff({**ref, "d2_beta": 0.5}, run, defaults)               # the reference used an option train_mcd lacks
+
+
+def test_lenmatch_scales_the_term_and_config_only_stops(tmp_path):
+    import train_mcd
+    base = ["--dry-run", "--global-batch", "2", "--log-every", "1", "--mcd-warmup", "0", "--epochs", "1",
+            "--mcd-retrain-interval", "0"]
+    assert train_mcd.main(base + ["--out", str(tmp_path / "plain")]) == 0
+    assert train_mcd.main(base + ["--out", str(tmp_path / "lm"), "--mcd-alpha-lenmatch", "500"]) == 0
+    a = [json.loads(l) for l in (tmp_path / "plain" / "metrics.jsonl").read_text().splitlines()]
+    b = [json.loads(l) for l in (tmp_path / "lm" / "metrics.jsonl").read_text().splitlines()]
+    # synthetic traces are 30-90 tokens, so the factor n_trace / 500 is in [0.06, 0.18] on every note
+    assert all(0.05 < y["mcd"] / x["mcd"] < 0.19 for x, y in zip(a, b))
+    c = tmp_path / "cfg"
+    assert train_mcd.main(base + ["--out", str(c), "--config-only"]) == 0
+    assert (c / "config.json").exists() and not (c / "metrics.jsonl").exists() and not (c / "done").exists()
+    assert json.loads((c / "config.json").read_text())["n_skipped"] == 0
