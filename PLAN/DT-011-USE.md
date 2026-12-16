@@ -171,19 +171,6 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
     reported as "above", "not distinguished" or "below" by its interval. Feature-KD s1–s2 lack own head sets (they need the HD
     attribution passes first) and are not added.
 
-- 2026-12-16 (AMENDMENT 2, the author's decision of 2026-12-16, made before any output of the two added arms exists and before
-  `use_read.py` has run on the real outputs). Two more arms are added to §2 item 7: `Qwen3-4B__feature_kd__s1` and
-  `Qwen3-4B__feature_kd__s2` (DT-000; same adapter-seed caveat as s0).
-  - Their own in-domain head sets (`HD-S-Qwen3-4B__feature_kd__s{1,2}`) did not exist at amendment 1. They are made first, by the
-    recipe that made s0's: the `hds` stage of the own-heads chain (`slurm/lambda_dt001_chain.sh`: `hd001_attribute.sbatch`, mode
-    full, the 100 `tr006k` val traces of `TR-007`, YaRN ×2, char events, then `hd001_readout.aicr.sbatch`, i.e.
-    `read_attribution.py --contrast`), in their own box tree under their own lock. Nothing in that recipe is chosen for these arms.
-  - Then each runs Part A on MDACE (no CodiEsp ranking exists for either) and Part B, by the same code as amendment 1, in their own
-    box tree with their own lock.
-  - Reading: unchanged from amendment 1, except that the Feature-KD row now averages Feature-KD over its three seeds (s0, s1, s2)
-    per input before the difference (bf16 MISTILL seed-average minus Feature-KD seed-average, on the common support, same
-    bootstrap, median and sign test). It is therefore no longer single-seed for Feature-KD, but stays **descriptive only**: it
-    changes no §4 reading and not the PRIMARY. The uniform-attention row stays single-seed.
 - 2026-12-16 (AMENDMENT 2, before any Part A output of these runs exists). `mech_randheads_t1` s0 and s1 were trained on
   2026-09-22, before the trainer recorded a pool seed: it drew the random heads with Python's salted `hash(kind)` and no
   `PYTHONHASHSEED`, and stored no pool, so their trained pool cannot be rebuilt (Part A stopped with a TypeError). Fix
@@ -192,3 +179,17 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
   the trained-pool panel of the RandHeads average is over the two `pool0_t1` runs only, disclosed. These two runs' Part A runs in
   their own box tree and lock (Part B, which never reads the trained pool, ran in the original lanes). No published result
   rebuilt these pools (DT-007 never read these runs; the paper uses their training outcomes and own heads only).
+
+- 2026-12-16 (AMENDMENT 3, the author's decision of 2026-12-16, made before any output of the two added arms exists and before
+  `use_read.py` has run on the real outputs). Two more arms are added to §2 item 7: `Qwen3-4B__feature_kd__s1` and
+  `Qwen3-4B__feature_kd__s2` (DT-000; same adapter-seed caveat as s0).
+  - Their own in-domain head sets (`HD-S-Qwen3-4B__feature_kd__s{1,2}`) did not exist at amendment 1. They are made first, by the
+    recipe that made s0's: the `hds` stage of the own-heads chain (`slurm/lambda_dt001_chain.sh`: `hd001_attribute.sbatch`, mode
+    full, the 100 `tr006k` val traces of `TR-007`, YaRN ×2, char events, then `hd001_readout.aicr.sbatch`, i.e.
+    `read_attribution.py --contrast`), in their own box tree under their own lock. Nothing in that recipe is chosen for these arms.
+  - Then each runs Part A on MDACE (no CodiEsp ranking exists for either) and Part B, by the same code as amendment 1 (with amendment 2's
+    `evidence_heads.py`), in their own box tree with their own lock.
+  - Reading: unchanged from amendment 1, except that the Feature-KD row now averages Feature-KD over its three seeds (s0, s1, s2)
+    per input before the difference (bf16 MISTILL seed-average minus Feature-KD seed-average, on the common support, same
+    bootstrap, median and sign test). It is therefore no longer single-seed for Feature-KD, but stays **descriptive only**: it
+    changes no §4 reading and not the PRIMARY. The uniform-attention row stays single-seed.
