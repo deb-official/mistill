@@ -397,5 +397,6 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
 - 2026-12-16: lock and launch on AICR, from a bundle clone of the locked commit (`MISTILL_ROOT=/scratch/$USER/dt013_run`, its `repo`
   linking the clone; `MISTILL_DURABLE` = the /work tree): stage 1 (both sides, 493 notes) on b200-batch / b200-devel; arm 1 s0–s2, 1b s0,
   arm 2 s0 and arm 3 s0 on b200-batch after stage 1. Training checkpoints on scratch; finished run dirs (no checkpoint) copied to
-  `artifacts/DT-001/runs/<run>`. Test evaluations on rtx-devel, as the reference cells' (vLLM on a B200 falls back to HF generate,
+  `artifacts/DT-001/runs/<run>`, except the weights: /work was 94 % full (69 GB free), so `final/` and stage 1
+  (`artifacts/DT-013/mcd_stage1`) stay on scratch behind symlinks and must be copied to /work or touched within 30 days. Test evaluations on rtx-devel, as the reference cells' (vLLM on a B200 falls back to HF generate,
   `slurm/vllm_env.sh`); own-heads chains (STAGES "hds m4", LANES 3) on b200-batch. Job ids in the code repo's run notes.

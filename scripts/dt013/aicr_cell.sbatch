@@ -68,8 +68,12 @@ if [ ! -f "$RW/done" ] && [ ! -f "$RS/done" ]; then
 fi
 echo "[$(stamp)] TRAIN_DONE $RUN"
 if [ ! -f "$RW/done" ]; then
-  mkdir -p "$RW" && rsync -a --exclude checkpoint.pt --exclude 'checkpoint.pt.tmp' "$RS/" "$RW/" && [ -f "$RW/final/config.json" ] && cp "$RS/done" "$RW/done" \
-    && echo "[$(stamp)] COPIED $RW" || { echo "[$(stamp)] COPY FAILED $RW"; exit 1; }
+  # /work was 94 % full at launch (69 GB free): the weights (final/, ~8 GB) stay on scratch behind a symlink, everything else is
+  # copied. FINAL_TO_WORK=1 copies the weights too. Scratch purges at 30 days: copy or touch before then (PLAN §10).
+  EXC=(--exclude checkpoint.pt --exclude checkpoint.pt.tmp --exclude /done); [ -n "${FINAL_TO_WORK:-}" ] || EXC+=(--exclude /final)
+  mkdir -p "$RW" && rsync -a "${EXC[@]}" "$RS/" "$RW/" && { [ -n "${FINAL_TO_WORK:-}" ] || ln -sfn "$RS/final" "$RW/final"; } \
+    && [ -f "$RW/final/config.json" ] && cp "$RS/done" "$RW/done" \
+    && echo "[$(stamp)] COPIED $RW (final: $( [ -L "$RW/final" ] && echo "symlink to scratch" || echo copied))" || { echo "[$(stamp)] COPY FAILED $RW"; exit 1; }
 fi
 rm -f "$RS/checkpoint.pt"
 if [ ! -f "$A/DT-001/eval/$RUN/metrics.json" ]; then

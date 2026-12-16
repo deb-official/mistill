@@ -8,6 +8,9 @@ C=$(cd "$(dirname "$0")/../.." && pwd)
 export MISTILL_DURABLE=/work/neu/p2026_0105_neu/mistill MISTILL_ROOT=/scratch/$USER/dt013_run MISTILL_SITE=aicr MISTILL_CUDA_MODULE=cuda/13.1.1
 mkdir -p "$MISTILL_ROOT/slurmlogs" "$MISTILL_ROOT/runs" /scratch/$USER/mistill/slurmlogs
 ln -sfn "$C" "$MISTILL_ROOT/repo"
+# stage 1 (teacher rows, ~8 GB est.) on scratch behind a symlink: /work was 94 % full at launch
+mkdir -p "$MISTILL_ROOT/mcd_stage1" "$MISTILL_DURABLE/artifacts/DT-013"
+[ -e "$MISTILL_DURABLE/artifacts/DT-013/mcd_stage1" ] || ln -s "$MISTILL_ROOT/mcd_stage1" "$MISTILL_DURABLE/artifacts/DT-013/mcd_stage1"
 S=(sbatch --parsable -A p2026_0105_neu --export=ALL)
 CELL="$C/scripts/dt013/aicr_cell.sbatch"
 if [ -f "$MISTILL_DURABLE/artifacts/DT-013/LOCK.json" ]; then LK=""; echo "lock exists"; else
