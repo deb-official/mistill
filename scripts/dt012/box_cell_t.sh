@@ -5,12 +5,16 @@
 # the MISTILL recipe's --mech-targets (or, for RandHeads-L, its student pool) replaced. The Part T lock is checked before
 # each stage.
 #
+# Own tree (the boxes are shared): everything is read and written under $DT012T_ROOT (default ~/dt012t/mistill: repo/ = a git
+# archive of the branch, SOURCE_REV; artifacts/, data/, models/, hf_home/, logs/; envs/mistill and envs/opd = links to the box's
+# envs, used read-only). The site file is NOT sourced (it hard-codes ~/mistill); its exports are set here on the own root.
 #   GPUS=0 VARIANT=teven ST=SmolLM3-3B PREC=bf16 LAM=0.1 SEED=0 REF=SmolLM3-3B__mech__s0 EVAL=test CHAIN=1 \
-#     setsid nohup bash scripts/dt012/box_cell_t.sh > ~/mistill/logs/cell_<run>.log 2>&1 < /dev/null &
+#     setsid nohup bash ~/dt012t/mistill/repo/scripts/dt012/box_cell_t.sh > ~/dt012t/mistill/logs/cell_<run>.log 2>&1 < /dev/null &
 #
 # VARIANT   what replaces the MISTILL recipe's input                                   (PLAN/DT-012-T.md §1)
 #   teven     --mech-targets DT-012/targets_mech_dtk_teven         (CPU-built; guard PASS required)
 #   tshuf     --mech-targets DT-012/targets_mech_dtk_tshuf         (CPU-built; window rows = the stored ones; guard PASS)
+#   tconst    --mech-targets DT-012/targets_mech_dtk_tconst        (CPU-built; R3's region mass + constant c; guard PASS)
 #   tattn     --mech-targets DT-012/targets_mech_dtk_tattn_sp      (teacher pass, full scope, spliced; guard PASS)
 #   tequal    --mech-targets DT-012/targets_mech_dtk_tequal_sp     (teacher pass, full scope, spliced; guard REPORTED)
 #   tattnA / tequalA   the attention-scope sets (..._attn_sp), if the author adds them (PLAN/DT-012-T.md OPEN 6)
@@ -19,10 +23,15 @@
 # LAM: lambda_P1 = lambda_P2 = the matched MISTILL arm's; REF names that arm, and its dumped config.json must carry the same
 #   lambda, terms and precision (checked before training; a mismatch stops the cell).
 # EVAL: test (the 150 test notes into eval/<run>) | none.  LM: the RandHeads-L pool's name (default lm0 = pool seed 0).
+# LANES: the chain's note shards on the one GPU (default 3, as the reference cells; a sharding of the same notes, results
+#   unchanged; 6 on a 180 GB B200).
 # Progress lines for the watcher: TRAIN_DONE / TRAIN_FAILED, EVAL_DONE / EVAL_FAILED, CELL_DONE / CHAIN_FAILED, LOCK MISMATCH,
 # INPUT_REFUSED.
 set -uo pipefail
-source "$HOME/mistill/repo/slurm/site-lambda.sh"; D=$MISTILL_DURABLE; cd "$D/repo"
+D="${DT012T_ROOT:-$HOME/dt012t/mistill}"; cd "$D/repo" || exit 2
+export MISTILL_DURABLE="$D" MISTILL_ROOT="$D" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME="$D/hf_home" TOKENIZERS_PARALLELISM=false \
+       PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+mkdir -p "$D/hf_home" "$D/slurmlogs"
 VARIANT="${VARIANT:?}" ST="${ST:?}" PREC="${PREC:?}" LAM="${LAM:?}" SEED="${SEED:?}" GPUS="${GPUS:?}" REF="${REF:?}"
 EVAL="${EVAL:-test}" CHAIN="${CHAIN:-1}" LM="${LM:-lm0}"
 L="$D/logs"; mkdir -p "$L"; LOCK="$D/artifacts/DT-012/LOCK_T.json"; T="$D/artifacts/DT-012"
@@ -40,6 +49,7 @@ MECH_TGT="$D/artifacts/DT-001/targets_mech_dtk"; HEADS=""; GUARD=""
 case "$VARIANT" in
   teven)   MECH_TGT="$T/targets_mech_dtk_teven";        GUARD="$T/divergence_teven.json" ;;
   tshuf)   MECH_TGT="$T/targets_mech_dtk_tshuf";        GUARD="$T/divergence_tshuf.json" ;;
+  tconst)  MECH_TGT="$T/targets_mech_dtk_tconst";       GUARD="$T/divergence_tconst.json" ;;
   tattn)   MECH_TGT="$T/targets_mech_dtk_tattn_sp";     GUARD="$T/divergence_tattn.json" ;;
   tattnA)  MECH_TGT="$T/targets_mech_dtk_tattn_attn_sp"; GUARD="$T/divergence_tattnA.json" ;;
   tequal)  MECH_TGT="$T/targets_mech_dtk_tequal_sp";    GUARD="$T/divergence_tequal.json" ;;
@@ -103,7 +113,7 @@ case "$EVAL" in
 esac
 if [ "$CHAIN" = 1 ]; then
   lock_ok
-  CUDA_VISIBLE_DEVICES="$G0" ARMS="$RUN" STAGES="hds m4" LANES=3 bash slurm/lambda_dt001_chain.sh > "$L/chain_$RUN.log" 2>&1
+  CUDA_VISIBLE_DEVICES="$G0" ARMS="$RUN" STAGES="hds m4" LANES="${LANES:-3}" bash slurm/lambda_dt001_chain.sh > "$L/chain_$RUN.log" 2>&1
   if grep -q "ARM_DONE $RUN" "$L/chain_$RUN.log" && grep -q "STAGE_DONE $RUN M4" "$L/chain_$RUN.log"; then echo "[$(stamp)] CELL_DONE $RUN"
   else echo "[$(stamp)] CHAIN_FAILED $RUN"; grep -E "FAILED|INCOMPLETE|SKIP" "$L/chain_$RUN.log" | tail -5; fi
 else

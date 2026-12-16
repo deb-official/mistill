@@ -9,6 +9,7 @@ Which variant needs what:
 
   T-even     CPU only. The stored ranked set + the teacher's tokenizer and the notes (for each row's bucket structure).
   T-shuffle  CPU only. Same inputs as T-even.
+  T-const    CPU only. Same inputs as T-even (R3's teacher-free region-mass target with a constant interaction signal).
   T-equal    a teacher forward pass (scripts/dt012/t_teacher_pass.py pass --variant equal): p and c are pool-weighted
              sums over heads, and the stored set holds only the ranked pool's sum, so equal weights cannot be derived
              from it.
@@ -21,6 +22,7 @@ Subcommands (the CPU ones; run them on AICR inside `srun -p cpu`, never on a log
   python scripts/dt012/build_t_targets.py even    --ranked $A/DT-001/targets_mech_dtk --data $D/data/mimic4/dtk \\
       --traces $A/TR-008 --tokenizer $D/models/Qwen3-14B --out $A/DT-012/targets_mech_dtk_teven [--shard i/n]
   python scripts/dt012/build_t_targets.py shuffle --ranked ... --out $A/DT-012/targets_mech_dtk_tshuf --seed 0
+  python scripts/dt012/build_t_targets.py const   --ranked ... --out $A/DT-012/targets_mech_dtk_tconst
   python scripts/dt012/build_t_targets.py finish  --ranked $A/DT-001/targets_mech_dtk --out <set>   (after all shards)
   python scripts/dt012/build_t_targets.py lm-pool --head-sets $A/HD-S-<student>/head_sets_contrast.json \\
       [--locus-sets ...] --model-config $D/models/<student>/config.json --pool-seed 0 --out $A/DT-012/pools/<student>_lm0.json
@@ -207,6 +209,85 @@ def ranked_mass_medians(files):
     return med
 
 
+# ------------------------------------------------------------------ T-const (R3's teacher-free region mass, constant c)
+def row_key_counts(base_tb, offsets, events, phases_rows, n_base, n_buckets):
+    """{phase: (rows, B) float32} (n_buckets: one int, or {phase: its p width}): per stored row, the number of the teacher's keys in each bucket that the row's query can
+    attend to (keys 0..pos, the event's own token->bucket map; a window row reads its P1 event's). Its support is exactly
+    row_structure's `reach`."""
+    maps = event_maps(base_tb, offsets, events, n_base, [int(r[2]) for rows in phases_rows.values() for r in rows])
+    out = {}
+    for phase, rows in phases_rows.items():
+        nb = n_buckets[phase] if isinstance(n_buckets, dict) else n_buckets
+        cnt = torch.zeros(len(rows), nb, dtype=torch.float32)
+        for i, (pos, pool, ev, w) in enumerate(rows):
+            tb, _ = maps[int(ev)]
+            bc = torch.bincount(tb[: int(pos) + 1], minlength=nb)
+            if bc.numel() > nb:
+                raise ValueError(f"a key in bucket {bc.numel() - 1} beyond the record's {nb} buckets")
+            cnt[i] = bc.float()
+        out[phase] = cnt
+    return out
+
+
+def length_row(counts, region, mass):
+    """(B,) fp32: `mass` over the reachable region buckets in proportion to their reachable key counts, 1 - mass over the
+    other reachable buckets in proportion to theirs (uniform attention over the keys, with the region's share fixed).
+    Edge rows as even_row: no reachable region bucket -> every reachable bucket by its count; no other bucket -> the
+    region takes 1."""
+    counts = counts.float()
+    reach = counts > 0
+    rmask = torch.zeros_like(reach)
+    if region:
+        rmask[list(region)] = True
+    R = reach & rmask; O = reach & ~rmask
+    p = torch.zeros_like(counts)
+    if R.any() and O.any():
+        p[R] = mass * counts[R] / counts[R].sum(); p[O] = (1.0 - mass) * counts[O] / counts[O].sum()
+    elif R.any():
+        p[R] = counts[R] / counts[R].sum()
+    elif O.any():
+        p[O] = counts[O] / counts[O].sum()
+    else:
+        raise ValueError("a row with no reachable bucket")
+    return p
+
+
+def t_const_phase(ph, struct, counts, mass_by_pool, c_by_pool):
+    """One phase of T-const (R3's request, round 1: "a teacher-free region-mass target ... the rest of the mass in
+    proportion to bucket length ... one constant c for every event (the ranked target's median)"). Every row, window rows
+    included: length_row at the pool's region mass (window rows: P1's, their event's region). m = the new p's region
+    mass; c = the pool's constant (the ranked set's median c over that pool's event rows), so the interaction target
+    m * c is one number per pool: no event-level information from the teacher is left in the target."""
+    ev = check_layout(ph)
+    rows = ph["rows"]
+    p = torch.zeros(len(rows), ph["p"].shape[1], dtype=torch.float32)
+    for i, r in enumerate(rows):
+        reach, region = struct[i]
+        p[i] = length_row(counts[i], region, mass_by_pool["P1" if r[1] == LOCUS else r[1]])
+    m = torch.stack([p[i, struct[i][1]].sum() if struct[i][1] else p.new_zeros(()) for i in ev]) if ev else torch.zeros(0)
+    c = torch.tensor([float(c_by_pool[rows[i][1]]) for i in ev], dtype=torch.float32)
+    return {**ph, "p": p.half(), "m": m.float(), "c": c}
+
+
+def ranked_c_medians(files):
+    """{P1, P2, P2C, all: median of the stored c over the event rows; abs_*: median |c|; n_rows} of a ranked set."""
+    acc = {k: [] for k in EVENT_KINDS}
+    for f in files:
+        r = torch.load(f, weights_only=False, map_location="cpu")
+        for ph in r["phases"].values():
+            for j, i in enumerate(event_row_index(ph["rows"])):
+                acc[ph["rows"][i][1]].append(float(ph["c"][j]))
+    med = {}
+    for k, v in acc.items():
+        if v:
+            t = torch.tensor(v, dtype=torch.float64)
+            med[k] = float(t.median()); med[f"abs_{k}"] = float(t.abs().median())
+    allv = torch.tensor([x for v in acc.values() for x in v], dtype=torch.float64)
+    med["all"] = float(allv.median()) if len(allv) else float("nan")
+    med["n_rows"] = {k: len(v) for k, v in acc.items()}
+    return med
+
+
 # ------------------------------------------------------------------ T-shuffle
 def sattolo(n, rng):
     """A uniformly random cyclic permutation of range(n) (no fixed point for n >= 2): perm[receiver] = donor."""
@@ -232,17 +313,46 @@ def carry_row(p_donor, reach_receiver):
     return p / tot, dropped
 
 
-def t_shuffle_phase(ph, struct, rng_for, m_mode="permute"):
-    """One phase of T-shuffle: within each event kind (pool P1 / P2 / P2C), the event rows' (p, m, c) are permuted by a
-    cyclic permutation (rng_for(kind) gives its random.Random); a kind with one event row keeps it. p is carried with
-    carry_row onto the receiver's reachable buckets. m = the donor's (m_mode "permute", the plan's wording) or the
-    carried p's mass on the receiver's region ("recompute"). c = the donor's. Window rows keep the ranked p.
-    Returns (record, stats)."""
+def donor_drop_matrix(p_donors, reaches, n_buckets):
+    """(n, n) float: [a, b] = the mass of donor b's p that falls outside receiver a's reachable buckets (what carry_row
+    drops when a takes b)."""
+    R = torch.zeros(len(reaches), n_buckets, dtype=torch.float32)
+    for a, reach in enumerate(reaches):
+        if reach:
+            R[a, reach] = 1.0
+    P = p_donors.float()
+    return P.sum(1)[None, :] - R @ P.T
+
+
+def restricted_donors(drop, rng, max_drop):
+    """perm[receiver] = donor under the restricted rule (PLAN/DT-012-T.md §1, item 2): each receiver draws its donor
+    uniformly (with replacement) among the OTHER rows of its kind whose carried mass would lose at most `max_drop`
+    (the admissible donors); a receiver with no admissible donor takes the other row that loses the least (ties: the
+    lower index). Never the receiver itself. Returns (perm, n_fallback)."""
+    n = drop.shape[0]; perm = []; n_fb = 0
+    for a in range(n):
+        adm = [b for b in range(n) if b != a and float(drop[a, b]) <= max_drop]
+        if adm:
+            perm.append(rng.choice(adm))
+        else:
+            n_fb += 1
+            perm.append(min((b for b in range(n) if b != a), key=lambda b: (float(drop[a, b]), b)))
+    return perm, n_fb
+
+
+def t_shuffle_phase(ph, struct, rng_for, m_mode="permute", donors="restricted", max_drop=0.10):
+    """One phase of T-shuffle: within each event kind (pool P1 / P2 / P2C), each event row takes (p, m, c) from another
+    event row of the same kind (rng_for(kind) gives its random.Random); a kind with one event row keeps it.
+    donors "all": a uniformly random cyclic permutation (Sattolo; the draft's rule, which can carry a donor whose
+    attention sits mostly on buckets the receiver cannot see); "restricted" (default, the author's fix 2026-12-16):
+    restricted_donors with `max_drop`. p is carried with carry_row onto the receiver's reachable buckets. m = the
+    donor's (m_mode "permute", the plan's wording) or the carried p's mass on the receiver's region ("recompute").
+    c = the donor's. Window rows keep the ranked p. Returns (record, stats)."""
     ev = check_layout(ph)
     rows = ph["rows"]
     p_old = ph["p"].float()
     p = p_old.clone(); m = ph["m"].float().clone(); c = ph["c"].float().clone()
-    stats = {"moved": 0, "fixed_singletons": 0, "dropped_mass": [], "perm": {}}
+    stats = {"moved": 0, "fixed_singletons": 0, "dropped_mass": [], "perm": {}, "fallback": 0}
     by_kind = {}
     for j, i in enumerate(ev):
         by_kind.setdefault(rows[i][1], []).append(j)
@@ -250,7 +360,14 @@ def t_shuffle_phase(ph, struct, rng_for, m_mode="permute"):
         js = by_kind[kind]
         if len(js) < 2:
             stats["fixed_singletons"] += len(js); continue
-        perm = sattolo(len(js), rng_for(kind))
+        if donors == "all":
+            perm = sattolo(len(js), rng_for(kind))
+        elif donors == "restricted":
+            drop = donor_drop_matrix(p_old[[ev[j] for j in js]], [struct[ev[j]][0] for j in js], p_old.shape[1])
+            perm, n_fb = restricted_donors(drop, rng_for(kind), max_drop)
+            stats["fallback"] += n_fb
+        else:
+            raise ValueError(f"donors {donors}")
         stats["perm"][kind] = perm
         for a, b in enumerate(perm):                 # receiver js[a] takes donor js[b]
             jr, jd = js[a], js[b]
@@ -412,15 +529,29 @@ def build_cpu(a, variant):
             params = {"variant": "even", "even_mass": a.even_mass, "mass_by_pool": mass, "ranked_m_medians": med, "window": a.even_window}
             if not a.shard or a.shard.startswith("0/"):
                 params_f.write_text(json.dumps(params, indent=1))
+    elif variant == "const":
+        if params_f.exists():
+            params = json.loads(params_f.read_text())
+        else:
+            fs = note_files(a.ranked)
+            medm, medc = ranked_mass_medians(fs), ranked_c_medians(fs)
+            mass = {k: medm[k] for k in EVENT_KINDS}
+            cc = {k: medc[k] for k in EVENT_KINDS}
+            if any(not (v > 0) for v in cc.values()):
+                print(f"FATAL: a pool's median c is not positive ({cc}): a constant c would not ask the heads to carry the margin"); return 1
+            params = {"variant": "const", "mass_by_pool": mass, "c_by_pool": cc, "ranked_m_medians": medm, "ranked_c_medians": medc,
+                      "window": "length", "spread": "in proportion to the reachable key count per bucket"}
+            if not a.shard or a.shard.startswith("0/"):
+                params_f.write_text(json.dumps(params, indent=1))
     else:
-        params = {"variant": "shuffle", "seed": a.seed, "m_mode": a.shuffle_m, "window": "keep"}
+        params = {"variant": "shuffle", "seed": a.seed, "m_mode": a.shuffle_m, "window": "keep", "donors": a.donors, "max_drop": a.max_drop}
         if not params_f.exists():
             params_f.write_text(json.dumps(params, indent=1))
-    log(f"T-{variant}: {json.dumps({k: v for k, v in params.items() if k != 'ranked_m_medians'})}")
+    log(f"T-{variant}: {json.dumps({k: v for k, v in params.items() if not k.startswith('ranked_')})}")
     files = note_files(a.ranked, a.shard)
     if a.limit:
         files = files[:a.limit]
-    n_done = n_bad = 0; tot = {"moved": 0, "fixed_singletons": 0, "dropped": []}; worst = [0.0, 0.0]
+    n_done = n_bad = 0; tot = {"moved": 0, "fixed_singletons": 0, "dropped": [], "fallback": 0}; worst = [0.0, 0.0]
     t0 = time.time()
     for f in files:
         name = os.path.basename(f); ex = name[: -len(".mech.pt")]
@@ -431,7 +562,9 @@ def build_cpu(a, variant):
         prompt = (data / ex / "prompt.txt").read_text()
         assert hashlib.sha256(prompt.encode()).hexdigest()[:16] == m["prompt_sha256"][:16], "prompt hash differs from the manifest"
         trace = (traces / "examples" / ex / "trace.txt").read_text()
-        struct = note_structure(rec, tok, prompt, trace, task, cfg.get("thinking", True))
+        _, coff, base_tb = note_inputs(rec, tok, prompt, trace, task, cfg.get("thinking", True))
+        ev_list = mech_events(rec); prow = {ph: v["rows"] for ph, v in rec["phases"].items()}
+        struct = row_structure(base_tb, coff, ev_list, prow, rec["n_base"])
         bad, wo, wd = structure_check(rec, struct)
         worst = [max(worst[0], wo), max(worst[1], wd)]
         if bad:
@@ -439,13 +572,18 @@ def build_cpu(a, variant):
             log(f"  STRUCTURE CHECK FAILED on a note ({bad} rows; worst outside {wo:.2e}, |dm| {wd:.2e}); not written")
             continue
         phases = {}
+        counts = row_key_counts(base_tb, coff, ev_list, prow, rec["n_base"], {ph: v["p"].shape[1] for ph, v in rec["phases"].items()}) if variant == "const" else None
         for phase, ph in rec["phases"].items():
             if variant == "even":
                 phases[phase] = t_even_phase(ph, struct[phase], params["mass_by_pool"], params["window"])
+            elif variant == "const":
+                phases[phase] = t_const_phase(ph, struct[phase], counts[phase], params["mass_by_pool"], params["c_by_pool"])
             else:
-                phases[phase], st = t_shuffle_phase(ph, struct[phase], lambda kind, _p=phase: note_seed(a.seed, ex, _p, kind), a.shuffle_m)
+                phases[phase], st = t_shuffle_phase(ph, struct[phase], lambda kind, _p=phase: note_seed(a.seed, ex, _p, kind), a.shuffle_m,
+                                                    params.get("donors", "all"), params.get("max_drop", 1.0))
                 tot["moved"] += st["moved"]; tot["fixed_singletons"] += st["fixed_singletons"]; tot["dropped"] += st["dropped_mass"]
-        new = {**rec, "phases": phases, "dt012_t": {"variant": variant, **{k: v for k, v in params.items() if k != "ranked_m_medians"}}}
+                tot["fallback"] += st["fallback"]
+        new = {**rec, "phases": phases, "dt012_t": {"variant": variant, **{k: v for k, v in params.items() if not k.startswith("ranked_")}}}
         torch.save(new, out / f"{name}.tmp"); (out / f"{name}.tmp").rename(out / name)
         n_done += 1
         if n_done % 20 == 0:
@@ -453,7 +591,7 @@ def build_cpu(a, variant):
     summ = {"written": n_done, "structure_failed": n_bad, "worst_outside_mass": worst[0], "worst_abs_dm": worst[1]}
     if variant == "shuffle":
         d = tot["dropped"]
-        summ.update({"rows_moved": tot["moved"], "rows_fixed_singletons": tot["fixed_singletons"],
+        summ.update({"rows_moved": tot["moved"], "rows_fixed_singletons": tot["fixed_singletons"], "rows_fallback_donor": tot["fallback"],
                      "dropped_mass_median": float(torch.tensor(d).median()) if d else 0.0,
                      "dropped_mass_q90": float(torch.tensor(d).quantile(0.9)) if d else 0.0})
     log(f"T-{variant} shard {a.shard or 'all'}: {json.dumps(summ)}")
@@ -498,7 +636,7 @@ def lm_pool(a):
     print("self-check PASS ->", out); return 0
 
 
-GUARDED = {"even": True, "shuffle": True, "attn": True, "equal": False}
+GUARDED = {"even": True, "shuffle": True, "const": True, "attn": True, "equal": False}
 
 
 def guard(a):
@@ -536,7 +674,7 @@ def guard_verdict(res, variant):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("even", "shuffle"):
+    for name in ("even", "shuffle", "const"):
         s = sub.add_parser(name)
         s.add_argument("--ranked", required=True); s.add_argument("--data", required=True); s.add_argument("--traces", required=True)
         s.add_argument("--tokenizer", default="", help="the teacher's tokenizer (default: the ranked set's mech_config model)")
@@ -544,9 +682,12 @@ def main(argv=None):
         if name == "even":
             s.add_argument("--even-mass", default="per-pool", help="per-pool (the ranked set's median m per pool; default) | global (one median over every event row) | a number")
             s.add_argument("--even-window", choices=["even", "keep"], default="even", help="the P1 window rows: even (teacher-free) or the ranked p")
-        else:
+        elif name == "shuffle":
             s.add_argument("--seed", type=int, default=0)
             s.add_argument("--shuffle-m", choices=["permute", "recompute"], default="permute")
+            s.add_argument("--donors", choices=["restricted", "all"], default="restricted",
+                           help="restricted (default): donors whose carried mass loses at most --max-drop; all: the draft's cyclic permutation")
+            s.add_argument("--max-drop", type=float, default=0.10)
     f = sub.add_parser("finish"); f.add_argument("--ranked", required=True); f.add_argument("--out", required=True)
     lp = sub.add_parser("lm-pool")
     lp.add_argument("--head-sets", required=True); lp.add_argument("--locus-sets", default="")
@@ -559,7 +700,7 @@ def main(argv=None):
     g.add_argument("--variant", choices=sorted(GUARDED), required=True); g.add_argument("--out", required=True)
     g.add_argument("--kl-floor", type=float, default=0.05); g.add_argument("--require-notes", type=int, default=0)
     a = ap.parse_args(argv)
-    if a.cmd in ("even", "shuffle"):
+    if a.cmd in ("even", "shuffle", "const"):
         return build_cpu(a, a.cmd)
     return {"finish": finish, "lm-pool": lm_pool, "guard": guard}[a.cmd](a)
 

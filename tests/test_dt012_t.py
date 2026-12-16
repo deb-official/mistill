@@ -151,10 +151,11 @@ def test_ranked_mass_medians(tmp_path):
 
 
 # ------------------------------------------------------------------ T-shuffle
-def shuffled(seed, rec, struct, m_mode="permute"):
+def shuffled(seed, rec, struct, m_mode="permute", donors="all", max_drop=0.10):
     out, stats = {}, {}
     for phase, ph in rec["phases"].items():
-        out[phase], stats[phase] = BT.t_shuffle_phase(ph, struct[phase], lambda kind, _p=phase: BT.note_seed(seed, "n", _p, kind), m_mode)
+        out[phase], stats[phase] = BT.t_shuffle_phase(ph, struct[phase], lambda kind, _p=phase: BT.note_seed(seed, "n", _p, kind), m_mode,
+                                                      donors, max_drop)
     return out, stats
 
 
@@ -204,12 +205,117 @@ def test_t_shuffle_singletons_seeds_and_recompute():
         assert abs(float(r["P2"]["m"][j]) - float(r["P2"]["p"][i, region].float().sum())) < 3e-3
 
 
+def test_t_shuffle_restricted_donors():
+    rec, struct = synth_record(8, n_p2=6, n_p2c=8)
+    for max_drop in (0.0, 0.10, 1.0):
+        out, stats = shuffled(0, rec, struct, donors="restricted", max_drop=max_drop)
+        for phase, ph in rec["phases"].items():
+            ev = event_idx(ph); new = out[phase]
+            for kind, perm in stats[phase]["perm"].items():
+                js = [j for j, i in enumerate(ev) if ph["rows"][i][1] == kind]
+                drop = BT.donor_drop_matrix(ph["p"].float()[[ev[j] for j in js]], [struct[phase][ev[j]][0] for j in js], B)
+                for a, b in enumerate(perm):
+                    assert b != a                                                          # never its own target
+                    assert float(new["c"][js[a]]) == float(ph["c"][js[b]]) and float(new["m"][js[a]]) == float(ph["m"][js[b]])
+                    others = [x for x in range(len(js)) if x != a]
+                    if any(float(drop[a, x]) <= max_drop for x in others):
+                        assert float(drop[a, b]) <= max_drop + 1e-6                        # an admissible donor
+                    else:                                                                   # fallback: the least-dropping other row
+                        assert float(drop[a, b]) == min(float(drop[a, x]) for x in others)
+                    _, dropped = BT.carry_row(ph["p"][ev[js[b]]], struct[phase][ev[js[a]]][0])
+                    assert abs(dropped - float(drop[a, b])) < 1e-4                         # the matrix is carry_row's drop
+            loc = [i for i, r in enumerate(ph["rows"]) if r[1] == "locus"]
+            assert torch.equal(new["p"][loc], ph["p"][loc])
+        if max_drop == 1.0:
+            assert all(st["fallback"] == 0 for st in stats.values())
+    a, _ = shuffled(3, rec, struct, donors="restricted"); b, _ = shuffled(3, rec, struct, donors="restricted")
+    assert all(torch.equal(a[ph]["p"], b[ph]["p"]) for ph in a)                            # a function of the seed
+    with pytest.raises(ValueError):
+        shuffled(0, rec, struct, donors="nope")
+
+
+def test_restricted_donors_rule():
+    drop = torch.tensor([[0.0, 0.5, 0.05], [0.3, 0.0, 0.2], [0.01, 0.02, 0.0]])
+    perm, n_fb = BT.restricted_donors(drop, random.Random(0), 0.10)
+    assert perm[0] == 2 and perm[1] == 2 and n_fb == 1 and perm[2] in (0, 1)              # row 1: fallback to its least drop
+
+
 def test_carry_row_drops_unreachable_mass():
     p = torch.tensor([0.5, 0.25, 0.25, 0.0])
     q, dropped = BT.carry_row(p, [0, 2])
     assert torch.allclose(q, torch.tensor([2 / 3, 0, 1 / 3, 0])) and abs(dropped - 0.25) < 1e-6
     q, dropped = BT.carry_row(p, [3])
     assert torch.allclose(q, torch.tensor([0, 0, 0, 1.0])) and dropped == 1.0
+
+
+# ------------------------------------------------------------------ T-const
+CC = {"P1": 0.7, "P2": 1.2, "P2C": 1.6}
+
+
+def synth_counts(struct, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    out = {}
+    for phase, rows in struct.items():
+        cnt = torch.zeros(len(rows), B)
+        for i, (reach, _) in enumerate(rows):
+            cnt[i, reach] = torch.randint(1, 30, (len(reach),), generator=g).float()
+        out[phase] = cnt
+    return out
+
+
+def test_t_const_length_spread_region_mass_and_constant_c():
+    rec, struct = synth_record(9)
+    counts = synth_counts(struct, 9)
+    for phase, ph in rec["phases"].items():
+        new = BT.t_const_phase(ph, struct[phase], counts[phase], MASS, CC)
+        assert new["p"].shape == ph["p"].shape and new["p"].dtype == torch.float16
+        assert new["m"].shape == ph["m"].shape and new["c"].shape == ph["c"].shape
+        assert new["rows"] == ph["rows"] and new["keys"] == ph["keys"]
+        p = new["p"].float()
+        for i, (r, (reach, region)) in enumerate(zip(ph["rows"], struct[phase])):
+            assert float(p[i, [b for b in range(B) if b not in reach]].abs().sum()) == 0.0
+            mass = MASS["P1" if r[1] == "locus" else r[1]]
+            assert abs(float(p[i, region].sum()) - mass) < 2e-3                          # window rows too
+            for part, tot in ((region, mass), ([b for b in reach if b not in region], 1 - mass)):
+                want = counts[phase][i, part] / counts[phase][i, part].sum() * tot
+                assert torch.allclose(p[i, part], want, atol=2e-3)                       # in proportion to the key counts
+        for j, i in enumerate(event_idx(ph)):
+            assert float(new["c"][j]) == pytest.approx(CC[ph["rows"][i][1]])             # one constant per pool
+            assert abs(float(new["m"][j]) - MASS[ph["rows"][i][1]]) < 1e-6
+    assert torch.allclose(BT.length_row(torch.tensor([2.0, 6.0, 0, 0]), [], 0.4), torch.tensor([0.25, 0.75, 0, 0]))
+    assert torch.allclose(BT.length_row(torch.tensor([0, 1.0, 3.0, 0]), [1, 2], 0.4), torch.tensor([0, 0.25, 0.75, 0]))
+    with pytest.raises(ValueError):
+        BT.length_row(torch.zeros(4), [1], 0.4)
+
+
+def test_row_key_counts_support_is_the_reach():
+    offsets = [(2 * t, 2 * t + 2) for t in range(20)]
+    base_tb = torch.tensor([1 + t // 5 for t in range(20)])
+    p1 = M.MechEvent("P1", "A01", 0, 0, 30, spans={"region": [(10, 20)]})
+    p2 = M.MechEvent("P2", "A01.1", 0, 4, 36, spans={"self_line": [(10, 14)], "S": [(20, 24)], "prefix": [(30, 34)]})
+    rows = {"P1": [(14, "locus", 0, -1), (15, "P1", 0, 0)], "P2": [(17, "P2", 1, 0), (12, "P2", 1, 0)]}
+    st = BT.row_structure(base_tb, offsets, [p1, p2], rows, n_base=5)
+    cnt = BT.row_key_counts(base_tb, offsets, [p1, p2], rows, 5, {"P1": 5, "P2": 5 + len(M.EVENT_BUCKETS)})
+    for phase in rows:
+        for i, (reach, _) in enumerate(st[phase]):
+            assert torch.nonzero(cnt[phase][i]).flatten().tolist() == reach
+            assert float(cnt[phase][i].sum()) == rows[phase][i][0] + 1                  # every key 0..pos counted once
+    assert cnt["P1"][1].tolist()[:5] == [0, 5, 5, 5, 1]
+
+
+def test_ranked_c_medians(tmp_path):
+    for s in range(3):
+        torch.save(synth_record(s)[0], tmp_path / f"n{s}.mech.pt")
+    med = BT.ranked_c_medians(sorted(tmp_path.glob("*.mech.pt")))
+    allc = {k: [] for k in BT.EVENT_KINDS}
+    for s in range(3):
+        rec, _ = synth_record(s)
+        for ph in rec["phases"].values():
+            for j, i in enumerate(event_idx(ph)):
+                allc[ph["rows"][i][1]].append(float(ph["c"][j]))
+    for k in BT.EVENT_KINDS:
+        t = torch.tensor(allc[k], dtype=torch.float64)
+        assert abs(med[k] - float(t.median())) < 1e-12 and abs(med[f"abs_{k}"] - float(t.abs().median())) < 1e-12
 
 
 # ------------------------------------------------------------------ teacher-side pools
@@ -377,6 +483,7 @@ def test_guard_verdict_rule():
     assert BT.guard_verdict({**res, "barely_differs": True}, "attn")["verdict"] == "FAIL"
     assert BT.guard_verdict({**res, "barely_differs": True}, "equal")["verdict"] == "REPORTED"
     assert BT.guard_verdict({**res, "barely_differs": None}, "even")["verdict"] == "NOT READ"
+    assert BT.guard_verdict(ok, "const")["verdict"] == "PASS" and BT.guard_verdict(res, "const")["verdict"] == "FAIL"
 
 
 def test_rank_note_matches_eager_attention():

@@ -1,7 +1,7 @@
 #!/bin/bash
 # DT-012 Part T (PLAN/DT-012-T.md §4): build one target set, check it, run its divergence guard. Resumable per note.
 #   CPU sets (AICR, inside an allocation: srun -p cpu -c 8 --mem 64G --pty bash, never a login node):
-#     source slurm/site-aicr.sh && SET=teven bash scripts/dt012/t_build.sh       (also SET=tshuf)
+#     source slurm/site-aicr.sh && SET=teven bash scripts/dt012/t_build.sh       (also SET=tshuf, SET=tconst)
 #   Teacher-pass sets (one GPU each; a box or a cluster GPU job; the rank pass first for tattn):
 #     SET=tattn_rank bash scripts/dt012/t_build.sh    then    SET=tattn bash scripts/dt012/t_build.sh    (also SET=tequal)
 #   SMOKE=1: two notes into ${SET}_smoke (no finish, no guard) -- the smoke list of PLAN §5.
@@ -10,7 +10,7 @@ set -euo pipefail
 D="${MISTILL_DURABLE:?source slurm/site-<cluster>.sh}"; A=$D/artifacts; T=$A/DT-012
 PY="$D/envs/mistill/bin/python"; B=scripts/dt012/build_t_targets.py; TP=scripts/dt012/t_teacher_pass.py
 RANKED=$A/DT-001/targets_mech_dtk; DATA=$D/data/mimic4/dtk; TR=$A/TR-008; TEACHER=$D/models/Qwen3-14B
-SET="${SET:?teven | tshuf | tattn_rank | tattn | tequal}"; NSHARD="${NSHARD:-8}"; SMOKE="${SMOKE:-}"
+SET="${SET:?teven | tshuf | tconst | tattn_rank | tattn | tequal}"; NSHARD="${NSHARD:-8}"; SMOKE="${SMOKE:-}"
 mkdir -p "$T"
 sfx=""; lim=""; [ -n "$SMOKE" ] && { sfx="_smoke"; lim="--limit 2"; NSHARD=1; }
 cpu_set () {  # cpu_set <subcommand> <out> [args...]
@@ -35,8 +35,11 @@ splice () {  # splice <dir> <scope>: DT-009's splice of the kept parts (window r
 case "$SET" in
   teven) cpu_set even "$T/targets_mech_dtk_teven$sfx" --even-mass "${EVEN_MASS:-per-pool}" --even-window "${EVEN_WINDOW:-even}"
          guard "$T/targets_mech_dtk_teven" even teven ;;
-  tshuf) cpu_set shuffle "$T/targets_mech_dtk_tshuf$sfx" --seed "${SHUF_SEED:-0}" --shuffle-m "${SHUF_M:-permute}"
+  tshuf) cpu_set shuffle "$T/targets_mech_dtk_tshuf$sfx" --seed "${SHUF_SEED:-0}" --shuffle-m "${SHUF_M:-permute}" \
+             --donors "${SHUF_DONORS:-restricted}" --max-drop "${SHUF_MAX_DROP:-0.10}"
          guard "$T/targets_mech_dtk_tshuf" shuffle tshuf ;;
+  tconst) cpu_set const "$T/targets_mech_dtk_tconst$sfx"
+         guard "$T/targets_mech_dtk_tconst" const tconst ;;
   tattn_rank)
     RLIM="${LIMIT_NOTES:-100}"; [ -n "$SMOKE" ] && RLIM=2
     $PY $TP rank --ranked "$RANKED" --data "$DATA" --traces "$TR" --model "$TEACHER" --layers "${RANK_LAYERS:-all}" \
