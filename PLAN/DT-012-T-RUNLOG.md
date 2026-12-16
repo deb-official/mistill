@@ -6,8 +6,8 @@
   101 code files, 28 inputs. **sha256 cc40c6af961c5ad49a9ed0b50ce27d79737d5d860d7c0a7fee7d5550e9cc0d6b.**
 - Builders used for the sets: the 21c0c6d archive; `build_t_targets.py`, `t_teacher_pass.py` and `src/` are byte-identical in 45f4c91
   (checked before the lock).
-- Set contents (`cd <dir> && ls | sort | xargs sha256sum | sha256sum`; 493 notes each):
-  teven b64a0a7a…189e7a; tshuf 12366683…177602a… (full values in `artifacts/DT-012/SETS_SHA256.txt` on the box and below)
+- Set contents (`cd <dir> && ls | sort | xargs sha256sum | sha256sum`; 493 notes each; also `artifacts/DT-012/SETS_SHA256.txt` on
+  the box):
 
 ```
 targets_mech_dtk_teven b64a0a7af31cd4713e36760286dad934dab74603f281f42f780493739d189e7a 493
