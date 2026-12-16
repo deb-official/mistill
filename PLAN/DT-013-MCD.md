@@ -269,6 +269,26 @@ non-inferiority means the lower 95% bound of the per-note bootstrap of micro-F1 
 5. **The retrain:** forced once (`--mcd-retrain-interval 2 --mcd-retrain-samples 4`), timed.
 6. **Coverage of the rejected half:** how many of the 493 ids have a base-student generation (a file listing).
 
+### 6.1 Smoke results (2026-12-16; AICR, one B200, jobs 2206654 and 2207757; not yet reviewed)
+
+Source of every number: `summary_2206654.json` / `summary_2207757.json` (summarize.py over the jobs' jsonl; aggregates only).
+The first job ranked all 639 `targets_dtk` files (every split), so 3 of its 8 picks were not training notes: stage 1 and arms 1-2
+ran the 5 trainable ones (n_trace 6,022-14,505) and arm 3's pick was untrainable. Fixed in 7e7939d (`check_only`, `smoke_pick.py`);
+arm 3 reran on the longest trainable note with mech targets (n_trace 14,505, the corpus maximum).
+
+| item | measured | verdict |
+|---|---|---|
+| 1. stage 1 | teacher 4.6 s/note median (first note 33.9 s), peak 42.4 GiB; student 2.9 s/note, 18.1 GiB; normalised MSE first layer 0.0026 (teacher) / 0.0066 (student), last layer 0.14-0.18; 0 dead features; ids_sha assertion held in every stage-2 run; Qwen3-4B ties its embeddings (config), Qwen3-14B does not | pass |
+| 2. arm 1 | peak 39.4 GiB; 16.1 s/note incl. one 10.7 s retrain vs 7.2 s/note for `train_student.py` vanilla bf16 on the same notes and card; rho median 0.0012 (chosen half 0.0007; the same with ÷500: 0.0122); MCD share of the layer-0 gradient norm 0.15 % (embedding 0.02 %); mcd_none 0; graph (checkpointing) assertion held | pass |
+| 3. arm 2 | peak 39.4 GiB; 8.2 s/note; 213-431 event rows per note (median 278); rho median 0.0148; layer-0 gradient share 2.3 % | pass |
+| 4. arm 3 | peak 37.7 GiB on the longest note; 31.5 s for it; rho 0.0008; layer-0 gradient share 0.10 %; P1/P2 terms present | pass (rerun) |
+| 5. retrain | 4 lookahead notes in 10.7 s (≈ 2.7 s/note) | pass |
+| 6. rejected half | 493 of the 493 training notes have a base-student generation | pass |
+
+Corpus n_trace (493 training notes, job 2207757): median 6,000, p10 3,619, p90 9,443; 69 % above 5,000. For the chosen half
+the yardstick-to-rho ratio is n_trace / 500 by construction (512-row cap, ÷ n_trace vs ÷ 500): median 12 over the corpus, 17
+over the smoke notes.
+
 ## 7. Compute (estimates unless a source is named)
 
 | Item | H100-80GB | A100-80GB | Basis |
