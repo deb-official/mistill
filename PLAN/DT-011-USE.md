@@ -184,3 +184,11 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
     per input before the difference (bf16 MISTILL seed-average minus Feature-KD seed-average, on the common support, same
     bootstrap, median and sign test). It is therefore no longer single-seed for Feature-KD, but stays **descriptive only**: it
     changes no §4 reading and not the PRIMARY. The uniform-attention row stays single-seed.
+- 2026-12-16 (AMENDMENT 2, before any Part A output of these runs exists). `mech_randheads_t1` s0 and s1 were trained on
+  2026-09-22, before the trainer recorded a pool seed: it drew the random heads with Python's salted `hash(kind)` and no
+  `PYTHONHASHSEED`, and stored no pool, so their trained pool cannot be rebuilt (Part A stopped with a TypeError). Fix
+  (`scripts/dt007/evidence_heads.py`): for such runs the trained-pool panel is omitted, with a printed note; every other panel
+  (sup, own, random) is computed unchanged. The PRIMARY and its RandHeads comparison use the `own` pool, so they are unaffected;
+  the trained-pool panel of the RandHeads average is over the two `pool0_t1` runs only, disclosed. These two runs' Part A runs in
+  their own box tree and lock (Part B, which never reads the trained pool, ran in the original lanes). No published result
+  rebuilt these pools (DT-007 never read these runs; the paper uses their training outcomes and own heads only).

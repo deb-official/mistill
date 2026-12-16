@@ -153,7 +153,12 @@ def build_pools(args, L, H):
         pools["sup"] = train_student.student_pools(args.sup_sets, None, K_POOL, TAU, "hd", None, L, H, log=lambda *a, **k: None)
         if args.run_config:
             cfg = json.loads(Path(args.run_config).read_text()); c = cfg.get("args", cfg)
-            if c.get("arm") == "mech" and c.get("heads", "hd") != "hd":
+            if c.get("arm") == "mech" and c.get("heads", "hd") != "hd" and "pool_seed" not in c and "pools" not in cfg:
+                # Runs trained before the pool seed was recorded (Sep 2026): that trainer drew the random heads with Python's
+                # salted hash(kind) and no PYTHONHASHSEED, and stored no pool, so the pool cannot be rebuilt. The trained-pool
+                # panel is omitted for them (DT-011 amendment 2); every other panel is computed.
+                print(f"[evidence_heads] trained pool not reconstructible for {args.run_config} (no pool_seed, no stored pools): panel omitted")
+            elif c.get("arm") == "mech" and c.get("heads", "hd") != "hd":
                 pools["trained"] = train_student.student_pools(args.sup_sets, None, int(c.get("k", K_POOL)), float(c.get("tau_scale", TAU)),
                                                                c["heads"], c.get("pool_seed"), L, H, log=lambda *a, **k: None)
         if args.own_sets and Path(args.own_sets).exists():
