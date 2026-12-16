@@ -170,6 +170,8 @@ def run_pass(side, model, seqs, out, seed=307, n_features=None, dump_rows=True, 
         done_ids.add(ex); n_new += 1
         mf.write(json.dumps({"side": side, "n": len(done_ids), "tokens": mets["first"]["tokens"],
                              **{f"{k}_{m}": mets[k][m] for k in mets for m in ("mse_loss", "dead_features")},
+                             "n_ids": len(rec["ids"]), "n_rej_ids": len(rec["rej_ids"]) if rec["rej_ids"] is not None else 0,
+                             "peak_gib": torch.cuda.max_memory_allocated() / 2 ** 30 if torch.cuda.is_available() else 0.0,
                              "elapsed": time.time() - t0}) + "\n"); mf.flush()
         if len(done_ids) % 10 == 0:
             log(f"  {side} {len(done_ids)} notes; mse first {mets['first']['mse_loss']:.4g} last {mets['last']['mse_loss']:.4g} ({time.time() - t0:.0f}s)")

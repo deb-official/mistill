@@ -116,6 +116,9 @@ def parse(argv=None):
     ap.add_argument("--mcd-retrain-interval", type=int, default=A.hp("retrain_interval"))
     ap.add_argument("--mcd-retrain-samples", type=int, default=A.hp("retrain_samples"))
     ap.add_argument("--dry-run", action="store_true", help="tiny random Qwen3 teacher/student, synthetic notes and targets, CPU; runs stage 1 first")
+    ap.add_argument("--mcd-grad-probe", action="store_true",
+                    help="smoke only (PLAN §6): per micro-batch, mcd_probe.jsonl gets L_CoT, the circuit term, rho, the layer-0 gradient "
+                         "norms of the circuit term vs the whole loss, seconds and peak memory (aggregates, no ids)")
     return ap.parse_args(argv)
 
 
@@ -373,6 +376,9 @@ def main(argv=None) -> int:
         return out_[:n]
 
     metrics_f = open(out / "metrics.jsonl", "a")
+    probe_f = open(out / "mcd_probe.jsonl", "a") if args.mcd_grad_probe else None
+    l0_params = [(n, p) for n, p in model.named_parameters() if n.startswith(("model.embed_tokens.", "model.layers.0."))]
+    tied = bool(getattr(model.config, "tie_word_embeddings", False))
     t0 = time.time()
     checked_graph = False
     for epoch in range(state["epoch"], args.epochs):
@@ -387,11 +393,18 @@ def main(argv=None) -> int:
                 log("wall budget spent; checkpointed"); return 0
             batch = order[cursor:cursor + args.global_batch]
             for b_i, j in enumerate(batch):
+                if probe_f is not None:
+                    if cuda:
+                        torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats()
+                    t_mb = time.time(); t_rt = 0.0
                 if mcd.tick():                                           # upstream: at the start of compute_loss
                     up = upcoming(epoch, cursor + b_i, args.mcd_retrain_samples)
                     seqs = ((s[0], s[4]) for s in map(sequences_of, up))
+                    t_r = time.time()
                     with torch.no_grad():
                         mcd.retrain(model, inner, seqs)
+                    if probe_f is not None:
+                        t_rt = time.time() - t_r
                 mcd.count()
                 it = items[j]; ex = it["example_id"]
                 ids, n_prompt, off, text, rids, rn = sequences_of(j)
@@ -422,6 +435,7 @@ def main(argv=None) -> int:
                     else:
                         ce = ce_chunked(feats, tokens[0], head=head); loss, parts = ce, {"ce": ce.detach(), "kl": torch.zeros(())}
                     parts = {k: v.item() for k, v in parts.items()}
+                    l_cot_val = loss.item()
                     if mech is not None:
                         ml, mp = mech.loss_for(ex, it["prompt"].read_text(), it["trace"].read_text(), off, n_prompt, text,
                                                model, inner, outp.hidden_states, x, head, feats, tok, mech_inv)
@@ -446,7 +460,31 @@ def main(argv=None) -> int:
                         parts.update(mcd=lm.item(), mcd_w=args.mcd_alpha * wf * lm.item(), mcd_rows=pc.n_rows, mcd_rej=float(pr is not None and pr.value is not None))
                     else:
                         parts.update(mcd_none=1.0)
+                if probe_f is not None:
+                    ps = [p for _, p in l0_params]
+                    g_m = (torch.autograd.grad(args.mcd_alpha * wf * lm.to(odev), ps, retain_graph=True, allow_unused=True)
+                           if lm is not None and lm.requires_grad else [None] * len(ps))
+                    before = [p.grad.detach().clone() if p.grad is not None else None for p in ps]
                 (loss / len(batch)).backward()
+                if probe_f is not None:
+                    def _n(gs, emb):
+                        v = [g.float().pow(2).sum() for (n, _), g in zip(l0_params, gs) if g is not None and n.startswith("model.embed_tokens.") == emb]
+                        return float(torch.stack(v).sum().sqrt()) if v else 0.0
+                    tot = [(p.grad - b if b is not None else p.grad) * len(batch) if p.grad is not None else None for p, b in zip(ps, before)]
+                    if cuda:
+                        torch.cuda.synchronize()
+                    pv = pc.value.item() if pc is not None and pc.value is not None else None
+                    rec_p = {"step": state["step"], "micro": b_i, "n_trace": T, "n_answer": pc.n_answer if pc is not None else None,
+                             "mcd_rows": pc.n_rows if pc is not None else 0, "l_cot": l_cot_val, "mcd": lm.item() if lm is not None else None,
+                             "mcd_chosen": pv, "rej": pr is not None and pr.value is not None, "w": wf,
+                             "rho": (args.mcd_alpha * lm.item() / l_cot_val) if lm is not None else None,
+                             "rho_chosen": (args.mcd_alpha * pv / l_cot_val) if pv is not None else None,
+                             "rho_chosen_len500": (args.mcd_alpha * pv * pc.n_answer / 500 / l_cot_val) if pv is not None else None,
+                             "g_mcd_l0": _n(g_m, False), "g_mcd_emb": _n(g_m, True), "g_all_l0": _n(tot, False), "g_all_emb": _n(tot, True),
+                             "tied_embeddings": tied, "seconds": time.time() - t_mb, "retrain_seconds": t_rt,
+                             "peak_gib": torch.cuda.max_memory_allocated() / 2 ** 30 if cuda else 0.0}
+                    probe_f.write(json.dumps(rec_p) + "\n"); probe_f.flush()
+                    del g_m, before, tot
                 acc["loss"] += loss.item(); acc["n"] += 1
                 for k in KEYS[1:]:
                     acc[k] += parts.get(k, 0.0)
