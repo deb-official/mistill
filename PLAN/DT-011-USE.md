@@ -253,3 +253,12 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
     contrasts (`mean_contrast`); one context row, MISTILL λ 0.03 − bf16 CoT-KD (own | window | MAP); Part B, Part B's PRIMARY statistic
     (`boot_delta_contrast`). Labels "above" / "not distinguished" / "below" by the interval. Secondary and descriptive: it changes no
     §4 reading and not the PRIMARY, and the paper states that it was added after the read.
+
+- 2026-12-17 ≈ 03:10–04:10 UTC: AMENDMENT 4 run and read.
+  - Box A (Lambda 8×A100-80GB) tree `~/dt011f` (own lock `LOCK.json` 14d9673c…, 38 code / 18 inputs, written 03:10:36 before any
+    output). Inputs staged from AICR (digests equal); the three λ 0.03 weight files from Explorer by a temporary key (removed after),
+    sha256 equal to the Explorer list. Lanes on GPUs 0, 2, 4: Part A MDACE ≈ 1,185 s, Part B ≈ 570 s each, all rc 0 with DONE.
+  - Pulled to `$A/DT-011/USE_lambda_amend4` (1,360 files; digest over per-file sha256 475c105d… on both sides).
+  - Read root `$A/DT-011/USE_read_amend4` (symlinks: the three λ 0.03 runs, RandHeads pool0 λ 0.3 s0–s2 and bf16 CoT-KD s0–s2 as in
+    `USE_read`); supplementary read lock `USE_read_amend4_LOCK.json` 140543c6… (40 code at 36eef7d, 4,077 inputs); output
+    `USE_RESULT_AMEND4.json` (env dt005_cpu). own_cx has no input for these runs (no CodiEsp ranking), as expected.
