@@ -193,3 +193,40 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
     per input before the difference (bf16 MISTILL seed-average minus Feature-KD seed-average, on the common support, same
     bootstrap, median and sign test). It is therefore no longer single-seed for Feature-KD, but stays **descriptive only**: it
     changes no §4 reading and not the PRIMARY. The uniform-attention row stays single-seed.
+
+- 2026-12-17 ≈ 01:45 UTC: the owed Part B rerun, the merge, the lock and the read.
+  - **testB.** Part B was rerun for `Qwen3-4B__mech_fp32_l0.01__s0` and `Qwen3-4B__mech_randheads_pool0_l0.3__s0` in tree `~/dt011e` on
+    the DT-011 box, under lock 2d85c551…. The original passes had "0 notes with a generation", because these runs' test generations live
+    in `eval/<run>_test`; that directory was staged as `eval/<run>`. Each rerun has 150 notes. The tree was copied to AICR as
+    `USE_lambda_testB`.
+  - **Teacher passes (coordinator's decision, made before any result was read).** The PRIMARY teacher is the plan's H100 lane in
+    `$A/DT-011/USE` (LOCK_h100.json 0757cfae…: `teacher/mdace` and `teacher/test250`, both with DONE). It is the plan's named lane and
+    was complete and locked first. The reruns are a REPLICATE: `USE_lambda_teacher` mdace (lock 6a086011…) and `USE_lambda_box1`
+    `teacher/test250`. They exist only because the H100 output was wrongly believed lost. Neither copy was chosen by its results.
+    Check of the two copies, metadata only:
+    - MDACE: 299 / 299 inputs, 5,769 events each, no input with a different event count or window count. Teacher-pool per-window masses:
+      max absolute difference 0.0761, median per-event max 0.00028.
+    - test250: 250 / 250 inputs, 5,192 events each, the same matching. Max 0.0413, median 0.00029.
+    - The MDACE META.json files differ only in `model` and `run_dir` (box paths).
+  - **Merge.** `$A/DT-011/USE` is left untouched. Two symlink roots hold every DONE pass of the lane trees: `USE_read` (H100 teacher)
+    and `USE_read_teacherrep` (the replicate teacher; it differs only in `A/teacher/{mdace,test250}`).
+    - Each root has 26 MDACE arms, 17 test250 arms and 24 Part B arms.
+    - No pass is DONE in two trees, apart from the teacher passes above.
+    - The failed box1 passes lack DONE and are not linked: teacher/mdace, randheads_t1 s0/s1 mdace, and B for fp32 s0 and
+      randheads_pool0_l0.3 s0.
+  - **Lane locks and code check.** USE_lambda_box1 265c9eaa…, USE_lambda_teacher 6a086011…, USE_lambda_amend1 dad4bba2…,
+    USE_lambda_amend2 319d8610…, USE_lambda_testB 2d85c551…, USE_lambda_fkd12 459ae3ca…, and the H100 lock 0757cfae….
+    - Each lock's 36 code hashes were compared with dt011-dt012. `use_read.py` and its imports match the branch in every lock. The only
+      differences are `PLAN/DT-011-USE.md` (the amendments) and the pre-amendment-2 `evidence_heads.py` (H100, box1, teacher, amend1).
+    - Every lane lock lists box input paths (`/home/ubuntu/...`), so none can pass `lock.py check` on AICR.
+  - **Read lock.** A supplementary read lock, `$A/DT-011/USE_read_LOCK.json` (sha256 c0ca0298…), was written on AICR with `lock.py`.
+    - Code: the box1 code set plus every repo file the readers import (`scripts/dt005/codiesp/codiesp_io.py`,
+      `scripts/dt005/screen_native.py`) and `scripts/dt011/use_read_amend.py`, 39 files. They are taken from dt011-dt012 @ 4dd9750 via
+      `git archive`, so `code_commit` is empty and the commit is stated in its rule.
+    - Inputs: all 31,516 files under both roots.
+    - Every read checked this lock; `--no-lock` was never used.
+  - **Read.** Commit 4dd9750 (`use_read_amend.py` committed before the read). Outputs: `USE_RESULT_A_mdace`, `USE_RESULT_A_test250`,
+    their `_teacherrep` twins, `USE_RESULT_B` and `USE_RESULT_AMEND`.
+    - Part A ran in the `mistill` env.
+    - Part B and the amendment reading ran in the `dt005_cpu` env (scikit-learn 1.9.1, numpy 2.4.6, scipy 1.18.1). The `mistill` env
+      on AICR has no scikit-learn; its first attempt stopped at the import and wrote nothing.
