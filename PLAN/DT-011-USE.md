@@ -236,3 +236,20 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
   Part B's own PRIMARY statistic, as `use_read_amend.py` does: Δ_MISTILL − Δ_arm (AUROC(C+H) − AUROC(C) per arm), note bootstrap
   with refit (`use_read.boot_delta_contrast`, 2,000 draws). Both rows are "not distinguished" by it; since Part B's PRIMARY is not
   detected, these rows are reported in the appendix only, never as a main-text finding.
+
+- 2026-12-17 (AMENDMENT 4, the author's decision, made AFTER the read of §2 item 9; disclosed as post hoc). The "MISTILL − RandHeads,
+  fp32 matched-selection pool" secondary (§2 item 9; `G["rand_fp32_matched"]` in `use_read.py`) pairs bf16 MISTILL at its default λ 0.1
+  (`Qwen3-4B__mech__s<k>`) with bf16 RandHeads at its DT-003 A2 pick λ 0.3 (`Qwen3-4B__mech_randheads_pool0_l0.3__s<k>`). Both runs
+  are bf16 (`bf16_params: true` in their configs), so the label "fp32" in §2 items 5 and 9 is wrong, and only RandHeads is at its
+  selected λ. That contrast stays reported as read (−0.004 on own | window | MAP), under the corrected label "MISTILL λ 0.1 −
+  RandHeads λ 0.3 (bf16)".
+  - Added: the selected-λ matched contrast, each arm at its own A2 pick: `Qwen3-4B__mech_l0.03__s<k>` (MISTILL's A2 pick) minus
+    `Qwen3-4B__mech_randheads_pool0_l0.3__s<k>`, seed-matched, k = 0, 1, 2.
+  - The three MISTILL λ 0.03 runs use their existing own head sets (`HD-S-Qwen3-4B__mech_l0.03__s<k>`) and their test generations
+    (s0 from `eval/<run>_test`, staged as `eval/<run>` as in the testB rerun; s1, s2 from `eval/<run>`). They run Part A on MDACE and
+    Part B by the same lane code (`lambda_lane.sh`, amendment 2's `evidence_heads.py`), in their own box tree under their own lock.
+    Weights from Explorer (the author approved a temporary Explorer key on the box for this copy, removed afterwards).
+  - Reading, fixed now (`scripts/dt011/use_read_amend4.py`): Part A, the same seven cells and statistic as the item 9 secondary
+    contrasts (`mean_contrast`); one context row, MISTILL λ 0.03 − bf16 CoT-KD (own | window | MAP); Part B, Part B's PRIMARY statistic
+    (`boot_delta_contrast`). Labels "above" / "not distinguished" / "below" by the interval. Secondary and descriptive: it changes no
+    §4 reading and not the PRIMARY, and the paper states that it was added after the read.
