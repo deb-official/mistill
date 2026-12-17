@@ -230,3 +230,9 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
     - Part A ran in the `mistill` env.
     - Part B and the amendment reading ran in the `dt005_cpu` env (scikit-learn 1.9.1, numpy 2.4.6, scipy 1.18.1). The `mistill` env
       on AICR has no scikit-learn; its first attempt stopped at the import and wrote nothing.
+
+- 2026-12-17 (clarification, the author's decision, made AFTER the read; it changes no label). Amendments 1 and 3 say "per input ...
+  same bootstrap ... as item 8", which is Part A's wording; Part B has no per-input score. For Part B the two control rows are read by
+  Part B's own PRIMARY statistic, as `use_read_amend.py` does: Δ_MISTILL − Δ_arm (AUROC(C+H) − AUROC(C) per arm), note bootstrap
+  with refit (`use_read.boot_delta_contrast`, 2,000 draws). Both rows are "not distinguished" by it; since Part B's PRIMARY is not
+  detected, these rows are reported in the appendix only, never as a main-text finding.
