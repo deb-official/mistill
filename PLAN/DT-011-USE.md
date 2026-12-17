@@ -280,3 +280,14 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
     second lock written after the head sets exist and before any Part A output.
   - Reading, fixed now (`scripts/dt011/use_read_amend5.py`): MDACE, own | window | MAP first, then R@3, P1, P2C; `mean_contrast`;
     "above" / "not distinguished" / "below" by the interval. Single-seed points are descriptive. Changes no §4 reading and not the PRIMARY.
+
+- 2026-12-17 ≈ 04:35–11:00 UTC: AMENDMENT 5 run and read.
+  - Box A tree `~/dt011g`. Head sets for `Qwen3-4B__mech_l0.3__s0` and `Qwen3-4B__mech_randheads_pool0_l0.03__s0` under
+    `HDS_LOCK_amend5.json` 6eb6c462… (31 code / 627 inputs; a first copy of this lock landed in the DT-012 tree because
+    `slurm/site-lambda.sh` hardcodes `MISTILL_DURABLE`; nothing ran from it, it was removed and the lock rewritten with explicit
+    exports). Then the lane lock `USE/LOCK.json` ed57917c… (39 code / 13 inputs, 10:23:56) and Part A MDACE lanes on GPUs 1, 4
+    (≈ 1,178 s each, rc 0, DONE).
+  - Pulled to `$A/DT-011/USE_lambda_amend5` (603 files, digest 6f54f1e0…) and `$A/HD-S-<run>` (503 files each; d4e32abf…,
+    1e2e3766…), digests equal on both sides; logs + HDS lock in `USE_lambda_amend5_logs/`.
+  - Read root `$A/DT-011/USE_read_amend5` (symlinks per AMENDMENT 5); read lock `USE_read_amend5_LOCK.json` 7d9c5db7… (41 code at
+    efcc33b, 3,311 inputs); output `USE_RESULT_AMEND5.json` (env dt005_cpu).
