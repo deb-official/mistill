@@ -262,3 +262,21 @@ A positive answer gives a use of the installed mechanism that a reader can see. 
   - Read root `$A/DT-011/USE_read_amend4` (symlinks: the three λ 0.03 runs, RandHeads pool0 λ 0.3 s0–s2 and bf16 CoT-KD s0–s2 as in
     `USE_read`); supplementary read lock `USE_read_amend4_LOCK.json` 140543c6… (40 code at 36eef7d, 4,077 inputs); output
     `USE_RESULT_AMEND4.json` (env dt005_cpu). own_cx has no input for these runs (no CodiEsp ranking), as expected.
+
+- 2026-12-17 (AMENDMENT 5, the author's decision, made after AMENDMENT 4's read; post hoc, disclosed). The author fixes the paper's
+  MISTILL − RandHeads comparison as the one at EQUAL λ (same attention-loss weight, so only the targeted heads differ): the selected-λ
+  contrast of amendment 4 compares arms whose λ was selected on task F1, not on localization, and gave RandHeads 10× the weight.
+  Amendment 4 stays reported (appendix). The existing equal-λ point is λ 0.1 (§2 item 9's bf16 RandHeads average). Added, so that
+  the equal-λ reading does not rest on one λ:
+  - Two more equal-λ points from the DT-003 A2 grid, all RandHeads runs on the same random pool (pool_seed 0):
+    λ 0.3: `Qwen3-4B__mech_l0.3__s0` − `Qwen3-4B__mech_randheads_pool0_l0.3__s0`;
+    λ 0.03: `Qwen3-4B__mech_l0.03__s0` − `Qwen3-4B__mech_randheads_pool0_l0.03__s0` (and MISTILL's three λ 0.03 seeds averaged
+    against that one RandHeads seed); and, for the same pool at λ 0.1, `Qwen3-4B__mech__s<k>` − `Qwen3-4B__mech_randheads_pool0_t1__s<k>`,
+    k = 1, 2.
+  - `mech_l0.3__s0` and `randheads_pool0_l0.03__s0` have no own head sets. They are made first by the recipe that made every
+    own head set (`slurm/lambda_dt001_chain.sh` with STAGES=hds: `hd001_attribute.sbatch` mode full on the 100 `tr006k` val traces of
+    `TR-007`, YaRN ×2, char events, 3 lanes on one 80 GB GPU, then `hd001_readout.aicr.sbatch`), in their own box tree under their
+    own lock. Then Part A on MDACE only (these grid runs have no test generations, so no Part B), by the same lane code, under a
+    second lock written after the head sets exist and before any Part A output.
+  - Reading, fixed now (`scripts/dt011/use_read_amend5.py`): MDACE, own | window | MAP first, then R@3, P1, P2C; `mean_contrast`;
+    "above" / "not distinguished" / "below" by the interval. Single-seed points are descriptive. Changes no §4 reading and not the PRIMARY.
