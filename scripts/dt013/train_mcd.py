@@ -116,6 +116,10 @@ def parse(argv=None):
     ap.add_argument("--mcd-retrain-interval", type=int, default=A.hp("retrain_interval"))
     ap.add_argument("--mcd-retrain-samples", type=int, default=A.hp("retrain_samples"))
     ap.add_argument("--dry-run", action="store_true", help="tiny random Qwen3 teacher/student, synthetic notes and targets, CPU; runs stage 1 first")
+    ap.add_argument("--mcd-alpha-lenmatch", type=float, default=0.0,
+                    help="PLAN §5.3 fallback cell cotkd_mcd_lenmatched: alpha x n_trace / N per note (N = MCD's response length, 500; "
+                         "0 = off, MCD as released)")
+    ap.add_argument("--config-only", action="store_true", help="write config.json and stop before training (the config-diff check)")
     ap.add_argument("--mcd-grad-probe", action="store_true",
                     help="smoke only (PLAN §6): per micro-batch, mcd_probe.jsonl gets L_CoT, the circuit term, rho, the layer-0 gradient "
                          "norms of the circuit term vs the whole loss, seconds and peak memory (aggregates, no ids)")
@@ -277,7 +281,8 @@ def main(argv=None) -> int:
         from mistill.rope import max_len, yarn_config
         items = TS.load_corpus(args.data, args.traces, args.targets if args.kl_mode in ("topk", "uld") else "", args.split, args.limit,
                                mech_targets=args.mech_targets if args.arm == "mech" else "", only=[x for x in args.only.split(",") if x])
-        assert items, "no trainable examples"
+        A.check_only(args.only.split(","), items)
+        assert items, "no trainable examples" + (" (the mech arm keeps only notes with mech targets)" if args.arm == "mech" else "")
         tok = AutoTokenizer.from_pretrained(args.student)
         dtype = torch.bfloat16 if args.bf16_params else torch.float32
         if args.student_devices > 1:
@@ -290,8 +295,8 @@ def main(argv=None) -> int:
     # train_student.py: gradient checkpointing (transformers >= 5 defaults to use_reentrant=False, which the layer-0
     # tap relies on: the hooked tensor keeps its graph; asserted on the first note), cache off, train mode
     model.gradient_checkpointing_enable(); model.config.use_cache = False; model.train()
+    skipped = []
     if not args.dry_run:
-        skipped = []
         for it in items:                                                   # train_student.py's length guard
             n = len(tok(TS.chat_prefix(tok, it["prompt"].read_text(), args.thinking), add_special_tokens=False).input_ids) + len(tok(it["trace"].read_text(), add_special_tokens=False).input_ids)
             if n > max_seq:
@@ -322,13 +327,15 @@ def main(argv=None) -> int:
     warm = max(int(args.warmup * total_steps), 1)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min((s + 1) / warm, 0.5 * (1 + math.cos(math.pi * min(max(s - warm, 0) / max(total_steps - warm, 1), 1.0)))))
     mcd_warm = A.lr_warmup_steps(args.warmup, total_steps) if args.mcd_warmup < 0 else args.mcd_warmup
-    cfg = {**vars(args), "n_examples": len(items), "max_seq": max_seq, "example_ids": [x["example_id"] for x in items],
+    cfg = {**vars(args), "n_examples": len(items), "n_skipped": len(skipped), "max_seq": max_seq, "example_ids": [x["example_id"] for x in items],
            "dt013": {"mcd": A.describe(), "vendored_ok": A.check_vendored(), "mcd_warmup_effective": mcd_warm, "same_tokenizer": same_tok,
                      "stage1": {f: json.loads((Path(args.mcd_stage1) / f).read_text()) for f in ("teacher.done", "student.done")}},
            "torch": torch.__version__, "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
     if mech is not None:
         cfg.update({"pools": mech.raw, "pool_source": mech.pool_source, "pool_matches_draw": mech.pool_matches_draw, "pool_seed_effective": mech.pool_seed})
     (out / "config.json").write_text(json.dumps(cfg, indent=1, default=str))
+    if args.config_only:
+        log(f"config only: {out / 'config.json'}"); return 0
     log(f"{args.arm}+MCD[{args.mcd_positions}{'+rejected' if args.mcd_rejected_traces else ''}]: {len(items)} examples x {args.epochs} epochs, "
         f"global batch {args.global_batch}, seed {args.seed}; alpha {args.mcd_alpha:g}, circuit warm-up {mcd_warm} steps")
 
@@ -455,6 +462,8 @@ def main(argv=None) -> int:
                         if args.mcd_rejected_traces and args.mcd_positions == "first512":
                             pr = mcd.rejected(trec, inner, rids, rn)
                     lm = A.combine(pc, pr) if pc is not None else None
+                    if lm is not None and args.mcd_alpha_lenmatch > 0:              # §5.3 fallback: alpha x n_trace / 500
+                        lm = lm * (T / args.mcd_alpha_lenmatch)
                     if lm is not None:
                         loss = loss + args.mcd_alpha * wf * lm.to(odev)
                         parts.update(mcd=lm.item(), mcd_w=args.mcd_alpha * wf * lm.item(), mcd_rows=pc.n_rows, mcd_rej=float(pr is not None and pr.value is not None))

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,13 +22,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 # palette: categorical slots 1-2 of the reference palette (CVD-safe as a pair), plus neutral inks
 MISTILL_C, VANILLA_C = "#2a78d6", "#eb6834"
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#898781", "#e1e0d9"
 
 STUDENTS = ("SmolLM3-3B", "Qwen3-4B")
-TITLES = {"SmolLM3-3B": "SmolLM3-3B (other family)", "Qwen3-4B": "Qwen3-4B (teacher's family)"}
+TITLES = {"SmolLM3-3B": "SmolLM3-3B (other family)", "Qwen3-4B": "Qwen3-4B (same family)"}
 SMOL = ("SmolLM3-3B",)
 BOTH = STUDENTS
 
@@ -35,10 +37,10 @@ BOTH = STUDENTS
 FULL_SCOPE = {"mech_tuni_t1", "mech_trand0_t1", "mech_trand1_t1"}
 MARKER_FULL = "s"
 
-# DT-012 Part T arms: names fixed when the builders exist (PLAN/DT-012-CONTROLS.md §5); until then these rows have no
-# data and are dropped (or print "pending").
-T_EVEN, T_SHUFFLE, T_ATTN, T_EQUAL, RANDHEADS_L = ("mech_teven_t1", "mech_tshuffle_t1", "mech_tattn_t1",
-                                                   "mech_tequal_t1", "mech_randheads_layer_t1")
+# DT-012 Part T arms (PLAN/DT-012-T.md; bf16, lambda 0.1, three seeds, both students): the run names as trained.
+T_EVEN, T_CONST, T_SHUFFLE, T_ATTN, T_EQUAL, RANDHEADS_L = (
+    "mech_tteven_bf16_l0.1", "mech_ttconst_bf16_l0.1", "mech_ttshuf_bf16_l0.1", "mech_ttattn_bf16_l0.1",
+    "mech_ttequal_bf16_l0.1", "mech_randl_lm0_bf16_l0.1")
 
 
 @dataclass(frozen=True)
@@ -50,7 +52,7 @@ class RowSpec:
     base: bool = False
 
 
-def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.01") -> list[RowSpec]:
+def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.001") -> list[RowSpec]:
     """The row list (same labels for both students; the fp32 MISTILL row reads the λ the selection picks on SmolLM3-3B)."""
     if student is not None and student not in STUDENTS:
         raise ValueError(f"unknown student: {student}")
@@ -59,19 +61,24 @@ def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.01")
         RowSpec("references", "untrained", base=True),
         RowSpec("references", "CoT-KD (fp32)", ("vanilla",)),
         RowSpec("references", "CoT-KD (bf16)", ("vanilla_bf16",)),
+        RowSpec("references", "Feature-KD", ("feature_kd",)),
         RowSpec("MISTILL", "MISTILL (bf16)", ("mech",)),
         RowSpec("MISTILL", "MISTILL (fp32)", (fp32,)),
         RowSpec("where", "random positions", ("mech_randpos_t1",)),
+        RowSpec("where", "random positions and heads", ("mech_randboth_t1",)),
         RowSpec("which teacher heads", "all heads of the ranked layers", ("mech_tuniA_t1", "mech_tuni_t1"), SMOL),
         RowSpec("which teacher heads", "40 random teacher heads",
                 ("mech_trand0A_t1", "mech_trand1A_t1", "mech_trand0_t1", "mech_trand1_t1"), SMOL),
-        RowSpec("which teacher heads", "teacher-free target", (T_EVEN,), SMOL),
-        RowSpec("which teacher heads", "shuffled teacher target", (T_SHUFFLE,), SMOL),
-        RowSpec("which teacher heads", "attention-chosen teacher heads", (T_ATTN,), SMOL),
-        RowSpec("which teacher heads", "equal head weights", (T_EQUAL,), SMOL),
-        RowSpec("which student heads", "40 random student heads",
+        RowSpec("what the target needs", "even attention (T-even)", (T_EVEN,)),
+        RowSpec("what the target needs", "... and constant signal (T-const)", (T_CONST,)),
+        RowSpec("what the target needs", "shuffled targets (T-shuffle)", (T_SHUFFLE,)),
+        RowSpec("what the target needs", "heads chosen by attention (T-attn)", (T_ATTN,)),
+        RowSpec("what the target needs", "equal head weights (T-equal)", (T_EQUAL,)),
+        RowSpec("which supervised heads", "40 random heads",
                 ("mech_randheads_t1", "mech_randheads_pool0_t1")),
-        RowSpec("which student heads", "… from the ranked layers", (RANDHEADS_L,)),
+        RowSpec("which supervised heads", "… from the ranked layers", (RANDHEADS_L,)),
+        RowSpec("which supervised heads", "bottom-40 (most negative)", ("mech_bottom_t1",)),
+        RowSpec("which supervised heads", "all pool-layer heads, unranked", ("mech_uniform_t1",), ("Qwen3-4B",)),
         RowSpec("terms", "interaction term only", ("mech_interonly_t1",)),
     ]
 
@@ -116,8 +123,10 @@ def xrange_for(st, rows):
             if s.get("rand") is not None:
                 floors.append(s["rand"])
     floor = max(floors) if floors else None
-    vals += [0.0] + ([floor] if floor is not None else [])
-    return max(0.0, min(vals) - 0.03), min(1.02, max(vals) + 0.03), floor
+    if not vals:
+        return 0.0, 1.0, floor
+    lo = max(0.0, math.floor((min(vals) - 0.04) * 10) / 10)    # each panel starts near its lowest arm (not at 0)
+    return lo, min(1.02, max(vals) + 0.03), floor
 
 
 def draw_refs(ax, st, y0, y1):
@@ -133,7 +142,7 @@ def draw_refs(ax, st, y0, y1):
         ax.plot([sum(v) / len(v)] * 2, [y0, y1], color=VANILLA_C, lw=1.1, ls=ls, zorder=1)
 
 
-def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
+def make_figure(data, smol_fp32_arm="mech_fp32_l0.001", show_pending=False):
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
                          "font.size": 7.5, "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0,
                          "xtick.major.size": 2.5, "pdf.fonttype": 42, "ps.fonttype": 42})
@@ -142,17 +151,19 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
     ys, heads, ymax = layout(labels)
     height = 0.155 * ymax + 0.81
     fig, axes = plt.subplots(1, 2, figsize=(6.75, height), squeeze=False)
-    fig.subplots_adjust(left=0.265, right=0.992, bottom=0.56 / height, top=1 - 0.27 / height, wspace=0.08)
-    any_full = False
+    fig.subplots_adjust(left=0.265, right=0.992, bottom=0.56 / height, top=1 - 0.27 / height, wspace=0.12)
+    any_full = any_band = False
 
     for col, student in enumerate(STUDENTS):
         ax, st, srows = axes[0][col], data[student], rows_by[student]
         lo, hi, floor = xrange_for(st, srows)
         y0, y1 = -0.3, ymax - 0.2
         ax.set_xlim(lo, hi)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
         ax.set_ylim(y1, y0)
-        if floor is not None:
-            ax.axvspan(0, floor, color=GRID, alpha=0.42, lw=0, zorder=-1)
+        if floor is not None and floor > lo:
+            ax.axvspan(lo, floor, color=GRID, alpha=0.42, lw=0, zorder=-1)
+        any_band |= floor is not None and floor > lo
         draw_refs(ax, st, y0, y1)
         ax.grid(axis="x", color=GRID, lw=0.5, zorder=0)
         ax.set_axisbelow(True)
@@ -191,7 +202,8 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.spines["bottom"].set_color("#c3c2b7")
-        ax.set_title(TITLES[student], fontsize=8, color=INK, pad=3)
+        title = TITLES[student] + (f"; random-40 floor {floor:.2f}" if floor is not None and floor <= lo else "")
+        ax.set_title(title, fontsize=8, color=INK, pad=3)
         ax.set_xlabel("own-heads recovery, contrastive decision (k = 40)", color=INK2, fontsize=6.7, labelpad=2)
 
     handles = [
@@ -205,8 +217,9 @@ def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
         Line2D([], [], color=MUTED, lw=1.0, ls=(0, (1, 1.5)), label="untrained"),
         Line2D([], [], color=VANILLA_C, lw=1.1, label="CoT-KD fp32"),
         Line2D([], [], color=VANILLA_C, lw=1.1, ls=(0, (4, 2)), label="CoT-KD bf16"),
-        plt.Rectangle((0, 0), 1, 1, color=GRID, alpha=0.6, lw=0, label="random 40 heads"),
     ]
+    if any_band:
+        handles.append(plt.Rectangle((0, 0), 1, 1, color=GRID, alpha=0.6, lw=0, label="random 40 heads"))
     fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.005), ncol=len(handles),
                frameon=False, fontsize=6.1, handlelength=1.6, columnspacing=0.9, handletextpad=0.4)
     return fig
@@ -217,7 +230,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--show-pending", action="store_true")
-    ap.add_argument("--smol-fp32-arm", default="mech_fp32_l0.01",
+    ap.add_argument("--smol-fp32-arm", default="mech_fp32_l0.001",
                     help="SmolLM3-3B's fp32 MISTILL arm (the lambda select_lambda.py picks; DT-012 Part P)")
     args = ap.parse_args(argv)
     data = json.loads(Path(args.data).read_text())["ablation"]

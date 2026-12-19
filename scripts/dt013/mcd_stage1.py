@@ -49,6 +49,7 @@ def real_sequences(args, tok, s_tok):
     """One dict per training note, in load_corpus order (upstream iterates its dataset in order, rank 0 first)."""
     import train_student as TS
     items = TS.load_corpus(args.data, args.traces, args.targets, args.split, args.limit, only=[x for x in args.only.split(",") if x])
+    A.check_only(args.only.split(","), items)
     from mistill.rope import max_len
     max_seq = args.max_seq or max_len(args.student, args.student_yarn)
     thinking = True if args.side == "teacher" else args.thinking        # the teacher's sequence: attribute_heads.build_sequence

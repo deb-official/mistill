@@ -69,6 +69,8 @@ The discussion revision adds paper_numbers_dt005.py (\NXT..., the cross-task scr
 (\NZs..., the zero-shot transfer) and paper_numbers_dt007.py (\NEa / \NEb / \NEd / \NEs / \NEm..., the evidence attention reads and
 the deletion test) and paper_numbers_dt009.py (\NTp..., the later controls on SmolLM3-3B: DT-008 RandBoth, DT-009 the teacher's pools
 replaced, DT-010 the positive control; tab_teacherpool); each lists its macro families, checks and tables in its header.
+The ICML version adds paper_numbers_icml.py (\NIc..., DT-011-USE, DT-012 Parts T / P / S / I, DT-013 MCD; tab_partt, tab_mcd), which
+reads only the stored outputs of the locked readers.
 """
 from __future__ import annotations
 
@@ -98,6 +100,7 @@ import paper_numbers_dt005 as PD  # noqa: E402  (the discussion revision's cross
 import paper_numbers_dt006 as PZ  # noqa: E402  (DT-006: the zero-shot transfer of the installed mechanism, positive reads only)
 import paper_numbers_dt007 as PE  # noqa: E402  (DT-007: evidence attention on the students' own decision heads, and the deletion test)
 import paper_numbers_dt009 as PT  # noqa: E402  (DT-008 / DT-009 / DT-010: the later controls on SmolLM3-3B -- RandBoth, the teacher's pools, the positive control)
+import paper_numbers_icml as PI  # noqa: E402  (the ICML version: DT-011-USE, DT-012 Parts T / P / S / I, DT-013 MCD; stored locked reads)
 
 STUDENTS = ("Qwen3-4B", "SmolLM3-3B")
 STOK = {"Qwen3-4B": "Qwen", "SmolLM3-3B": "Smol"}
@@ -114,6 +117,8 @@ ARM_TOK = {
     "mech_l0.03": "MistillLPointZeroThree", "mech_randheads_pool0_l0.3": "RandHeadsPoolLPointThree",   # DT-003 A2: the matched-selection picks
     "mech_fp32_l1": "MistillFpLOne", "vanilla_evw4_t1": "EventWeighted", "mech_uniform_t1": "Uniform",
     "mech_nowindow_t1": "NoWindow", "mech_randheads_pool0_t1": "RandHeadsPool",
+    # the ICML version (DT-012 Part P): fp32 SmolLM3-3B MISTILL at lambda* 0.001 and the pre-extension pick 0.003
+    "mech_fp32_l0.001": "MistillFpLPointZeroZeroOne", "mech_fp32_l0.003": "MistillFpLPointZeroZeroThree",
 }
 CURVE_ONLY_ARMS = {"vanilla_c100", "mech_c100", "vanilla_250", "mech_250"}   # learning-curve runs: Curve... macros
 # LaTeX row labels (the paper's name macros from styles/mistill.sty)
@@ -126,12 +131,14 @@ ARM_TEX = {
     "mech_fp32_l0.3": r"\mistill{} (fp32, $\lambda$ 0.3)", "mech_fp32_l1": r"\mistill{} (fp32, $\lambda$ 1)",
     "vanilla_evw4_t1": r"event-weighted \vanillakd", "mech_uniform_t1": "uniform attention, all heads", "mech_nowindow_t1": "no window",
     "mech_randheads_pool0_t1": r"\randheads{} (pool 0)",
+    "mech_fp32_l0.001": r"\mistill{} (fp32, $\lambda$ 0.001)", "mech_fp32_l0.003": r"\mistill{} (fp32, $\lambda$ 0.003)",
     "mech_randboth_t1": "RandBoth", "mech_bottom_t1": "bottom-40", "mech_p1only_lam0_t1": r"\Pone{}-only",
     "mech_p2only_lam0_t1": r"\Ptwo{}-only", "mech_l0.03_0.03": r"$\lambda$ 0.03\,/\,0.03", "mech_attnonly_t1": "attention-only",
     "mech_interonly_t1": "interaction-only", "mech_k8_t1": "$k=8$", "mech_k100_t1": "$k=100$",
     "mech_l0.03_0.1": r"$\lambda_{\mathrm{P1}}$ 0.03", "mech_attn": "attention term only",
 }
 ARM_HUMAN = {
+    "mech_fp32_l0.001": "MISTILL (fp32, lambda 0.001)", "mech_fp32_l0.003": "MISTILL (fp32, lambda 0.003)",
     "base": "base", "vanilla": "vanilla (fp32)", "vanilla_bf16": "vanilla (bf16)", "feature_kd": "feature-KD",
     "distillm2": "DistiLLM-2", "opd": "OPD", "gold": "GOLD", "mech": "MISTILL", "mech_fp32": "MISTILL (fp32)",
     "mech_randheads_t1": "RandHeads", "mech_randpos_t1": "RandPos", "mech_randboth_t1": "RandBoth",
@@ -213,6 +220,13 @@ OWN_ROWS = {
     "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1]), ("vanilla_bf16", [0]), ("feature_kd", [0]), ("mech", [0, 1, 2]),
                    ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
 }
+# own-heads cells loaded for the figure data only (fig_data.json["ablation"]): DT-012 Part T, bf16, lambda 0.1, seeds 0-2
+FIG_EXTRA_CELLS = {S: [f"{S}__mech_{v}_bf16_l0.1__s{s}" for v in ("tteven", "ttconst", "ttshuf", "ttattn", "ttequal", "randl_lm0")
+                       for s in (0, 1, 2)] for S in ("Qwen3-4B", "SmolLM3-3B")}
+# ... and the DT-012 P / S / I cells (their M4 knock-in numbers: paper_numbers_icml.run_own; no read-side pass exists for them)
+FIG_EXTRA_CELLS["SmolLM3-3B"] += ["SmolLM3-3B__vanilla__s2", "SmolLM3-3B__vanilla_bf16__s1", "SmolLM3-3B__vanilla_bf16__s2"] \
+    + [f"SmolLM3-3B__{a}__s{s}" for a in ("mech_fp32_l0.001", "mech_fp32_l0.003", "mech_interonly_t1") for s in (0, 1, 2)]
+FIG_EXTRA_CELLS["Qwen3-4B"] += ["Qwen3-4B__mech_interonly_t1__s1", "Qwen3-4B__mech_interonly_t1__s2"]
 # own-heads cells read by the revision but not rows of Table 45 (the other swept fp32 lambdas; their prefix share is loaded too)
 EXTRA_OWN_CELLS = ["Qwen3-4B__mech_fp32_l0.03__s0", "Qwen3-4B__mech_fp32_l0.3__s0", "Qwen3-4B__mech_fp32_l1__s0"]
 # The ablation table (DT-001 §7, walkthrough §5.8; the layout of reviews/docs-sync-2026-09-24/gen_s58_tables.py)
@@ -1660,7 +1674,9 @@ def ablation_table(own: Own, dt: dict, T: dict, F: dict):
             got = own.pair([(f"{S}__{a}" if a != "base" else f"{S}__base", f"{S}__{b}" if b != "base" else f"{S}__base")], kind)
             m4_pair_register(pair_tokens(S, a, b, kind), got[0][0] if got else None, f"{S} {a} - {b} {kind}", sec)
         body.append("mid")
-        # figure data: every own-heads cell of this student
+        # figure data: every own-heads cell of this student (+ the DT-012 Part T cells, figure data only)
+        for cell in FIG_EXTRA_CELLS.get(S, []):
+            own.m4(cell)
         fs = F["ablation"][S]["arms"]
         for cell, m in own._m4.items():
             if not cell.startswith(S + "__") or not m or cell == f"{S}__base":
@@ -1845,6 +1861,7 @@ def main() -> int:
     PZ.run(sys.modules[__name__], A, out, T, F)                       # DT-006: the zero-shot transfer (CodiEsp-D, English, SmolLM3, MuSiQue)
     PE.run(sys.modules[__name__], A, out, T, F)                       # DT-007: evidence attention (CodiEsp-X, MDACE) and the deletion test
     PT.run(sys.modules[__name__], A, out, T, F, evals, dt, own)      # DT-008 / DT-009 / DT-010: the later controls on SmolLM3-3B (Appendix V)
+    PI.run(sys.modules[__name__], A, out, T, F, own)                       # ICML: DT-011-USE, DT-012 Part T / P / S / I, DT-013 (stored reads)
     meta = dict(generated=time.strftime("%Y-%m-%d %H:%M:%S %Z"), repo_commit=git_commit(), artifacts=str(A),
                 n_eval_runs=len(evals.runs), eval_runs=sorted(evals.runs), eval_meta=evals.meta, skipped=evals.skipped)
     for name, txt in T.items():
