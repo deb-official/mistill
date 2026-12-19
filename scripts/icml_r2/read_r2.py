@@ -173,6 +173,11 @@ def per_note_rec(cev, kind, k, keep=None, donor=None, cfg="global"):
     return out
 
 
+def evrecs(p: Path):
+    """the parsed event records of an events.jsonl (amendment 4: the files differ in bytes, not in content)."""
+    return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+
+
 def clustered(pairs_pn, rng):
     """pairs_pn: [(per_note_a, per_note_b)] -> note-clustered mean + note bootstrap, seed-level t, two-level."""
     by, per_pair = {}, []
@@ -516,7 +521,7 @@ def main():
                         keep = {}
                         for n in set(cx) & set(cy):
                             ex_, ey_ = A / f"M6-{x}" / n / "events.jsonl", A / f"M6-{y}" / n / "events.jsonl"
-                            if ex_.is_file() and ey_.is_file() and sha(ex_) != sha(ey_):
+                            if ex_.is_file() and ey_.is_file() and evrecs(ex_) != evrecs(ey_):   # amendment 4: parsed records
                                 excl += 1; continue
                             keep[n] = {i for i, e in cx[n].items() if e.get("kind") == "P2C" and usable(e)
                                        and i in cy[n] and usable(cy[n][i]) and cy[n][i].get("kind") == "P2C"}

@@ -129,3 +129,11 @@ The third run (AICR 2274775) crashed in §7 (a seed-1 lookup for the Llama / Dee
 before writing R2_RESULT.json, so no result exists. Fixes: §7 skips seeds without a test evaluation and maps any stored
 `/artifacts/` target path (box or Explorer) onto the same tree under the artifacts root; an empty bootstrap input returns
 NaN and logs its caller instead of a silent numpy warning. No reading changes.
+
+## Amendment 4 (2026-12-19, §4 procedure; before any common-event value existed)
+
+The fourth run (AICR 2274886) completed, but §4 excluded every note (450 of 450 note-pairs per contrast): the byte hashes
+of the two arms' `events.jsonl` differ although their parsed records are identical (checked on one note-pair: the same 283
+records, no field differs). The common-event values were therefore empty (NaN) and nothing about them was read. Change:
+"a note whose events.jsonl differs" is tested on the parsed records, not on the bytes. §1–§3 and §5–§8 are unaffected; the
+rerun recomputes them identically (fixed resampling seed) and the paper takes every section from the rerun.
