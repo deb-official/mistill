@@ -37,3 +37,16 @@ The `ctl-*` jobs (empty-trap/icml/code-signal) are another project and were not 
     runs both an AICR and a Lambda evaluation exist.
   - Also left: the 2 resume jobs of SmolLM3 randl_lm0 s0 / tteven s1 (their AICR evaluations were complete before this run).
 - The Lambda outputs sit in the new pull dirs above. They are NOT yet copied into the canonical `artifacts/` dirs on AICR.
+
+## Duplicate evaluations: which copy is primary (author decision 2026-12-19, before any read)
+
+Fifteen runs have two complete evaluations, because an AICR evaluation finished while the Lambda boxes ran. **The AICR copy is
+primary; the Lambda copy is a replicate** (reproducibility check only, never pooled or substituted). Every AICR copy was checked
+complete before this decision: `metrics.json` n = 150, `las.json` present, `mechanism.json` n_notes = 147.
+
+Runs (AICR primary in `artifacts/DT-001/eval/<run>`; Lambda replicate kept under `artifacts/DT-001/eval_lambda_replicate/<run>`):
+SmolLM3-3B__mech_{randl_lm0,ttattn,ttconst,ttequal,ttshuf}_bf16_l0.1__s1; Qwen3-4B__mech_mcd__s0;
+Qwen3-4B__mech_randl_lm0_bf16_l0.1__s1; Qwen3-4B__mech_{ttattn,ttconst,ttequal}_bf16_l0.1__s{0,1};
+Qwen3-4B__mech_{tteven,ttshuf}_bf16_l0.1__s0.
+
+The other 15 evaluated runs exist only on Lambda; those copies are the primary for them.
