@@ -40,3 +40,12 @@
 * 2026-12-19 17:52 EST. `placebo.py check` fixed for amendment 3 before LOCK_C (1174c1a): a moved row-key group repeats
   its key exactly as often as the ranked record does, so the check now requires equal key multiplicities instead of no
   duplicate keys. New test file `tests/test_dt015_check.py` (tests/test_dt015.py is under LOCK_E); 17 tests pass on c1.
+* 2026-12-19 18:15 EST. vLLM eval smoke on c1 before any training: base SmolLM3-3B, 2 test notes, metrics / las /
+  mechanism written, no HF fallback, no Traceback (6 min). LOCK_C written on c1 from tree 3d9a3ab (110 code files + 7
+  inputs, sha256 f2fdd8d4951a5182...), copied to all six boxes, `lock.py check` OK on each.
+* 2026-12-19 18:18–18:22 EST. Placebo pass shards 0–4/6 started on c1–c5 (each after its Explorer staging logged
+  STAGE_DONE with no mismatch); shard 5/6 on c6 starts when c6's staging (Qwen3-14B + the ATT s0 run) completes.
+  Pace ≈ 25 s/note, 82–83 notes per shard. ATT cells (c1 s1, c2 s2, c6 s0 chain only) start as soon as their shard
+  ends; c3–c5 wait for the hub (gather, check, match on c3's CPU), so they are idle while it runs (the set does not
+  exist before then). AICR pull-back job 2276257 (cpu, tree repo_3d9a3ab) polls every 10 min; each box is terminated
+  after its PULLED_OK, c3 only after the placebo set and its JSONs are copied to /work.
