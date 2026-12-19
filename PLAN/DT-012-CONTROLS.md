@@ -135,3 +135,18 @@ it enters the paper.
     tokenizer files only.
 - 2026-12-15 ≈ 20:10 UTC: boxes A (129.80.79.249) and B (147.224.177.179) launched. Code = `git archive` of the public clone's local
   branch `dt011-dt012` (not pushed); the commit each box runs is in its `SOURCE_REV` and its lock.
+- 2026-12-19 ≈ 06:00 UTC: Parts P, S and I read. Reader `scripts/dt012/read_psi.py` committed at 661b877 before the read (its
+  message lists the interpretation choices). Config audit first: every arm's dumped config matches its name (precision,
+  λ_P1/λ_P2, terms, seed); fp32 CoT-KD has thinking=False (nominal for SmolLM3-3B, entry of 2026-12-15). AICR cpu job 2264067
+  (env dt005_cpu, code = `git archive` 661b877 in ~/read_psi_repo); read lock `$A/DT-012/PSI_READ_LOCK.json` (8 code files,
+  27,893 inputs; sha256 1df7b12e…); output `$A/DT-012/PSI_RESULT.{json,md}`. Readings, P2C k 40 own heads, note-clustered:
+  - **P (fp32, λ* 0.001):** MISTILL − CoT-KD +0.036 [+0.023, +0.049], seed pairs +0.045 / +0.032 / +0.030 → DETECTED, not
+    MEANINGFUL (point below +0.10). Task +0.009 [−0.008, +0.024] → non-inferior. k 8 +0.118 [+0.104, +0.132]; P2 +0.008
+    [+0.003, +0.012]. Valid-answer rate 0.57–0.63 (MISTILL), 0.50–0.61 (CoT-KD).
+  - Beside, λ 0.003 (pre-extension pick): +0.064 [+0.047, +0.081], task +0.008 [−0.007, +0.022]; same labels.
+  - **S (bf16, three seeds):** MISTILL − CoT-KD +0.283 [+0.245, +0.322] (pairs +0.288 / +0.286 / +0.274); k 8 +0.007
+    [−0.015, +0.030]; task −0.006 [−0.016, +0.004]. Equals Part T's precondition (same cells).
+  - **I, SmolLM3-3B: NOT SUPPORTED** (interaction-only − CoT-KD +0.009 [−0.000, +0.018]; − MISTILL −0.274; task − MISTILL
+    +0.005 [−0.006, +0.015]). **I, Qwen3-4B: SUPPORTED** (− CoT-KD +0.025 [+0.013, +0.037]; − MISTILL −0.007; task
+    −0.002 [−0.015, +0.011]).
+  - Not run: M1 and the own-trace read (§2.5 secondaries).
