@@ -3,6 +3,7 @@
 # chains run there (no weights move, no new keys). The track's own tree; inputs are links to the shared project tree.
 #
 #   bash scripts/dt014/d_explorer.sh setup            # tree + links (login node: links only, no CPU work)
+#   bash scripts/dt014/d_explorer.sh smoke            # run A's GPU smoke (a_smoke.sbatch) here when AICR's devel queue is long
 #   LOCK=<lock> bash scripts/dt014/d_explorer.sh submit   # one dt001_s6_arm.sbatch per arm, STAGES "hds m4" (Stage 2 only)
 set -euo pipefail
 P=/projects/MLIRLab/mistill
@@ -19,7 +20,17 @@ setup)
     [ -s "$P/artifacts/DT-000/runs/$r/final/model.safetensors" ] || { echo "MISSING weights $r"; exit 1; }
     ln -sfn "$P/artifacts/DT-000/runs/$r" "$A/DT-000/runs/$r"
   done
+  # run A's smoke inputs (training reads them; read-only links)
+  mkdir -p "$A/DT-001/runs"
+  for x in "$P"/data/*; do [ "$(basename "$x")" = mimic4 ] || ln -sfn "$x" "$D/data/$(basename "$x")"; done
+  ln -sfn "$P/artifacts/DT-000/targets_dtk" "$A/DT-000/targets_dtk"
+  ln -sfn "$P/artifacts/DT-001/targets_mech_dtk" "$A/DT-001/targets_mech_dtk"
+  ln -sfn "$P/artifacts/HD-S-SmolLM3-3B" "$A/HD-S-SmolLM3-3B"
   echo "TREE_OK; broken links: $(find "$A" "$D" -maxdepth 3 -xtype l | wc -l)" ;;
+smoke)
+  cd "$T/code"
+  env MISTILL_DURABLE="$D" MISTILL_ROOT="$T/root" sbatch --export=ALL --partition=gpu --gres=gpu:h200:1 --mem=96G \
+    --time=01:30:00 --output="$T/root/slurmlogs/%x.%j.out" scripts/dt014/a_smoke.sbatch ;;
 submit)
   : "${LOCK:?}"
   cd "$T/code"

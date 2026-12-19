@@ -11,7 +11,9 @@
 # DT-014 run A, GPU smoke (PLAN §A.4): one optimizer step on 8 training notes, both students, legacy and near-miss key, the
 # real recipe (a_cell.sh SMOKE=1). Then scripts/dt014/a_smoke_check.py compares the step-1 lines (PLAN §A.4 criteria).
 set -uo pipefail
-export MISTILL_DURABLE=/scratch/saharoy_d_neu/dt014/tree MISTILL_ROOT=/scratch/saharoy_d_neu/dt014/root
+# AICR by default; on Explorer: env MISTILL_DURABLE=/projects/MLIRLab/mistill/dt014/tree MISTILL_ROOT=/projects/MLIRLab/mistill/dt014/root
+# sbatch --export=ALL --partition=gpu --gres=gpu:h200:1 --output=... (d_explorer.sh smoke)
+export MISTILL_DURABLE=${MISTILL_DURABLE:-/scratch/saharoy_d_neu/dt014/tree} MISTILL_ROOT=${MISTILL_ROOT:-/scratch/saharoy_d_neu/dt014/root}
 cd "$MISTILL_ROOT/repo"
 for ST in ${STUDENTS:-SmolLM3-3B Qwen3-4B}; do
   for KEY in legacy nearmiss; do SMOKE=1 KEY=$KEY ST=$ST STAGE=train bash scripts/dt014/a_cell.sh; done
