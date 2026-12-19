@@ -89,7 +89,7 @@ def test_place_nearest_disjoint_tie_reuse_missing():
     for i in range(len(groups)):
         for j in range(i + 1, len(groups)):
             assert not groups[i] & groups[j]
-    assert st == {"n": 5, "placed": 5, "reused": 0, "missing": 0, "dist": st["dist"]}
+    assert {k: st[k] for k in ("n", "placed", "reused", "missing")} == {"n": 5, "placed": 5, "reused": 0, "missing": 0}
     # exhaustion -> reuse of the nearest; empty -> missing
     pos2, st2 = PL.place([(0, "P2", 5), (1, "P2", 5), (2, "P1", 5)], {"P2": [6], "P1": []}, window=8)
     assert pos2 == {0: 6, 1: 6} and st2["reused"] == 1 and st2["missing"] == 1
@@ -225,3 +225,55 @@ def test_place_reuse_never_duplicates_a_key():
     assert pos[1] == 10                                  # reused: 10 holds only D63.1's key
     assert 2 not in pos and st["missing"] == 1           # both positions hold N18.9's key: not placed
     assert st["reused"] == 1
+
+
+
+def test_group_sources_keeps_duplicate_keys_together():
+    """Amendment 3: events sharing (kind, code, mention, anchor) are one placement unit."""
+    ev = [{"kind": "P2", "code": "N18.9", "mention_index": 0, "anchor": 50, "q": 110},
+          {"kind": "P2", "code": "N18.9", "mention_index": 0, "anchor": 50, "q": 110},
+          {"kind": "P2C", "code": "N18.9", "mention_index": 0, "anchor": 50, "q": 110},
+          {"kind": "P1", "code": "N18.9", "mention_index": 0, "anchor": 49, "q": 109},
+          {"kind": "NULL", "code": "", "mention_index": 0, "anchor": 10, "q": 70}]
+    src, mem = PL.group_sources(ev, n_prompt=100)
+    assert mem == {0: [0, 1], 2: [2], 3: [3]}
+    assert sorted(s[:3] for s in src) == [(0, "P2", 10), (2, "P2C", 10), (3, "P1", 9)]
+
+
+def _plan_rows(events, anchors_q, window=2):
+    """(keys, rows) the way targets.build_plan lays them out, for synthetic events at given q."""
+    keys, rows = [], []
+    for i, (e, q) in enumerate(zip(events, anchors_q)):
+        if e["kind"] == "P1":
+            for j in range(window):
+                keys.append((e["kind"], e["code"], e["mention_index"], e["anchor"], j - window)); rows.append((q - window + j, "locus", i, j - window))
+        keys.append((e["kind"], e["code"], e["mention_index"], e["anchor"], 0)); rows.append((q, e["kind"], i, 0))
+    return keys, rows
+
+
+def test_match_pairs_equal_under_group_move_and_unequal_when_split():
+    MC = pytest.importorskip("match_check")
+    mk = lambda kind, code, a, ci, t: {"kind": kind, "code": code, "mention_index": 0, "anchor": a, "char_index": ci,
+                                       "target_id": t, "spans": {"x": [[ci, ci + 1]]}}
+    ranked = [mk("P1", "N18.9", 40, 0, 1), mk("P2", "N18.9", 41, 1, 2), mk("P2", "N18.9", 41, 1, 3), mk("P2C", "D63.1", 60, 2, 4)]
+    kt, rt = _plan_rows(ranked, [10, 11, 11, 20])
+    # the student realizes everything but the P2C (cross-tokenizer drop)
+    ks = [k for k in kt if k[0] != "P2C"]; rs = [r for k, r in zip(kt, rt) if k[0] != "P2C"]
+    att = MC.pair_identities(kt, rt, ranked, ks, [r[1] for r in rs], [r[3] for r in rs])
+    assert sum(att.values()) == 5                       # 2 locus + P1 + 2 P2 rows; the two P2 rows both take the LAST row
+    # placebo: each group moved as a unit
+    move = {40: 140, 41: 141, 60: 160}
+    pl = [dict(e, anchor=move[e["anchor"]], source_anchor=e["anchor"]) for e in ranked]
+    kp, rp = _plan_rows(pl, [50, 51, 51, 70])
+    src = {(e["kind"], e["code"], e["mention_index"], e["anchor"]): e["source_anchor"] for e in pl}
+    kps = [k for k in kp if k[0] != "P2C"]; rps = [r for k, r in zip(kp, rp) if k[0] != "P2C"]
+    pla = MC.pair_identities(kp, rp, pl, kps, [r[1] for r in rps], [r[3] for r in rps], src)
+    eq, st = MC.compare(att, pla)
+    assert eq and st["pairs_att"] == st["pairs_pla"] == 5
+    # the pre-amendment-3 design: the duplicate group split over two positions -> two keys, no last-row collapse
+    pl2 = [dict(pl[0]), dict(pl[1]), dict(pl[2], anchor=151), dict(pl[3])]
+    kp2, rp2 = _plan_rows(pl2, [50, 51, 61, 70])
+    src2 = {(e["kind"], e["code"], e["mention_index"], e["anchor"]): e["source_anchor"] for e in pl2}
+    kps2 = [k for k in kp2 if k[0] != "P2C"]; rps2 = [r for k, r in zip(kp2, rp2) if k[0] != "P2C"]
+    pla2 = MC.pair_identities(kp2, rp2, pl2, kps2, [r[1] for r in rps2], [r[3] for r in rps2], src2)
+    assert not MC.compare(att, pla2)[0]

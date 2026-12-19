@@ -30,7 +30,13 @@ SECONDARY (Part T's statistic against MISTILL, the same rule as read_t): PLA and
 BESIDE (deciding nothing): k 8, P2 k 40, task F1 (PLA − ATT, PLA − MIS, PLA − REF), valid-answer rate, attention-loss
 levels (metrics.jsonl P1 / P2 of the last logged step).
 
-  python scripts/dt015/read_c.py --artifacts $A --runs $A/DT-001/runs --lock <read lock> --out $A/DT-015/C_RESULT
+BESIDE (amendment 3): the same primary rule on seeds 1-2 only (PLA s1, s2 vs ATT s1, s2, the same dt015 code; 4 pairs);
+the placebo position-reuse share (events) from the match check.
+VALIDITY adds (amendment 3): placebo_match.json verdict PASS (the placebo's effective training pairs equal ATT's in
+number per pool and identity; scripts/dt015/match_check.py).
+
+  python scripts/dt015/read_c.py --artifacts $A --runs $A/DT-001/runs --match $A/DT-015/placebo_match.json \
+      --lock <read lock> --out $A/DT-015/C_RESULT
 """
 from __future__ import annotations
 
@@ -76,18 +82,20 @@ def check_configs(runs: Path):
                 ok = False; rep[r]["fail"] = "no placebo wrapper marker"
     ref = next(iter(cf.values()), {})
     for r, c in cf.items():
-        diff = [k for k in MATCH if c.get(k) != ref.get(k)]
+        norm = lambda v: "/".join(v.rstrip("/").split("/")[-2:]) if isinstance(v, str) and v.startswith("/") else v  # box vs cluster roots
+        diff = [k for k in MATCH if norm(c.get(k)) != norm(ref.get(k))]
         if diff:
             ok = False; rep[r] = rep[r] | {"differs": diff}
     return ok, rep
 
 
-def share_block(cells, num_arm, den_arm, base_pairs_ok=True):
-    """share of num_arm's gain over REF in den_arm's, and the 9-pair comparison num vs den (Part T's rule)."""
-    num = [pair(cells, run(num_arm, s), run("REF", s)) for s in SEEDS]
-    den = [pair(cells, run(den_arm, s), run("REF", s)) for s in SEEDS]
+def share_block(cells, num_arm, den_arm, seeds=SEEDS):
+    """share of num_arm's gain over REF in den_arm's, and the all-pairs comparison num vs den (Part T's rule; with
+    seeds 1-2 only, the 4 pairs of the same-code seeds -- amendment 3)."""
+    num = [pair(cells, run(num_arm, s), run("REF", s)) for s in seeds]
+    den = [pair(cells, run(den_arm, s), run("REF", s)) for s in seeds]
     dcl, ncl = clustered(den), clustered(num)
-    all9 = [pair(cells, run(num_arm, s), run(den_arm, t)) for s in SEEDS for t in SEEDS]
+    all9 = [pair(cells, run(num_arm, s), run(den_arm, t)) for s in seeds for t in seeds]
     shares = [None if (d["mean_delta"] is None or d["mean_delta"] <= 0 or n["mean_delta"] is None)
               else n["mean_delta"] / d["mean_delta"] for n, d in zip(num, den)]
     pooled = ncl["mean"] / dcl["mean"] if dcl["mean"] and dcl["mean"] > 0 else None
@@ -95,7 +103,8 @@ def share_block(cells, num_arm, den_arm, base_pairs_ok=True):
     return {"numerator": {"per_seed": [strip(p) for p in num], "clustered": ncl},
             "denominator": {"per_seed": [strip(p) for p in den], "clustered": dcl,
                             "met": dcl["ci95"][0] is not None and dcl["ci95"][0] > 0},
-            "all_9_pairs": [strip(p) for p in all9], "matched": clustered([pair(cells, run(num_arm, s), run(den_arm, s)) for s in SEEDS]),
+            "seeds": list(seeds), "all_pairs": [strip(p) for p in all9],
+            "matched": clustered([pair(cells, run(num_arm, s), run(den_arm, s)) for s in seeds]),
             "share_per_seed": shares, "share_pooled": pooled,
             "below_every": below_every, "below_any": below_any}
 
@@ -118,7 +127,7 @@ def last_losses(runs, r):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--artifacts", required=True); ap.add_argument("--runs", required=True)
+    ap.add_argument("--artifacts", required=True); ap.add_argument("--runs", required=True); ap.add_argument("--match", required=True)
     ap.add_argument("--lock", default=""); ap.add_argument("--repo", default=str(HERE.parents[2])); ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     out = Path(a.out)
@@ -128,7 +137,13 @@ def main(argv=None):
         subprocess.run([sys.executable, str(HERE.parents[1] / "dt007" / "lock.py"), "check", "--lock", a.lock, "--repo", a.repo], check=True)
     art, runs = Path(a.artifacts), Path(a.runs)
     met, cfg_rep = check_configs(runs)
-    res = {"rule": "PLAN/DT-015-PLACEBO-R6.md §2.5", "lock": a.lock, "validity": {"met": met, "configs": cfg_rep}}
+    match = json.loads(Path(a.match).read_text())
+    if match.get("verdict") != "PASS":
+        met = False
+    res = {"rule": "PLAN/DT-015-PLACEBO-R6.md §2.5 with amendment 3", "lock": a.lock,
+           "validity": {"met": met, "configs": cfg_rep, "placebo_match_verdict": match.get("verdict")},
+           "placebo_reuse_share_events": match.get("reused_share"),
+           "rows_per_pool_att_vs_pla": [match.get("pairs_att"), match.get("pairs_pla")]}
     if not met:
         res["reading"] = "NOT READ (validity)"
     else:
@@ -138,6 +153,9 @@ def main(argv=None):
         prim = share_block(cells, "PLA", "ATT")
         prim["reading"] = label(prim, "decision tokens matter")
         res["primary_placebo_in_attention_only"] = prim
+        s12 = share_block(cells, "PLA", "ATT", seeds=(1, 2))     # amendment 3: the same-code seeds only, beside
+        s12["reading"] = label(s12, "decision tokens matter")
+        res["beside_seeds_1_2_same_code"] = s12
         sec = {}
         for arm in ("PLA", "ATT"):
             b = share_block(cells, arm, "MIS")
@@ -159,7 +177,9 @@ def main(argv=None):
     f = lambda x: "undef" if x is None else f"{x:.2f}"
     lines = [f"# DT-015 C read; validity met: {met}"]
     if met:
-        for name, b in [("PLA in ATT (primary)", res["primary_placebo_in_attention_only"])] + \
+        lines.append(f"- placebo position reuse (events): {res['placebo_reuse_share_events']:.3f}")
+        for name, b in [("PLA in ATT (primary)", res["primary_placebo_in_attention_only"]),
+                        ("PLA in ATT, seeds 1-2 (same code; beside)", res["beside_seeds_1_2_same_code"])] + \
                        [(f"{k} in MIS (secondary)", v) for k, v in res["secondary_vs_mistill"].items()]:
             lines.append(f"- {name}: shares {' / '.join(f(x) for x in b['share_per_seed'])}, pooled {f(b['share_pooled'])}, "
                          f"below every {b['below_every']}, below any {b['below_any']} -> {b['reading']}")

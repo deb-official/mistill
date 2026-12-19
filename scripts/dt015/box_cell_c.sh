@@ -20,7 +20,7 @@ set -uo pipefail
 D="${DT015_ROOT:-$HOME/dt015/mistill}"; cd "$D/repo" || exit 2
 export MISTILL_DURABLE="$D" MISTILL_ROOT="$D" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME="$D/hf_home" TOKENIZERS_PARALLELISM=false \
        PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH="$D/repo/src:$D/repo/scripts${PYTHONPATH:+:$PYTHONPATH}"
-ARM_C="${ARM_C:?}" SEED="${SEED:?}" GPUS="${GPUS:?}" SMOKE="${SMOKE:-0}" CHAIN="${CHAIN:-1}"
+ARM_C="${ARM_C:?}" SEED="${SEED:?}" GPUS="${GPUS:?}" SMOKE="${SMOKE:-0}" CHAIN="${CHAIN:-1}" EVAL="${EVAL:-test}"
 ST=SmolLM3-3B; LAM=0.1; KL=uld; YF=1.0; EM=token
 L="$D/logs"; mkdir -p "$L" "$D/hf_home"; LOCK="$D/artifacts/DT-015/LOCK_C.json"
 PY="$D/envs/mistill/bin/python"
@@ -35,9 +35,12 @@ case "$ARM_C" in
            if [ "$SMOKE" != 1 ]; then
              V=$("$PY" -c "import json,sys;print(json.load(open(sys.argv[1]))['verdict'])" "$D/artifacts/DT-015/placebo_check.json" 2>/dev/null)
              [ "$V" = PASS ] || refuse "placebo check verdict '$V'"
+             V=$("$PY" -c "import json,sys;print(json.load(open(sys.argv[1]))['verdict'])" "$D/artifacts/DT-015/placebo_match.json" 2>/dev/null)
+             [ "$V" = PASS ] || refuse "placebo match (amendment 3) verdict '$V'"
            fi ;;
   attn)    RUN="${ST}__mech_attn__s${SEED}"; TRAIN=scripts/train_student.py; MECH_TGT="$D/artifacts/DT-001/targets_mech_dtk"
-           [ "$SEED" = 0 ] && [ "$SMOKE" != 1 ] && refuse "attn s0 exists (trained 2026-09-21); not retrained" ;;
+           # s0 exists (trained 2026-09-21): staged with its done file, never retrained; its evaluation exists on AICR (EVAL=none)
+           [ "$SEED" = 0 ] && [ "$SMOKE" != 1 ] && [ ! -f "$D/artifacts/DT-001/runs/$RUN/done" ] && refuse "attn s0 must be staged, not retrained" ;;
   *) echo "unknown ARM_C $ARM_C"; exit 2 ;;
 esac
 n_tgt=$(ls "$MECH_TGT"/*.mech.pt 2>/dev/null | wc -l)
@@ -94,7 +97,7 @@ ev () {
   if [ -f "$E/metrics.json" ] && [ -f "$E/las.json" ] && [ -f "$E/mechanism.json" ]; then echo "[$(stamp)] EVAL_DONE $1"; return 0; fi
   echo "[$(stamp)] EVAL_FAILED $1 (outputs missing)"; tail -5 "$L/eval_$1.log"; return 1
 }
-ev "$RUN" || exit 1
+if [ "$EVAL" = test ]; then ev "$RUN" || exit 1; else echo "[$(stamp)] EVAL skipped ($EVAL)"; fi
 if [ "$CHAIN" = 1 ]; then
   lock_ok
   CUDA_VISIBLE_DEVICES="$G0" ARMS="$RUN" STAGES="hds m4" LANES="${LANES:-3}" bash slurm/lambda_dt001_chain.sh > "$L/chain_$RUN.log" 2>&1

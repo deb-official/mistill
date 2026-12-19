@@ -138,7 +138,7 @@ def place(sources, eligible, window):
     2026-12-19, PLAN §7: the smoke found duplicate keys from reuse). A source without a key never conflicts."""
     used = set()
     held = {}                                     # placebo position -> keys of the events placed there
-    out, dist, reused, missing = {}, [], 0, 0
+    out, dist, reused, missing, reused_ids = {}, [], 0, 0, []
     order = sorted(sources, key=lambda s: (0 if s[1] == "P1" else 1, s[2], s[0]))
     for src in order:
         idx, kind, qr = src[:3]
@@ -167,13 +167,14 @@ def place(sources, eligible, window):
             if first is None:
                 missing += 1
                 continue
-            pick = first; reused += 1
+            pick = first; reused += 1; reused_ids.append(idx)
         used.update(group_of(pick, kind, window))
         if key is not None:
             held.setdefault(pick, set()).add(key)
         out[idx] = pick
         dist.append(abs(pick - qr))
-    return out, {"n": len(sources), "placed": len(out), "reused": reused, "missing": missing, "dist": dist}
+    return out, {"n": len(sources), "placed": len(out), "reused": reused, "missing": missing, "dist": dist,
+                 "reused_ids": reused_ids}
 
 
 def placebo_events(rec_events, positions, anchors, n_prompt):
@@ -197,16 +198,44 @@ def as_mech_events(evs):
                         spans={k: [tuple(x) for x in v] for k, v in e["spans"].items()}) for e in evs]
 
 
+def group_sources(rec_events, n_prompt):
+    """Amendment 3 (PLAN §7): the placement unit is a ROW-KEY GROUP -- the stored events sharing (kind, code,
+    mention_index, anchor), whose rows share a target key and of which the trainer's align keeps the LAST row. A group
+    moves as one to one placebo position, so the placebo set reproduces exactly the (student row, teacher row) pairs
+    the attention-only arm trains on (the same multiplicity, the same last-row rule), at the placebo position.
+    Returns (sources [(group id = first member, kind, qr, (kind, code, mention_index))], {group id: [member indices]})."""
+    groups, order = {}, []
+    for i, e in enumerate(rec_events):
+        if e["kind"] not in EVENT_KINDS:
+            continue
+        k = (e["kind"], e["code"], e["mention_index"], e["anchor"])
+        if k not in groups:
+            groups[k] = []; order.append(k)
+        groups[k].append(i)
+    sources, members = [], {}
+    for k in order:
+        g = groups[k][0]
+        q = {int(rec_events[i]["q"]) for i in groups[k]}
+        assert len(q) == 1, "events with one key at different teacher positions"
+        sources.append((g, k[0], q.pop() - n_prompt, k[:3]))
+        members[g] = groups[k]
+    return sources, members
+
+
 def plan_note(trace, t_off, rec, students_off, window, gap):
     """Placement for one stored ranked record: (positions {event idx: qr'}, anchors {idx: trace-relative anchor},
     stats). t_off: the teacher's trace token offsets (trace-relative); students_off: [student trace offsets]."""
     codes = code_tokens(trace, t_off)
     elig = {k: eligible_positions(trace, t_off, codes, k, window, gap, students_off) for k in ("P1", "P2")}
     elig["P2C"] = elig["P2"]
-    n_prompt = rec["n_prompt"]
-    sources = [(i, e["kind"], int(e["q"]) - n_prompt, (e["kind"], e["code"], e["mention_index"]))
-               for i, e in enumerate(rec["events"]) if e["kind"] in EVENT_KINDS]
-    pos, st = place(sources, elig, window)
+    sources, members = group_sources(rec["events"], rec["n_prompt"])
+    gpos, st = place(sources, elig, window)
+    pos = {i: gpos[g] for g, ms in members.items() if g in gpos for i in ms}
+    st.update({"groups": st["n"], "groups_placed": st["placed"], "groups_reused": st["reused"],
+               "reused": sum(len(members[g]) for g in st.pop("reused_ids")),
+               "missing": sum(len(m) for g, m in members.items() if g not in gpos),
+               "n": sum(len(m) for m in members.values()),
+               "placed": len(pos), "dist": [d for g, d in zip(gpos, st["dist"]) for _ in members[g]]})
     anchors = {i: anchor_after(trace, t_off, qr) for i, qr in pos.items()}
     st.update({"n_trace": len(t_off), "n_code_tokens": len(codes), "eligible_P1": len(elig["P1"]),
                "eligible_P2": len(elig["P2"])})

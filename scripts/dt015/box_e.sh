@@ -8,9 +8,10 @@
 #   DT015_ROOT=~/dt015/mistill GPU=0 STEP=null HD=HD-001 SHARD=0/2 bash scripts/dt015/box_e.sh > logs/e_null_HD-001_0.log 2>&1
 # Progress lines: E_DONE / E_FAILED, LOCK MISMATCH, INPUT_REFUSED.
 set -uo pipefail
-D="${DT015_ROOT:-$HOME/dt015/mistill}"; cd "$D/repo" || exit 2
+D="${DT015_ROOT:-$HOME/dt015/mistill}"; R="${DT015_REPO:-$D/repo}"; cd "$R" || exit 2   # AICR: DT015_REPO = the locked tree
+GATE_HW="${GATE_HW:-box}"   # recorded in the log: aicr-rtx (STRICT gate applies) | box (CROSS-HARDWARE)
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME="$D/hf_home" TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-       PYTHONPATH="$D/repo/src:$D/repo/scripts${PYTHONPATH:+:$PYTHONPATH}"
+       PYTHONPATH="$R/src:$R/scripts${PYTHONPATH:+:$PYTHONPATH}"
 STEP="${STEP:?}" HD="${HD:?}" GPU="${GPU:-0}" SHARD="${SHARD:-}" SMOKE="${SMOKE:-0}" LIMIT="${LIMIT:-0}"
 PY="$D/envs/mistill/bin/python"; A="$D/artifacts"
 stamp() { date -u +%H:%M:%SZ; }
@@ -27,8 +28,8 @@ case "$HD" in
   *) echo "unknown HD $HD"; exit 2 ;;
 esac
 [ -f "$A/$HD/head_sets_contrast.json" ] || refuse "no stored $HD"
-COMMON=(--model "$D/models/Qwen3-14B" --data "$DATA" --run-dir "$RUN" --stored "$A/$HD" --yarn-factor 4.0 --limit "$LIMIT" ${SHARD:+--shard "$SHARD"})
-echo "[$(stamp)] E $STEP $HD shard ${SHARD:-all} on GPU $GPU ($(nvidia-smi --query-gpu=name --format=csv,noheader -i "$GPU")); source $(cat SOURCE_REV 2>/dev/null); smoke $SMOKE"
+COMMON=(--model "$D/models/Qwen3-14B" --data "$DATA" --run-dir "$RUN" --stored "$A/$HD" --yarn-factor 4.0 --limit "$LIMIT" ${SHARD:+--shard "$SHARD"} ${STOP_AFTER:+--stop-after "$STOP_AFTER"})
+echo "[$(stamp)] E $STEP $HD shard ${SHARD:-all} on GPU $GPU ($(nvidia-smi --query-gpu=name --format=csv,noheader -i "$GPU")); source $(cat SOURCE_REV 2>/dev/null); smoke $SMOKE; hardware $GATE_HW on $(hostname)"
 case "$STEP" in
   null)  O="$OUTR/E_NULL/$HD"
          CUDA_VISIBLE_DEVICES="$GPU" "$PY" scripts/dt015/null_top.py "${COMMON[@]}" --out "$O"; rc=$?

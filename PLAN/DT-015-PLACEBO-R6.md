@@ -252,28 +252,10 @@ AICR rtx (the stored hardware: the STRICT gate applies) if a slot opens in time,
 sharded 4-way for ≈ 6 h wall) under the CROSS-HARDWARE gate, or Explorer H200 (two processes per card; the idle-GPU
 bot is a risk for a CPU-bound pass).
 
-## 6. Run log (append)
+## 6. Run log
 
-* 2026-12-19 16:11 EST. Reproduction check (AICR cpu job 2274566, `dt015_code/repro.py` from the staged tree): stored
-  HD-001 / HD-002 contrast rankings reproduce exactly from attr.npz (every kind equal; P2C on 92 notes for HD-001, 100
-  for HD-002). NULL margins as §3.2.
-* 2026-12-19 16:46 EST. `placebo.py stats` (AICR cpu job 2274631, staged tree 9e48837 = placebo.py as committed in
-  b553352; output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats.json`), 493 notes, 155,112 source events, all
-  placed (missing 0) at every G. Reused share: G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772; |q' − q| median 103 /
-  317 / 305 / 427 tokens. By the §2.1 rule (committed before this output) no G in {16, 24, 32} has reuse ≤ 10%, so
-  **G = 16**. Flag for the lead: at G = 16, 29% of placebo events share a position with another placebo event (their
-  bucket axes and keys differ, the teacher row is the same), so PLA's rows cover fewer distinct positions than ATT's.
-  The rule stands unless amended before the teacher pass; G ∈ 9..15 (still off every MISTILL row) is the only
-  lower-reuse option the rule left out.
-* 2026-12-19 17:30 EST. After amendment 1 (AICR cpu job 2275227, tree 7dfde52; 14 unit tests pass in the same job;
-  output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats_a1.json`): every event still placed (missing 0) at every
-  G; reused share unchanged (G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772); |q' − q| median 105 / 337 / 337 / 459.
-  **G = 16** by the same rule.
-* 2026-12-19 15:55–17:35 EST. Unit tests: 13 pass (AICR cpu job 2274811, tree 748ecef), then 14 with amendment 1's test
-  (job 2275227). GPU smokes on Lambda box 81b9663f (gpu_1x_h100_pcie, $3.79/hr), table in §4.
-* 2026-12-19 17:28 EST. Box 81b9663f terminated (up 16:24–17:28 EST ≈ 1.1 h ≈ $4.2). Nothing pulled back: the smoke
-  outputs are not results; their numbers are in §4. Staging was from Explorer xfer (count + bytes verified; HD-001
-  and HD-S-SmolLM3-3B differ only by their *.log files, excluded).
+Moved to `PLAN/DT-015-RUNLOG.md` (not locked; appended as the runs go). The entries up to 2026-12-19 17:35 EST were
+here when the Stage-1 report was made (commit bba2cb8).
 
 ## 7. Amendments (dated; before any lock or real run)
 
@@ -292,3 +274,42 @@ bot is a risk for a CPU-bound pass).
    most below 0.02. The STRICT gate (0.05 nats on margins) can only be met on the stored pass's hardware (AICR RTX
    PRO 6000); the CROSS-HARDWARE gate (§3.3) is added for any other card. It is evaluated on all 100 notes; one note
    cannot decide it (on the smoke note the worst cell differs by 0.062).
+3. 2026-12-19 18:05 EST, the lead's review of Stage 1 (decisions, recorded before any lock):
+   1. **Gap.** G = 16 stands (the rule fixed before the stats). No retuning. The placebo position-reuse share (events)
+      is reported beside the reading (`placebo_match.json` `reused_share`; read_c.py prints it).
+   2. **Row matching (supersedes the unequal-rows design of §2.1).** PLA must differ from ATT in POSITION ONLY: the
+      (student row, teacher row) pairs ATT actually trains on -- the legacy row key (kind, code, mention_index, anchor,
+      w) and `targets.align`'s last-row rule, through the student's own event re-extraction -- are the pairs PLA trains
+      on, each moved to its placebo position. Implementation: the placement unit is the ROW-KEY GROUP (the stored
+      events sharing (kind, code, mention_index, anchor); `placebo.group_sources`), which moves as one to one placebo
+      position, so the group's rows keep one key and the trainer's last-row rule picks the same event's row on both
+      sides; amendment 1's rule (no two DIFFERENT groups with the same (kind, code, mention_index) on one position)
+      holds on top. The teacher row of each pair is the same event's row at its placebo position (the teacher's
+      pooled attention THERE, through the same pool and the same event's bucket axis), as §2's design. The new check
+      `scripts/dt015/match_check.py` rebuilds both arms' student side on CPU with the trainer's own functions
+      (SmolLM3-3B tokenizer; seeds 0, 1, 2) and asserts per note and phase: equal numbers of aligned row pairs per
+      (teacher pool, student pool), equal aligned event pairs, and an equal MULTISET of pair identities (source key,
+      w, pools, and the chosen teacher event's char_index / target id / bucket spans). Verdict PASS is required
+      before any PLA training (box_cell_c.sh) and for the read (read_c.py VALIDITY). Unit test:
+      `test_match_pairs_equal_under_group_move_and_unequal_when_split`. If the check FAILS on any note, no PLA cell
+      trains and the lead is told; there is no fall-back to unequal rows. §2.1's sentence on PLA training on more rows
+      than ATT no longer applies.
+   3. **Code drift**, accepted and disclosed: ATT s0 (2026-09-21) and MIS s0-2 ran the September code; ATT s1-2 and
+      PLA s0-2 run dt015. Drift evidence cited: DT-014's SmolLM3-3B legacy rerun, PC-T − original s0 = −0.0040
+      [−0.0113, +0.0034]. Reported beside the primary: the same rule on seeds 1-2 only (PLA s1, s2 vs ATT s1, s2, the
+      same code; 4 pairs; `beside_seeds_1_2_same_code`), deciding nothing.
+   4. **Where E runs.** AICR RTX PRO 6000 first (rtx-devel / rtx-batch, `scripts/dt015/e_aicr.sbatch`), submitted at
+      once. Note, from the LOGBOOK (2026-09-13): the stored pass 2 ran over 2 B200 and 2 RTX PRO 6000 devel lanes, so
+      the STRICT gate's premise (same hardware) holds for the RTX lanes' notes only; the gate stays "STRICT or
+      CROSS-HARDWARE" (amendment 2) and the run log records which was met. Fall-back to Lambda / Explorer under the
+      CROSS-HARDWARE gate only if the E jobs have not started by 2026-12-22 12:00 EST; the run log records it.
+   5. Amendments 1 and 2 stand.
+   6. **C placement.** Single Lambda H100 PCIe boxes ($3.79/hr): three PLA cells, two ATT cells (s1, s2), and one box
+      that builds placebo shards and then runs ATT s0's chain (s0 staged with its `done`, not retrained, no new
+      evaluation). The vLLM evaluation environment (`scripts/dt015/box_setup.sh`, envs/opd) is smoked on the first box
+      before any training. Each finished cell is pulled back to AICR with sha256 verification, then the box is
+      terminated; box ids and $/hr in the run log.
+   Order of work: this amendment, the unit tests, LOCK_E (AICR) and the E submission; the boxes, the vLLM smoke,
+   LOCK_C (written on the boxes before the placebo pass: the code that builds the set is locked; the set itself is
+   guarded by `placebo.py check` and `match_check.py`, both PASS, and its sha256 manifest in the run log); the placebo
+   pass, the checks, the trainings; read locks before each read.

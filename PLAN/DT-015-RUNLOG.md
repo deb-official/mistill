@@ -1,0 +1,24 @@
+# DT-015 run log (append; not locked)
+
+
+* 2026-12-19 16:11 EST. Reproduction check (AICR cpu job 2274566, `dt015_code/repro.py` from the staged tree): stored
+  HD-001 / HD-002 contrast rankings reproduce exactly from attr.npz (every kind equal; P2C on 92 notes for HD-001, 100
+  for HD-002). NULL margins as §3.2.
+* 2026-12-19 16:46 EST. `placebo.py stats` (AICR cpu job 2274631, staged tree 9e48837 = placebo.py as committed in
+  b553352; output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats.json`), 493 notes, 155,112 source events, all
+  placed (missing 0) at every G. Reused share: G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772; |q' − q| median 103 /
+  317 / 305 / 427 tokens. By the §2.1 rule (committed before this output) no G in {16, 24, 32} has reuse ≤ 10%, so
+  **G = 16**. Flag for the lead: at G = 16, 29% of placebo events share a position with another placebo event (their
+  bucket axes and keys differ, the teacher row is the same), so PLA's rows cover fewer distinct positions than ATT's.
+  The rule stands unless amended before the teacher pass; G ∈ 9..15 (still off every MISTILL row) is the only
+  lower-reuse option the rule left out.
+* 2026-12-19 17:30 EST. After amendment 1 (AICR cpu job 2275227, tree 7dfde52; 14 unit tests pass in the same job;
+  output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats_a1.json`): every event still placed (missing 0) at every
+  G; reused share unchanged (G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772); |q' − q| median 105 / 337 / 337 / 459.
+  **G = 16** by the same rule.
+* 2026-12-19 15:55–17:35 EST. Unit tests: 13 pass (AICR cpu job 2274811, tree 748ecef), then 14 with amendment 1's test
+  (job 2275227). GPU smokes on Lambda box 81b9663f (gpu_1x_h100_pcie, $3.79/hr), table in §4.
+* 2026-12-19 17:28 EST. Box 81b9663f terminated (up 16:24–17:28 EST ≈ 1.1 h ≈ $4.2). Nothing pulled back: the smoke
+  outputs are not results; their numbers are in §4. Staging was from Explorer xfer (count + bytes verified; HD-001
+  and HD-S-SmolLM3-3B differ only by their *.log files, excluded).
+
