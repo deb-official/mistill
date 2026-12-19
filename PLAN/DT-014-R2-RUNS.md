@@ -377,7 +377,9 @@ purge ≈ 2027-01-18 20:00. **Owed: touch again by ≈ 2027-01-10** if they are 
   naming `B_SELECTION.json`; only then B's test step (λ 0.01, 0.03, 0.1) runs. The test notes are touched only after the
   pick is fixed (§B.2).
 - **D** — Explorer, one H200 per arm (`d_explorer.sh submit`).
-Two boxes, not three: the wall clock is set by box S (≈ 9 + 19 GPU-h) either way. Each box's tree is
+Two boxes, not three: the wall clock is set by box S (≈ 9 + 19 GPU-h) either way. Box S runs B's selection steps
+first, then A SmolLM3-3B, so the selection, its lock and its commit happen while the box trains (no idle wait), then B's
+test step (amendment 2: order on box S). Queues: `scripts/dt014/box_run.sh`; pull-back: `scripts/dt014/pullback.sh`. Each box's tree is
 `/home/ubuntu/mistill` (`slurm/site-lambda.sh`), so one lock file is valid on both boxes.
 
 **Inputs and their check.** Staging (from AICR, an `srun -p cpu` job, never the login node) writes on AICR, before it
@@ -387,14 +389,17 @@ existing HD-S / val-eval dirs, the models). The box runs `sha256sum -c` on it af
 
 **Locks** (`scripts/dt007/lock.py write`, never rewritten; each copied into `PLAN/locks/DT-014/` and committed and pushed
 before the first output it covers):
-- `LOCK_A.json` (box tree, written on box Q after its check; copied to box S, where `lock.py check` must pass) — code:
+- `LOCK_A_Q.json` / `LOCK_A_S.json` (amendment 2: one per box, because each box's staged inputs differ; identical code
+  hashes) — code:
   this plan, `src/mistill/*.py`, `scripts/train_student.py`, `scripts/eval_*.py`, `scripts/vllm_generate.py`,
   `scripts/las_simulator.py`, `scripts/attribute_heads.py`, `scripts/knockin_bins.py`, `scripts/read_attribution.py`,
-  `scripts/dt014/*`, `scripts/dt007/lock.py`, `slurm/*.sh`, `slurm/*.sbatch`; inputs: `inputs_Q.sha256`,
-  `mech_config.json`, both base `HD-S-<student>/head_sets_contrast.json`, the dtk and tr006k manifests.
+  `scripts/dt014/*`, `scripts/dt007/lock.py`, `slurm/*.sh`, `slurm/*.sbatch`; inputs: `inputs_<box>.sha256`,
+  `mech_config.json`, the box's base `HD-S-<student>/head_sets_contrast.json`, the dtk and tr006k manifests
+  (`scripts/dt014/lock_dt014.sh`).
 - `LOCK_B_SEL.json` (box S, after its check, before B's first output) — the same code; inputs: `inputs_S.sha256`, the six
   arms' `config.json`, the V1 / V2 manifests.
-- `LOCK_B_READ.json` (box S, after `select_b.py`) — names `B_SELECTION.json` and `read_b.py`.
+- `LOCK_B_READ.json` (amendment 2: on AICR, where `read_b.py` runs, after `B_SELECTION.json` is pulled there; code: the
+  readers) — names `B_SELECTION.json`. Box S runs B's test step only after it is committed (`GO_B_TEST`, `box_run.sh`).
 - `LOCK_A_READ.json`, `LOCK_D_READ.json` (AICR, code only: the readers and their helpers; written now, before any cell output).
 - `LOCK_D.json` (Explorer tree; code: the chain; inputs: both checkpoints' `model.safetensors` and `config.json`).
 
@@ -419,3 +424,4 @@ all its cells, at once; no idle burn.
   Explorer 12732044.
 - 2026-12-19: smoke PASS on Explorer 12732044 (§A.4); AICR 2274719 cancelled. AICR SmolLM3-3B audit 2274609 = Explorer's.
 - 2026-12-19, amendment 1 (lead's review): Qwen3-4B legacy-key control trained alongside A; a Qwen3-4B MOVED needs corrected − control to pass too (§A.3); the SmolLM3-3B coverage sentence (§A.1); boxes, locks and pull-back (§7). Committed before any lock.
+- 2026-12-19, amendment 2 (before any lock): LOCK_A is one file per box (LOCK_A_Q, LOCK_A_S; inputs differ); LOCK_B_READ is written on AICR where read_b runs; box S order = B selection steps, A SmolLM3-3B, then B test after GO_B_TEST.
