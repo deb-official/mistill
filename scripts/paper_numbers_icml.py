@@ -365,9 +365,151 @@ def run(pn, A: Path, out: Path, T: dict, F: dict):
         LOG("ICML: DT-012/PSI_RESULT.json absent -> P / S / I macros pending")
     else:
         run_psi(pn, psi, sec, interval, fail)
-    LOG(f"ICML: {nuse} DT-011-USE, {nT} Part T, {nM} DT-013 numbers; tables tab_partt.tex, tab_mcd.tex")
+    n8 = run_8b(pn, A, T, interval, ci_txt, fail)
+    LOG(f"ICML: {nuse} DT-011-USE, {nT} Part T, {nM} DT-013, {n8} 7-8B numbers; tables tab_partt.tex, tab_mcd.tex, tab_8b.tex")
 
 
 def run_psi(pn, psi, sec, interval, fail):
     """Filled in once the Part P / S / I reader's output schema is fixed (it is written by a separate reader)."""
     fail("PSI_RESULT.json present: map its fields in paper_numbers_icml.run_psi before regenerating")
+
+
+# ==================================================================== the 7-8B students (App. app:8b)
+EIGHT = (("Qwen3-8B", "QwenEight", "0.1", "REBUTTAL/DT-006-8B/read_primary.md",
+          "REBUTTAL/DT-006-8B/read_task_8b_vanilla_bf16.json", "REBUTTAL/DT-006-8B/read_task_8b_base.json"),
+         ("Llama-3.1-8B-Instruct", "Llama", "0.03", "REBUTTAL/DT-006-STAGE1C/read_primary_llama_seeds01.md",
+          "REBUTTAL/DT-006-STAGE1C/read_task_Llama-3.1-8B-Instruct.json",
+          "REBUTTAL/DT-006-STAGE1C/read_task_base_Llama-3.1-8B-Instruct.json"),
+         ("DeepSeek-R1-Distill-Llama-8B", "DeepSeek", "0.01", "REBUTTAL/DT-006-STAGE1C/read_primary_deepseek_seeds01.md",
+          "REBUTTAL/DT-006-STAGE1C/read_task_DeepSeek-R1-Distill-Llama-8B.json",
+          "REBUTTAL/DT-006-STAGE1C/read_task_base_DeepSeek-R1-Distill-Llama-8B.json"))
+# the readings App. app:8b's prose states (DT-006 / DT-007 Stage F records; checked, never assumed)
+EXPECT_F = {"Qwen3-8B": True, "Llama-3.1-8B-Instruct": False, "DeepSeek-R1-Distill-Llama-8B": False}   # Stage F primary detected
+EXPECT_OWN = {"Qwen3-8B": "below", "Llama-3.1-8B-Instruct": "above", "DeepSeek-R1-Distill-Llama-8B": "level"}  # clustered, both seeds
+def parse_m4_tables(text):
+    """The tables m4_paired.py --markdown printed into a stored read file: [(header, [(label, row dict)])]."""
+    import re
+    num = r"([+-]?[\d.]+(?:e[+-]?\d+)?|nan)"
+    rx = re.compile(r"^\| (.+?) \| (\d+) \| " + num + " / " + num + r" \| " + num + r" \| " + num + r" \[" + num + ", " + num
+                    + r"\] \| (\d+) / (\d+) \| " + num + r" \|")
+    tabs, cur = [], None
+    for ln in text.splitlines():
+        if ln.startswith("| M4 "):
+            cur = (ln, [])
+            tabs.append(cur)
+            continue
+        m = rx.match(ln)
+        if m and cur is not None:
+            g = m.groups()
+            cur[1].append((g[0], dict(n=int(g[1]), med=float(g[4]), mean=float(g[5]), ci95=[float(g[6]), float(g[7])],
+                                      higher=int(g[8]), lower=int(g[9]), sign_p=float(g[10]))))
+        elif not ln.startswith("|") and ln.strip() and cur is not None and not ln.startswith("  coverage"):
+            cur = None
+    return tabs
+
+
+def run_8b(pn, A, T, interval, ci_txt, fail):
+    R, fnum, fsgn, fint, fp, jload = pn.R, pn.fnum, pn.fsgn, pn.fint, pn.fp, pn.jload
+    sec = ("ICML App. app:8b: the 7-8B students (DT-006 Stage 1 / 1b / 1c own-heads and task reads; DT-007 Stage F evidence "
+           "attention on MDACE); stored read files under artifacts/REBUTTAL/DT-006-8B/, REBUTTAL/DT-006-STAGE1C/, DT-007/F/")
+    rows, n0 = [], len(R.order)
+    for S, st, lam, prim, task_cot, task_base in EIGHT:
+        pre = ("IcEight", st)
+        mech, cot = f"{S}__mech_l{lam}", f"{S}__vanilla_bf16"
+        # ---- own-heads P2C k = 40, MISTILL - CoT-KD, seed pairs 0 and 1 and note-clustered
+        p = A / prim
+        if not p.is_file():
+            fail(f"8B: {p} absent")
+        tabs = parse_m4_tables(p.read_text())
+        want = {f"{mech}__s{s} − {cot}__s{s}" for s in (0, 1)}
+        hit = [t for t in tabs if "P2C ki@40" in t[0] and {l for l, _ in t[1] if not l.startswith("note-clustered")} == want]
+        if not hit:
+            fail(f"8B {S}: no k = 40 table over both seed pairs in {prim}")
+        rws = dict(hit[0][1])
+        cl = next(r for l, r in hit[0][1] if l.startswith("note-clustered"))
+        src = prim + " (m4_paired.py --cluster-notes, as printed)"
+        for s, t in ((0, "SZero"), (1, "SOne")):
+            r = rws[f"{mech}__s{s} − {cot}__s{s}"]
+            if r["n"] != 150:
+                fail(f"8B {S}: seed {s} pair on {r['n']} notes")
+            interval(pre + ("Own", t), r, sec, src, f"own-heads P2C k40 MISTILL(l{lam}) - CoT-KD, seed pair {s}")
+        interval(pre + ("Own",), cl, sec, src, f"own-heads P2C k40 MISTILL(l{lam}) - CoT-KD, note-clustered over seeds 0, 1")
+        R.add(pre + ("Own", "Higher"), cl["higher"], fint(cl["higher"]), stat="notes higher", src=src, section=sec)
+        R.add(pre + ("Own", "Lower"), cl["lower"], fint(cl["lower"]), stat="notes lower", src=src, section=sec)
+        lab = "above" if cl["ci95"][0] > 0 else ("below" if cl["ci95"][1] < 0 else "level")
+        if lab != EXPECT_OWN[S]:
+            fail(f"8B {S}: own-heads clustered reads {lab!r}, the prose expects {EXPECT_OWN[S]!r}")
+        if S == "Qwen3-8B":
+            want = {f"{mech}__s{s} − {S}__mech_randheads_pool0_l{lam}__s{s}" for s in (0, 1)}
+            hr = [t for t in tabs if "P2C ki@40" in t[0] and {l for l, _ in t[1] if not l.startswith("note-clustered")} == want]
+            if not hr:
+                fail("8B Qwen3-8B: no MISTILL - RandHeads k = 40 table")
+            interval(pre + ("OwnVsRh",), next(r for l, r in hr[0][1] if l.startswith("note-clustered")), sec, src,
+                     "own-heads P2C k40 MISTILL - RandHeads (pool 0), note-clustered")
+        own_txt = ci_txt(cl["mean"], *cl["ci95"])
+        # ---- task: levels and MISTILL - CoT-KD, MISTILL - untrained (read_dt.py --json, stored)
+        tc, tb = jload(A / task_cot), jload(A / task_base)
+        task = {}
+        for name, j, f in (("CoT", tc, task_cot), ("Base", tb, task_base)):
+            if j is None:
+                R.add(pre + ("Task", "Read", name), None, desc=f"8B {S} stored task read {f}", section=sec)
+                pn.LOG(f"8B {S}: {f} absent -> pending")
+        armkey = lambda j, suf: next((k for k in (j or {}) if k.endswith(suf)), None)
+        for t, suf, j, f in (("Mis", "__mech_l" + lam, tc or tb, task_cot), ("Cot", "__vanilla_bf16", tc or tb, task_cot),
+                             ("Base", "__base", tb, task_base)):
+            k = armkey(j, suf)
+            if k is None:
+                R.add(pre + ("Task", t), None, desc=f"8B {S} micro-F1 {t}", section=sec)
+                continue
+            v = j[k]["micro_f1"]["mean"]
+            task[t] = v
+            R.add(pre + ("Task", t), v, fnum(v), stat=f"{k} micro-F1, mean over {j[k]['micro_f1']['n_seeds']} seed(s)",
+                  src=f, section=sec)
+            R.add(pre + ("Task", t, "Seeds"), j[k]["micro_f1"]["n_seeds"], str(j[k]["micro_f1"]["n_seeds"]), stat="seeds", src=f, section=sec)
+            R.add(pre + ("Valid", t), j[k]["answer_valid_rate"]["mean"], pn.fpct(j[k]["answer_valid_rate"]["mean"]),
+                  stat="valid-answer rate", src=f, section=sec)
+        for t, j, f, ref, arm in (("MisVsCot", tc, task_cot, "vanilla_bf16", "__mech_l" + lam),
+                                  ("MisVsBase", tb, task_base, "base", "__mech_l" + lam),
+                                  ("CotVsBase", tb, task_base, "base", "__vanilla_bf16")):
+            k = armkey(j, arm)
+            d = (j or {}).get(k, {}).get(f"micro_f1_vs_{ref}") if k else None
+            if d is None:
+                for x in ("Mean", "Lo", "Hi"):
+                    R.add(pre + ("Task", t, x), None, desc=f"8B {S} task {t}", section=sec)
+                continue
+            interval(pre + ("Task", t), {"delta": d["delta"], "ci95": [d["ci_lo"], d["ci_hi"]]}, sec, f,
+                     f"micro-F1 {arm} - {ref}, paired per-note bootstrap (read_dt.py)")
+            task[t] = ci_txt(d["delta"], d["ci_lo"], d["ci_hi"])
+        # ---- evidence attention, DT-007 Stage F (MDACE, own heads, window, L_gwin)
+        f = f"DT-007/F/F_RESULT_{S}.json"
+        fj = jload(A / f)
+        if fj is None:
+            fail(f"8B: {f} absent")
+        dec = fj["decision"]
+        if dec["primary"] != "own|window|L_gwin mistill_minus_cotkd" or not dec["teacher_valid"]:
+            fail(f"8B {S}: Stage F primary / validity changed")
+        if dec["detected"] != EXPECT_F[S] or (dec["ci95"][0] > 0) != dec["detected"]:
+            fail(f"8B {S}: Stage F detected = {dec['detected']}, the prose expects {EXPECT_F[S]}")
+        c = fj["contrasts"]["own|window|L_gwin"]
+        ev = {}
+        for k, t in (("mistill_minus_cotkd", "EvMisVsCot"), ("mistill_minus_untrained", "EvMisVsBase"),
+                     ("cotkd_minus_untrained", "EvCotVsBase"), ("mistill_minus_randheads", "EvMisVsRh")):
+            if k in c:
+                v, lo, hi = interval(pre + (t,), c[k], sec, f, f"evidence attention (own | window | L_gwin) {k}, input bootstrap")
+                ev[t] = ci_txt(v, lo, hi, 2)
+                R.add(pre + (t, "N"), c[k]["n_inputs"], fint(c[k]["n_inputs"]), stat="MDACE inputs", src=f, section=sec)
+        R.add(pre + ("EvReading",), dec["label"], dec["label"], stat="Stage F decision label", src=f, section=sec)
+        tt = lambda k: task.get(k) if isinstance(task.get(k), str) else (fnum(task[k]) if k in task else pn.PEND)
+        rows.append([r"\texttt{%s}" % S, lam, tt("Base"), tt("Cot"), tt("Mis"), tt("MisVsCot"), own_txt, ev.get("EvMisVsCot", "---"),
+                     ev.get("EvCotVsBase", "---")])
+    v = fj["validity"]["teacher_window_L_gwin"]
+    interval(("IcEight", "EvTeacher"), v, sec, "DT-007/F/F_RESULT_*.json", "teacher's evidence attention (window L_gwin; Stage E)", signed=False, dec=2)
+    T["tab_8b.tex"] = pn.tabular(
+        "@{}l c c c c c c c c@{}",
+        [r" & & \multicolumn{4}{c}{\microf} & own-heads \Ptwoc{} & \multicolumn{2}{c}{evidence attention (MDACE)} \\",
+         r"Student & $\lambda$ & untrained & \vanillakd & \mistill & \mistill{} $-$ \vanillakd & \mistill{} $-$ \vanillakd & \mistill{} $-$ \vanillakd & \vanillakd{} $-$ untrained \\"],
+        rows, pre=r"\setlength{\tabcolsep}{3pt}", wrap=True,
+        note="The 7-8B students (DT-006 Stage 1 / 1b / 1c; DT-007 Stage F). micro-F1: read_dt.py over the 150 test notes, seeds averaged per note,\n"
+             "paired per-note bootstrap. Own heads: m4_paired.py --cluster-notes over seed pairs 0 and 1 (P2C knock-in recovery, k = 40).\n"
+             "Evidence attention: Stage F's E-B2 primary (own heads, window, L_gwin) on MDACE, input bootstrap.")
+    return len(R.order) - n0
