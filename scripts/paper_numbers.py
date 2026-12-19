@@ -223,6 +223,9 @@ OWN_ROWS = {
 # own-heads cells registered (per seed and seed mean, Own.<S>.<arm>...) but printed in no table: the ICML version's DT-012 cells
 OWN_EXTRA_ROWS = {"Qwen3-4B": [("mech_interonly_t1", [0, 1, 2])],
                   "SmolLM3-3B": [("mech_fp32_l0.001", [0, 1, 2]), ("mech_fp32_l0.003", [0, 1, 2]), ("mech_interonly_t1", [0, 1, 2])]}
+# own-heads cells loaded for the figure data only (fig_data.json["ablation"]): DT-012 Part T, bf16, lambda 0.1, seeds 0-2
+FIG_EXTRA_CELLS = {S: [f"{S}__mech_{v}_bf16_l0.1__s{s}" for v in ("tteven", "ttconst", "ttshuf", "ttattn", "ttequal", "randl_lm0")
+                       for s in (0, 1, 2)] for S in ("Qwen3-4B", "SmolLM3-3B")}
 # own-heads cells read by the revision but not rows of Table 45 (the other swept fp32 lambdas; their prefix share is loaded too)
 EXTRA_OWN_CELLS = ["Qwen3-4B__mech_fp32_l0.03__s0", "Qwen3-4B__mech_fp32_l0.3__s0", "Qwen3-4B__mech_fp32_l1__s0"]
 # The ablation table (DT-001 §7, walkthrough §5.8; the layout of reviews/docs-sync-2026-09-24/gen_s58_tables.py)
@@ -1680,7 +1683,9 @@ def ablation_table(own: Own, dt: dict, T: dict, F: dict):
             got = own.pair([(f"{S}__{a}" if a != "base" else f"{S}__base", f"{S}__{b}" if b != "base" else f"{S}__base")], kind)
             m4_pair_register(pair_tokens(S, a, b, kind), got[0][0] if got else None, f"{S} {a} - {b} {kind}", sec)
         body.append("mid")
-        # figure data: every own-heads cell of this student
+        # figure data: every own-heads cell of this student (+ the DT-012 Part T cells, figure data only)
+        for cell in FIG_EXTRA_CELLS.get(S, []):
+            own.m4(cell)
         fs = F["ablation"][S]["arms"]
         for cell, m in own._m4.items():
             if not cell.startswith(S + "__") or not m or cell == f"{S}__base":
