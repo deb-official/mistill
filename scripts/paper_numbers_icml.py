@@ -368,6 +368,8 @@ def run(pn, A: Path, out: Path, T: dict, F: dict, own=None):
     else:
         run_psi(pn, psi, sec, interval, fail)
     n8 = run_8b(pn, A, T, interval, ci_txt, fail)
+    nr2 = run_r2(pn, A, T, fail)
+    LOG(f"ICML R2: {nr2} numbers from the zero-GPU reads")
     LOG(f"ICML: {nuse} DT-011-USE, {nT} Part T, {nM} DT-013, {n8} 7-8B numbers; tables tab_partt.tex, tab_mcd.tex, tab_8b.tex")
 
 
@@ -649,3 +651,260 @@ def run_own(pn, own, fail):
                 toks = ("Pool", "Smol", "MistillVs" + rtok, pn.PH_TOK[ph]) + (() if k == 40 else ("KEight",)) + ("Cluster",)
                 pn.cluster_register(toks, rc, sec, f"m4_paired --cluster-notes mirror (M6-SmolLM3-3B__mech__s* vs __{ref}__s*, seed-matched)",
                                     f"SmolLM3 MISTILL - {ref} {ph} k{k}")
+
+
+# ==================================================================== ICML round 2, track P0-REC: the zero-GPU reads
+# Pre-registered in PLAN/ICML-R2-ZERO-GPU-READS.md; computed by scripts/icml_r2/read_r2.py and param_audit.py into
+# artifacts/ICML-R2/{R2_RESULT,PARAM_AUDIT}.json. Nothing is computed here: every number is a stored field.
+R2_TOK = {"SmolLM3-3B|mech|vanilla_bf16": "SmolBf", "SmolLM3-3B|mech_fp32_l0.001|vanilla": "SmolFp",
+          "Qwen3-4B|mech|vanilla_bf16": "QwenBf", "Qwen3-4B|mech_fp32_l0.01|vanilla": "QwenFp",
+          "Qwen3-8B|mech_l0.1|vanilla_bf16": "QwenEight", "Llama-3.1-8B-Instruct|mech_l0.03|vanilla_bf16": "Llama",
+          "DeepSeek-R1-Distill-Llama-8B|mech_l0.01|vanilla_bf16": "DeepSeek"}
+R2_TEX = {"SmolBf": r"\smol, bf16", "SmolFp": r"\smol, fp32 ($\lambda$ 0.001)", "QwenBf": r"\qwenfour, bf16",
+          "QwenFp": r"\qwenfour, fp32 ($\lambda$ 0.01)", "QwenEight": r"\texttt{Qwen3-8B}, bf16",
+          "Llama": r"\texttt{Llama-3.1-8B}, bf16", "DeepSeek": r"\texttt{DeepSeek-R1-Distill-Llama-8B}, bf16"}
+PT_TOK = {"tteven": "TEven", "ttconst": "TConst", "ttshuf": "TShuffle", "ttattn": "TAttn", "ttequal": "TEqual", "randl_lm0": "RandHeadsL"}
+KTOK = {"P1": "POne", "P2": "PTwo", "P2C": "PTwoC"}
+NI_MARGIN = -0.02
+
+
+def run_r2(pn, A, T, fail):
+    R, fnum, fsgn, fint, fp, fpct, jload = pn.R, pn.fnum, pn.fsgn, pn.fint, pn.fp, pn.fpct, pn.jload
+    src = "ICML-R2/R2_RESULT.json"
+    r2 = jload(A / src)
+    sec = "ICML R2 (P0-REC): zero-GPU reads, PLAN/ICML-R2-ZERO-GPU-READS.md; " + src
+    if r2 is None:
+        pn.LOG("ICML R2: R2_RESULT.json absent -> its macros are not registered (the appendix section is not built)")
+        return 0
+    n0 = len(R.order)
+    ci = lambda d, dec=3: f"{fsgn(d['mean'], dec)} [{fsgn(d['lo'], dec)}, {fsgn(d['hi'], dec)}]"
+    cio = lambda d, dec=3: f"[{fsgn(d['lo'], dec)}, {fsgn(d['hi'], dec)}]"
+
+    def reg_iv(toks, d, what, mean=None):
+        m = d.get("mean", mean)
+        if m is not None:
+            R.add(toks + ("Mean",), m, fsgn(m), stat=what, src=src, section=sec)
+        R.add(toks + ("Lo",), d["lo"], fsgn(d["lo"]), stat=what + " (95% low)", src=src, section=sec)
+        R.add(toks + ("Hi",), d["hi"], fsgn(d["hi"]), stat=what + " (95% high)", src=src, section=sec)
+
+    # ---- lambda / precision check (every arm of every contrast, from its config.json)
+    lc = r2["lambda_check"]
+    for key, d in lc.items():
+        for side in ("arm", "ref"):
+            for x in d[side]:
+                if x["precision"] not in ("bf16", "fp32"):
+                    fail(f"R2 lambda check {key} {side}: {x}")
+    # ---- section 8: statistics beside every training contrast
+    rows_own, rows_ni = [], []
+    for key, d in r2["s8_task"].items():
+        if d is None or key not in R2_TOK:
+            continue
+        t = R2_TOK[key]
+        for est, et in (("mean_note_f1", "MeanNote"), ("corpus_micro_f1", "Corpus")):
+            e = d[est]
+            reg_iv(("IcR", "Stat", t, et, "Note"), e, f"{key} task {est}, note bootstrap (seed-averaged per note)")
+            for it, itok in (("seed_level", "Seed"), ("two_level", "Two")):
+                if e.get(it):
+                    reg_iv(("IcR", "Stat", t, et, itok), e[it], f"{key} task {est}, {it}", mean=e["mean"])
+        ni = d["ni"]
+        cells = []
+        for est in ("mean_note_f1", "corpus_micro_f1"):
+            for it in ("note", "seed_level", "two_level"):
+                x = ni.get(f"{est}|{it}")
+                if x is None:
+                    cells.append("---"); continue
+                ok = x["lower"] > NI_MARGIN
+                if ok != x["noninferior"]:
+                    fail(f"R2 NI {key} {est} {it}: verdict disagrees with the bound")
+                cells.append(fsgn(x["lower"]) + ("" if ok else r"$^{\times}$"))
+        pairs = len(d["pairs"])
+        rows_ni.append([R2_TEX[t], str(pairs)] + cells)
+    for est, et in (("mean_note_f1", "MeanNote"), ("corpus_micro_f1", "Corpus")):
+        for it, itok in (("note", "Note"), ("seed_level", "Seed"), ("two_level", "Two")):
+            got = [d["ni"].get(f"{est}|{it}") for k, d in r2["s8_task"].items() if d is not None and k in R2_TOK]
+            got = [g for g in got if g is not None]
+            R.add(("IcR", "Ni", et, itok, "Pass"), sum(g["noninferior"] for g in got), str(sum(g["noninferior"] for g in got)),
+                  stat=f"comparisons non-inferior at -0.02 ({est}, {it})", src=src, section=sec)
+            R.add(("IcR", "Ni", et, itok, "Of"), len(got), str(len(got)), stat="comparisons with this interval", src=src, section=sec)
+    T["tab_r2_ni.tex"] = pn.tabular(
+        "@{}l c ccc ccc@{}",
+        [r" & seed & \multicolumn{3}{c}{mean per-note F1: lower bound} & \multicolumn{3}{c}{corpus \microf: lower bound} \\",
+         r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}",
+         r"\mistill{} $-$ \vanillakd{} (matched) & pairs & note & seed & seed $\times$ note & note & seed & seed $\times$ note \\"],
+        rows_ni, pre=r"\footnotesize\setlength{\tabcolsep}{3.5pt}", wrap=True,
+        note="ICML R2 section 8 (scripts/icml_r2/read_r2.py): lower ends of the 95% intervals of MISTILL - CoT-KD (matched precision).\n"
+             "note: note bootstrap, seed-averaged per note (10,000 draws); seed: t interval over the seed pairs; seed x note: resample\n"
+             "seed pairs, then notes. x = below the -0.02 margin (fixed for MuSiQue-Ans, applied post hoc here).")
+    for key, d in r2["s8_own"].items():
+        parts = key.split("|")
+        S, arm, ref, k = parts
+        kt = "KForty" if k == "k40" else "KEight"
+        base = f"{S}|{arm}|{ref}"
+        if base in R2_TOK:
+            t = R2_TOK[base]
+        elif arm.startswith("mech_") and arm.endswith("_bf16_l0.1"):
+            t = ("Smol" if S.startswith("Smol") else "Qwen") + PT_TOK[arm[len("mech_"):-len("_bf16_l0.1")]]
+        elif arm == "cotkd_mcd":
+            t = "McdArmOneA"
+        elif ref == "cotkd_mcd":
+            t = "McdArmOneB"
+        else:
+            fail(f"R2 own: unknown contrast {key}")
+        reg_iv(("IcR", "Stat", t, "Own", kt, "Note"), d, f"{key} own-heads P2C, note-clustered, note bootstrap")
+        R.add(("IcR", "Stat", t, "Own", kt, "Higher"), d["higher"], fint(d["higher"]), stat="notes higher", src=src, section=sec)
+        if d.get("seed_level"):
+            reg_iv(("IcR", "Stat", t, "Own", kt, "Seed"), d["seed_level"], f"{key} seed-level t")
+        if d.get("two_level"):
+            reg_iv(("IcR", "Stat", t, "Own", kt, "Two"), d["two_level"], f"{key} two-level")
+        if k == "k40":
+            tex = R2_TEX.get(t, t)
+            rows_own.append([tex, ci(d), ci(d["seed_level"]) if d.get("seed_level") else "---",
+                             cio(d["two_level"]) if d.get("two_level") else "---"])
+    T["tab_r2_own.tex"] = pn.tabular(
+        "@{}l ccc@{}",
+        [r"Contrast (own-heads \Ptwoc, $k{=}40$) & note bootstrap & seed-level $t$ & seed $\times$ note \\"],
+        rows_own, pre=r"\footnotesize\setlength{\tabcolsep}{3.5pt}", wrap=True,
+        note="ICML R2 section 8: the mean over notes of the note-clustered difference (seed-matched pairs) with three 95% intervals.")
+    # ---- section 1: I and I_NULL of each kind's top-16
+    for run, rt in (("HD-001", "HDOne"), ("HD-002", "HDTwo")):
+        s1 = r2["s1_null"][run]
+        for kind in ("P1", "P2", "P2C"):
+            x = s1[kind]
+            tk = ("IcR", "Null", rt, KTOK[kind])
+            R.add(tk + ("NNeg",), x["n_neg"], fint(x["n_neg"]), stat="top-16 heads with mean I_NULL < 0", src=src, section=sec)
+            R.add(tk + ("Amp",), x["amp"], fnum(x["amp"], 2), stat="share of the top-16's I_c from subtracting a negative I_NULL", src=src, section=sec)
+            R.add(tk + ("Overlap",), x["overlap_raw_top16"], fint(x["overlap_raw_top16"]), stat="top-16 overlap raw I vs I_c", src=src, section=sec)
+            R.add(tk + ("Reading",), x["reading"], x["reading"], stat="plan section 1 reading", src=src, section=sec)
+    s1 = r2["s1_null"]["HD-001"]
+    body = []
+    for i in range(16):
+        row = [str(i + 1)]
+        for kind in ("P1", "P2", "P2C"):
+            h = s1[kind]["heads"][i]
+            row += [h["head"], fsgn(h["I_kind"], 2), fsgn(h["I_null"], 2), fsgn(h["I_c"], 2)]
+        body.append(row)
+    T["tab_r2_null.tex"] = pn.tabular(
+        "@{}r cccc cccc cccc@{}",
+        [r" & \multicolumn{4}{c}{\Pone} & \multicolumn{4}{c}{\Ptwo} & \multicolumn{4}{c}{\Ptwoc} \\",
+         r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}",
+         r"rank & head & $I$ & $I_{\textsc{null}}$ & $I_c$ & head & $I$ & $I_{\textsc{null}}$ & $I_c$ & head & $I$ & $I_{\textsc{null}}$ & $I_c$ \\"],
+        body, pre=r"\scriptsize\setlength{\tabcolsep}{2.5pt}", wrap=True,
+        note="ICML R2 section 1 (HD-001, the 100 characterization notes): each kind's top-16 by I_c = I_kind - I_NULL (nats, mean over notes).")
+    # ---- section 2: necessity with a floor, ratio of sums, flips
+    body = []
+    for run, rt in (("HD-001", "HDOne"), ("HD-002", "HDTwo")):
+        s2 = r2["s2_necessity"][run]
+        for kind in ("P1", "P2", "P2C"):
+            x = s2[kind]
+            R.add(("IcR", "Nec", rt, KTOK[kind], "Reading"), x["reading"], x["reading"], stat="plan section 2 reading", src=src, section=sec)
+            for k in ("3", "8", "16", "40", "100"):
+                kt = "K" + pn.words(int(k))
+                row = x[k]
+                for cfg in ("global", "random", "bottom"):
+                    c = row[cfg]
+                    tk = ("IcR", "Nec", rt, KTOK[kind], kt, cfg.capitalize())
+                    R.add(tk + ("Floor",), c["floored_median"], fsgn(c["floored_median"], 2), stat="floored necessity, median over notes", src=src, section=sec)
+                    R.add(tk + ("Ros",), c["ratio_of_sums_median"], fsgn(c["ratio_of_sums_median"], 2), stat="per-note ratio of sums, median", src=src, section=sec)
+                    R.add(tk + ("Flip",), c["flip_pooled"], fpct(c["flip_pooled"]), stat="share of events with clean > 0 flipped", src=src, section=sec)
+                for est, et in (("fl", "Floor"), ("rs", "Ros")):
+                    w = row[f"global_gt_random_{est}"]
+                    R.add(("IcR", "Nec", rt, KTOK[kind], kt, "Wins", et), w["wins"], fint(w["wins"]), stat="notes global > random", src=src, section=sec)
+                    R.add(("IcR", "Nec", rt, KTOK[kind], kt, "WinsN", et), w["n"], fint(w["n"]), stat="notes", src=src, section=sec)
+                if run == "HD-001" and k in ("8", "40"):
+                    body.append([KTOK[kind].replace("POne", r"\Pone").replace("PTwoC", r"\Ptwoc").replace("PTwo", r"\Ptwo"), k]
+                                + [fsgn(row[c]["floored_median"], 2) for c in ("global", "random", "bottom")]
+                                + [fsgn(row[c]["ratio_of_sums_median"], 2) for c in ("global", "random", "bottom")]
+                                + [fpct(row["global"]["flip_pooled"]), fpct(row["random"]["flip_pooled"]),
+                                   f"{row['global_gt_random_fl']['wins']}/{row['global_gt_random_fl']['n']}"])
+    T["tab_r2_nec.tex"] = pn.tabular(
+        "@{}l c ccc ccc cc c@{}",
+        [r" & & \multicolumn{3}{c}{floored} & \multicolumn{3}{c}{ratio of sums} & \multicolumn{2}{c}{flipped} & global $>$ \\",
+         r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}",
+         r"kind & $k$ & global & random & bottom & global & random & bottom & global & random & random (notes) \\"],
+        body, pre=r"\footnotesize\setlength{\tabcolsep}{3pt}", wrap=True,
+        note="ICML R2 section 2 (HD-001): necessity per event (clean - ablated) / max(|clean|, 1 nat), mean per note, median over notes;\n"
+             "per-note ratio of sums; share of events with a positive clean margin that the ablation flips (pooled).")
+    # ---- section 3: donor kinds
+    s3 = r2["s3_donor"]
+    for run, rt in (("HD-001", "HDOne"), ("HD-002", "HDTwo")):
+        x = s3[run]
+        c = x["counts"]
+        for a_, b_ in (("P2C", "P2"), ("P2C", "P2C"), ("P2", "P2C"), ("P2", "P2")):
+            v = c.get(f"{a_}<-{b_}", 0)
+            R.add(("IcR", "Donor", rt, KTOK[a_], "From", KTOK[b_]), v, fint(v), stat=f"usable {a_} knock-in events with a {b_} donor", src=src, section=sec)
+        R.add(("IcR", "Donor", rt, "SameKind"), x["samekind_global_median"], fnum(x["samekind_global_median"]), stat="P2C k40 global recovery, P2C donors only (median over notes)", src=src, section=sec)
+        R.add(("IcR", "Donor", rt, "SameKindRand"), x["samekind_random_median"], fnum(x["samekind_random_median"]), stat="the same, random-40", src=src, section=sec)
+        R.add(("IcR", "Donor", rt, "Stored"), x["stored_global_median"], fnum(x["stored_global_median"]), stat="stored P2C k40 global (both donor kinds)", src=src, section=sec)
+        R.add(("IcR", "Donor", rt, "Wins"), x["wins"], fint(x["wins"]), stat="notes global > random (P2C donors)", src=src, section=sec)
+        R.add(("IcR", "Donor", rt, "WinsN"), x["n"], fint(x["n"]), stat="notes", src=src, section=sec)
+        R.add(("IcR", "Donor", rt, "Within"), "yes" if x["within_0_10"] else "no", "yes" if x["within_0_10"] else "no", stat="within 0.10 of the stored value", src=src, section=sec)
+    for key, t in R2_TOK.items():
+        if key not in s3:
+            continue
+        x = s3[key]
+        reg_iv(("IcR", "Donor", t, "SameKind"), x["samekind"], f"{key} P2C k40, P2C donors only, note-clustered")
+        tot = defaultdict_sum(x["counts"])
+        for a_, b_ in (("P2C", "P2"), ("P2C", "P2C")):
+            v = tot.get(f"{a_}<-{b_}", 0)
+            R.add(("IcR", "Donor", t, KTOK[a_], "From", KTOK[b_]), v, fint(v), stat=f"usable {a_} events with a {b_} donor, summed over the contrast's cells", src=src, section=sec)
+    # ---- section 4: common events
+    rows = []
+    for key, x in r2["s4_common"].items():
+        base, k = key.rsplit("|", 1)
+        t = R2_TOK[base]; kt = "KForty" if k == "k40" else "KEight"
+        reg_iv(("IcR", "Common", t, kt), x["common"], f"{key} M4 on events usable in both arms, note-clustered")
+        R.add(("IcR", "Common", t, kt, "Robust"), "yes" if x["robust"] else "no", "yes" if x["robust"] else "no", stat="sign and detection as stored", src=src, section=sec)
+        R.add(("IcR", "Common", t, kt, "Excluded"), x["notes_excluded"], fint(x["notes_excluded"]), stat="notes excluded (events differ)", src=src, section=sec)
+        rows.append([R2_TEX[t], k.replace("k", "$k{=}") + "$", ci(x["stored"]), ci(x["common"]), "yes" if x["robust"] else "no"])
+    T["tab_r2_common.tex"] = pn.tabular(
+        "@{}l c c c c@{}", [r"\mistill{} $-$ \vanillakd{} (\Ptwoc) & & per-arm gate (as reported) & common events & same reading \\"],
+        rows, pre=r"\footnotesize\setlength{\tabcolsep}{3.5pt}", wrap=True,
+        note="ICML R2 section 4: note-clustered mean [95%] over the seed pairs; common = events usable (range > 1 nat) in both arms.")
+    # ---- section 6: off-shortlist predictions
+    s6 = r2["s6_offshortlist"]
+    tot_pred = sum(v["pred"] for v in s6.values()); tot_off = sum(v["off"] for v in s6.values()); tot_ok = sum(v["off_gold"] for v in s6.values())
+    R.add(("IcR", "Off", "Pred"), tot_pred, fint(tot_pred), stat="predicted codes, every arm and seed", src=src, section=sec)
+    R.add(("IcR", "Off", "Off"), tot_off, fint(tot_off), stat="of them off the note's shortlist", src=src, section=sec)
+    R.add(("IcR", "Off", "OffGold"), tot_ok, fint(tot_ok), stat="off-shortlist predictions that are gold", src=src, section=sec)
+    R.add(("IcR", "Off", "Runs"), len(s6), fint(len(s6)), stat="test evaluations audited", src=src, section=sec)
+    md = max(s6.values(), key=lambda v: abs(v["delta"]))
+    R.add(("IcR", "Off", "MaxDelta"), md["delta"], fsgn(md["delta"]), stat="largest micro-F1 change when off-shortlist predictions are dropped", src=src, section=sec)
+    R.add(("IcR", "Off", "MaxShare"), max(v["off"] / v["pred"] if v["pred"] else 0 for v in s6.values()),
+          fpct(max(v["off"] / v["pred"] if v["pred"] else 0 for v in s6.values()), 1), stat="largest per-run share of off-shortlist predictions", src=src, section=sec)
+    # ---- section 7: collision
+    for i, (path, x) in enumerate(sorted(r2["s7_collision"].items())):
+        tok = "Tgt" + pn.words(i)
+        for f_, t_ in (("p2_rows", "Rows"), ("rows_in_groups", "GroupRows"), ("groups", "Groups"), ("unused", "Unused")):
+            R.add(("IcR", "Key", tok, t_), x[f_], fint(x[f_]), stat=f"{f_} in {path}", src=src, section=sec)
+        R.add(("IcR", "Key", tok, "Share"), x["unused_share"], fpct(x["unused_share"], 1), stat="unused share of P2-phase rows", src=src, section=sec)
+        R.add(("IcR", "Key", tok, "SizeMax"), x["size_max"], fint(x["size_max"]), stat="largest group", src=src, section=sec)
+    R.add(("IcR", "Key", "Dirs"), len(r2["s7_collision"]), fint(len(r2["s7_collision"])), stat="target directories used by the headline arms", src=src, section=sec)
+    # ---- F: cross-fit feasibility
+    for kind in ("P1", "P2", "P2C"):
+        for k in ("3", "8", "16", "40"):
+            x = r2["sF_crossfit"][kind][k]
+            tk = ("IcR", "Xfit", KTOK[kind], "K" + pn.words(int(k)))
+            R.add(tk + ("Same",), x["share_identical"], fpct(x["share_identical"]), stat="half-splits whose top-k equals the global top-k", src=src, section=sec)
+            R.add(tk + ("Diff",), x["mean_heads_differing"], fnum(x["mean_heads_differing"], 1), stat="mean heads differing", src=src, section=sec)
+    # ---- section 5: parameter-update audit
+    pa = jload(A / "ICML-R2/PARAM_AUDIT.json")
+    if pa is not None:
+        srcp = "ICML-R2/PARAM_AUDIT.json"
+        for S, st in (("SmolLM3-3B", "Smol"), ("Qwen3-4B", "Qwen")):
+            for arm, at in (("cot_bf16", "CotBf"), ("mistill_bf16", "MisBf"), ("cot_fp32", "CotFp"), ("mistill_fp32", "MisFp")):
+                v = pa[S]["attn_mlp_changed"][arm]
+                R.add(("IcR", "Param", st, at, "Changed"), v, fpct(v, 1), stat="share of attention + MLP bf16 elements changed by training", src=srcp, section=sec)
+                g = pa[S][arm]["groups"]
+                ru = (sum(g[x]["rel_update"] * g[x]["n"] for x in g if x.startswith("attn_") or x == "mlp")
+                      / sum(g[x]["n"] for x in g if x.startswith("attn_") or x == "mlp"))
+                R.add(("IcR", "Param", st, at, "RelUpdate"), ru, f"{ru:.2e}", stat="element-weighted mean of per-group relative update norms (attention + MLP)", src=srcp, section=sec)
+        R.add(("IcR", "Param", "Reading"), pa["reading"], pa["reading"], stat="plan section 5 reading", src=srcp, section=sec)
+    return len(R.order) - n0
+
+
+def defaultdict_sum(dd):
+    out = {}
+    for v in dd.values():
+        for k, n in v.items():
+            out[k] = out.get(k, 0) + n
+    return out

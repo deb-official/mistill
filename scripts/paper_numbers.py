@@ -178,7 +178,8 @@ MAIN_ROWS = {
     "Qwen3-4B": [("base", 1), ("vanilla", 3), ("vanilla_bf16", 3), ("feature_kd", 3), ("distillm2", 1), ("opd", 1),
                  ("mech", 3), ("mech_fp32", 3),   # fp32 MISTILL at the bf16-selected lambda 0.1: seed 0 (Lambda), seeds 1-2 (AICR B200, user 2026-09-25)
                  ("mech_fp32_l0.01", 3)],         # fp32 MISTILL at the lambda selected for fp32 (W1.2 seed 0, its test eval under a _test suffix; seeds 1-2 = DT-003 A3)
-    "SmolLM3-3B": [("base", 1), ("vanilla", 2), ("vanilla_bf16", 1), ("feature_kd", 1), ("opd", 1), ("mech", 3)],   # third seed: W2.4
+    "SmolLM3-3B": [("base", 1), ("vanilla", 3), ("vanilla_bf16", 3), ("feature_kd", 1), ("opd", 1), ("mech", 3),   # third seed: W2.4
+                   ("mech_fp32_l0.001", 3)],   # ICML R2 seed manifest: CoT-KD seeds 0-2 in both precisions (DT-012 Part S / P) and fp32 MISTILL at its selected lambda 0.001 (DT-012 A1)
 }
 TAB4_COLS = [("micro_f1", r"\textsf{micro}"), ("macro_f1", r"\textsf{macro}"), ("tail_macro_f1", r"\textsf{tail}"),
              ("PSP@15", r"\pspfifteen"), ("answer_valid_rate", "valid"), ("teacher_trace_ppl_median", r"\ppl"),
@@ -191,12 +192,13 @@ TAB4_COLS = [("micro_f1", r"\textsf{micro}"), ("macro_f1", r"\textsf{macro}"), (
 TABLES_BY_PRECISION = os.environ.get("MISTILL_TABLES_BY_PRECISION", "1") == "1"
 MAIN_DISPLAY = {   # per student: the untrained model, the arms trained with bf16 weights, the arms with fp32 master weights
     "Qwen3-4B": ["base", "vanilla_bf16", "mech", "opd", "vanilla", "feature_kd", "distillm2", "mech_fp32", "mech_fp32_l0.01"],
-    "SmolLM3-3B": ["base", "vanilla_bf16", "mech", "opd", "vanilla", "feature_kd"],
+    "SmolLM3-3B": ["base", "vanilla_bf16", "mech", "opd", "vanilla", "feature_kd", "mech_fp32_l0.001"],
 }
 MAIN_TEX = {       # row labels of the main-text Tables 2 and 3 (the appendix keeps ARM_TEX)
     "base": "Base", "vanilla": r"\vanillakd{} (fp32)", "vanilla_bf16": r"\vanillakd{} (bf16)", "feature_kd": r"\featkd{} (fp32)",
     "distillm2": r"\distillm{} (fp32)", "opd": r"\opd{} (bf16)", "gold": r"\gold{} (bf16; 6{,}144 cap)", "mech": r"\mistill{} (bf16)",
     "mech_fp32": r"\mistill{} (fp32, $\lambda$ 0.1)", "mech_fp32_l0.01": r"\mistill{} (fp32, $\lambda$ 0.01)",
+    "mech_fp32_l0.001": r"\mistill{} (fp32, $\lambda$ 0.001)",
 }
 
 
@@ -217,9 +219,14 @@ OWN_ROWS = {
     "Qwen3-4B": [("base", [None]), ("vanilla", [0, 1, 2]), ("vanilla_bf16", [0, 1, 2]), ("feature_kd", [0]),
                  ("mech", [0, 1, 2]), ("mech_fp32", [0, 1, 2]), ("mech_fp32_l0.01", [0, 1, 2]),   # fp32 own heads: W1.1 (lambda 0.1) and W1.2 + DT-003 A3 (lambda 0.01, three seeds)
                  ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
-    "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1]), ("vanilla_bf16", [0]), ("feature_kd", [0]), ("mech", [0, 1, 2]),
+    "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1, 2]), ("vanilla_bf16", [0, 1, 2]), ("feature_kd", [0]), ("mech", [0, 1, 2]),
+                   ("mech_fp32_l0.001", [0, 1, 2]),   # ICML R2 seed manifest (one seed set per arm everywhere)
                    ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
 }
+# cells with an M4 (knock-in) pass but no read-side pass (readside.json, prefix share, M3): their read-side cells print
+# "---" (not measured), never a pending marker, and the seed means of read-side columns run over the seeds that have one
+NO_READSIDE = {"SmolLM3-3B__vanilla__s2", "SmolLM3-3B__vanilla_bf16__s1", "SmolLM3-3B__vanilla_bf16__s2"} \
+    | {f"SmolLM3-3B__mech_fp32_l0.001__s{s}" for s in (0, 1, 2)}
 # own-heads cells loaded for the figure data only (fig_data.json["ablation"]): DT-012 Part T, bf16, lambda 0.1, seeds 0-2
 FIG_EXTRA_CELLS = {S: [f"{S}__mech_{v}_bf16_l0.1__s{s}" for v in ("tteven", "ttconst", "ttshuf", "ttattn", "ttequal", "randl_lm0")
                        for s in (0, 1, 2)] for S in ("Qwen3-4B", "SmolLM3-3B")}
@@ -1044,6 +1051,8 @@ def register_arm(evals: Evals, dt: dict, S, arm, seeds, exp_seeds, sec):
                      src="read_dt.py", desc=f"{human(S, arm)} seeds", section=sec)
     if ns and ns < exp_seeds:
         seeds_t += r"\TODORESULT{of %d}" % exp_seeds
+    if ns and ns > exp_seeds and sec.startswith("Table 2"):
+        raise RuntimeError(f"seed manifest: {S} {arm} has {ns} evaluated seeds, MAIN_ROWS says {exp_seeds} (the means would mix seed sets)")
     cellmap = {}                                             # metric -> cell text; emitted in TAB4_COLS (header) order
     for met in METRICS_ALL:
         na = task_only and met in (NEEDS_LAS | NEEDS_MECH)
@@ -1114,6 +1123,7 @@ def main_table(evals: Evals, dt: dict, T: dict):
             seeds_t, cells = register_arm(evals, dt, S, arm, list(range(exp_seeds)), exp_seeds, sec)
             label = main_label(S, arm) + (r"\seedmark{1}" if exp_seeds == 1 else "")
             rows[arm] = [label, seeds_t] + cells
+            MAIN_CELLS[(S, arm)] = rows[arm]
         for arm in display_order(S, list(rows)):
             body.append(rows[arm])
         body.append("mid")
@@ -1315,20 +1325,21 @@ def register_own(own: Own, S, arm, seed, sec):
         R.add(toks + (PH_TOK[ph], "NecForty"), v, fnum(v), stat="necessity (margin drop, nats), median over notes", src=srcm,
               desc=f"{lab} {ph} nec@40", section=sec)
     rs = own.rs(cell)
+    NAR = dict(na=True) if (rs is None and cell in NO_READSIDE) else {}   # no read-side pass for this cell: "---", not pending
     srcr = f"read_mech.py (M6-{cell}/readside.json)"
     for ph in ("P1", "P2C"):
         m2 = read_mech.m2(rs, ph) if rs else None
         out[("M2", ph)] = R.cell(toks + ("MTwo", PH_TOK[ph], "Lift"), m2 and m2[0], m2 and fnum(m2[0], 2),
-                                 stat="M2 region lift of the own top heads, median over notes", src=srcr, desc=f"{lab} M2 {ph} lift", section=sec)
+                                 stat="M2 region lift of the own top heads, median over notes", src=srcr, desc=f"{lab} M2 {ph} lift", section=sec, **NAR)
         out[("M2", ph, "rand")] = R.cell(toks + ("MTwo", PH_TOK[ph], "LiftRand"), m2 and m2[1], m2 and fnum(m2[1], 2),
-                                         stat="random-head lift", src=srcr, desc=f"{lab} M2 {ph} random lift", section=sec)
+                                         stat="random-head lift", src=srcr, desc=f"{lab} M2 {ph} random lift", section=sec, **NAR)
         R.add(toks + ("MTwo", PH_TOK[ph], "Wins"), m2 and m2[2], m2 and fint(m2[2]), stat="notes where top > random",
-              src=srcr, desc=f"{lab} M2 {ph} wins", section=sec)
+              src=srcr, desc=f"{lab} M2 {ph} wins", section=sec, **NAR)
     m3 = read_mech.m3(rs) if rs else None
     R.add(toks + ("MThree", "NearMiss"), m3 and m3[0], m3 and fnum(m3[0]), stat="M3: top P2C heads' share on the near-miss's earlier mentions",
-          src=srcr, desc=f"{lab} M3 near-miss", section=sec)
+          src=srcr, desc=f"{lab} M3 near-miss", section=sec, **NAR)
     R.add(toks + ("MThree", "Own"), m3 and m3[1], m3 and fnum(m3[1]), stat="M3: share on the code's own earlier mentions",
-          src=srcr, desc=f"{lab} M3 own", section=sec)
+          src=srcr, desc=f"{lab} M3 own", section=sec, **NAR)
     lc = read_mech.load_locus(own.dir(cell))
     m5 = read_mech.m5(lc) if lc else None
     if m5:
@@ -1337,7 +1348,7 @@ def register_own(own: Own, S, arm, seed, sec):
     pre = own.prefix.get(cell)
     out["prefix"] = R.cell(toks + ("Prefix",), pre and pre[0], pre and fnum(pre[0]),
                            stat="share of the own top P2C heads' attention on the code prefix in the trace",
-                           src=f"read_shares.py (M6-{cell})", desc=f"{lab} prefix share", section=sec)
+                           src=f"read_shares.py (M6-{cell})", desc=f"{lab} prefix share", section=sec, **NAR)
     out["p2c"] = with_rand(out[("P2C", 40)], out[("P2C", 40, "rand")])
     out["m2c"] = with_rand(out[("M2", "P2C")], out[("M2", "P2C", "rand")])
     own._registered[cell] = out
@@ -1468,12 +1479,13 @@ def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
         # seed-matched comparisons: seed i against seed i (a one-seed reference pairs with every seed, W2.4), pooled over the
         # note-pairs and, as the table prints since the revision (W0.2), note-clustered (per-note mean of the pairs' differences)
         for arm, atok_, atex in (("mech", "Mistill", r"\mistill"), ("mech_fp32", "MistillFp", r"\mistill{} (fp32, $\lambda$ 0.1)"),
-                                 ("mech_fp32_l0.01", "MistillFpSel", r"\mistill{} (fp32, $\lambda$ 0.01)")):
+                                 ("mech_fp32_l0.01", "MistillFpSel", r"\mistill{} (fp32, $\lambda$ 0.01)"),
+                                 ("mech_fp32_l0.001", "MistillFpLPointZeroZeroOne", r"\mistill{} (fp32, $\lambda$ 0.001)")):
             arm_seeds = [s for a, ss in OWN_ROWS[S] if a == arm for s in ss]
             if not arm_seeds:
                 continue
             for ref, rtok, rtex in (("vanilla", "Vanilla", r"\vanillakd"), ("vanilla_bf16", "VanillaBf", r"\vanillakd{} (bf16)"), ("mech", "Mistill", r"\mistill{} (bf16)")):
-                if ref == arm or (arm == "mech_fp32_l0.01" and ref != "vanilla"):   # the lambda 0.01 arm: only its pre-registered fp32 reference (A3)
+                if ref == arm or (arm in ("mech_fp32_l0.01", "mech_fp32_l0.001") and ref != "vanilla"):   # the lambda 0.01 arm: only its pre-registered fp32 reference (A3)
                     continue
                 ref_seeds = [s for a, ss in OWN_ROWS[S] if a == ref for s in ss]
                 pairs = [(cellname(S, arm, s), cellname(S, ref, s if s in ref_seeds else ref_seeds[0])) for s in arm_seeds] if ref_seeds else []
@@ -1533,8 +1545,40 @@ def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
              "DistiLLM-2, OPD and GOLD have no own-heads reads.")
 
 
-KS_APPENDIX_ONLY = {"16"}                      # faithfulness rows the main-text table leaves to the appendix copy
+KS_APPENDIX_ONLY = {"3", "16", "100"}         # faithfulness rows the main-text table leaves to the appendix copy (ICML R2: the main text keeps k = 8 and 40)
 MECH_MAIN_SKIP = {"mech_randheads_t1", "mech_randpos_t1", "feature_kd"}   # own-heads rows the main-text Table 3 leaves to the appendix (Fig. 2 / Table 51)
+
+
+READSIDE_KEYS = ("m2", "m2_rand", "prefix")
+MAIN_CELLS, MECH_CELLS = {}, {}   # (student, arm) -> the row of Table 2 / Table 3, for the merged main-text table
+
+
+def main_table_icml(T: dict, teacher_row):
+    """The ICML main-text table (tab_main_icml.tex, labels tab:main and tab:mech): Tables 2 and 3 merged into one row per
+    arm, same cells (no new number): task micro-F1, valid-answer rate and M1 at P2C from Table 2; own-heads M4 and the
+    read side from Table 3. Every other Table 2 column stays in tab_main.tex (appendix)."""
+    body = [[teacher_row[0], "", NA, NA, NA] + teacher_row[2:]]
+    body.append("mid")
+    for S in STUDENTS:
+        body.append(student_panel(S, 10))
+        arms = [a for a, _ in MAIN_ROWS[S]]
+        for arm in display_order(S, arms):
+            t = MAIN_CELLS[(S, arm)]
+            m = MECH_CELLS.get((S, arm))
+            mech = m[2:] if m else [NA] * 5
+            if m and m[1] != t[1]:
+                raise RuntimeError(f"seed manifest: {S} {arm} has {t[1]} task seeds and {m[1]} own-heads seeds")
+            body.append([t[0], t[1], t[2], t[6], t[9]] + mech)
+        body.append("mid")
+    strip_trailing_mid(body)
+    hdr = [r" & & \multicolumn{3}{c}{task and agreement} & \multicolumn{3}{c}{own-heads recovery (M4), top-40} & \multicolumn{2}{c}{read side (\Ptwoc)} \\",
+           r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}",
+           r"Arm & Seeds & \microf & valid & \genhead{M1}{\Ptwoc} & \genhead{\textbf{\Ptwoc}}{(floor)} & \Ptwo & \Pone & \genhead{M2 lift}{(floor)} & \genhead{prefix}{share} \\"]
+    T["tab_main_icml.tex"] = tabular(
+        "@{}l c ccc ccc cc@{}", hdr, body, pre=r"\footnotesize\setlength{\tabcolsep}{3.5pt}", wrap=True,
+        note="ICML main-text table (tab:main = tab:mech): Table 2's micro-F1, valid and M1 P2C cells (read_dt.py; mean and sd over\n"
+             "seeds) beside Table 3's own-heads cells (mean over seeds of per-seed medians over notes; random-40 floor). One seed set\n"
+             "per arm (MAIN_ROWS = OWN_ROWS; checked). --- = not measured for this arm (no own-heads read; or the teacher).")
 
 
 def mech_table_main(own: Own, T: dict):
@@ -1566,18 +1610,25 @@ def mech_table_main(own: Own, T: dict):
         """register the seed mean (and sd) of one readout; return the cell text (PEND if any seed is missing)"""
         v = [x[key] for x in vals]
         ok = all(isnum(x) for x in v)
+        mark = ""
+        if not ok and key in READSIDE_KEYS and any(isnum(x) for x in v):
+            # seed manifest (ICML R2): a read-side column of an arm whose later seeds have no read-side pass is the mean
+            # over the seeds that have one, marked with their number; the M4 columns always cover every seed
+            v = [x for x in v if isnum(x)]
+            ok = True
+            mark = r"\seedmark{1}" if len(v) == 1 else r"\textsuperscript{\tiny(%d\,seeds)}" % len(v)
         mu = float(np.mean(v)) if ok else None
         base = ("Own", STOK[S], ARM_TOK[arm], "SeedMean") + tok
         lab = f"{human(S, arm)} {what}"
         src = f"read_m4.py / read_mech.py / read_shares.py (M6-{S}__{arm}__s*), mean over {len(v)} seeds"
         t = R.cell(base, mu, fnum(mu, d) if ok else None, stat=f"mean over {len(v)} seeds of the per-seed medians over notes",
                    src=src, desc=lab + " seed mean", section=sec)
-        if not sd:
-            return t
+        if not sd or len(v) < 2:
+            return t if t in (PEND, NA) else t + mark
         sdv = float(np.std(v, ddof=1)) if ok else None
         R.add(("Own", STOK[S], ARM_TOK[arm], "SeedSd") + tok, sdv, fsd(sdv, d) if ok else None,
               stat=f"between-seed sd (ddof 1) over {len(v)} seeds", src=src, desc=lab + " seed sd", section=sec)
-        return t if t in (PEND, NA) else r"%s{\scriptsize$\pm$%s}" % (t, fsd(sdv, d))
+        return t if t in (PEND, NA) else r"%s{\scriptsize$\pm$%s}%s" % (t, fsd(sdv, d), mark)
 
     body = []
     body.append([r"Teacher (\teacher; shortlist run HD-002)" if TABLES_BY_PRECISION else r"Teacher (\teacher; HD-002)", "",
@@ -1608,6 +1659,8 @@ def mech_table_main(own: Own, T: dict):
             m2r = mean_sd(S, arm, vals, "m2_rand", ("MTwo", "PTwoC", "LiftRand"), "M2 P2C random lift", d=2, sd=False)
             pre = mean_sd(S, arm, vals, "prefix", ("Prefix",), "prefix share")
             rows[arm] = [label, str(len(real)), with_rand(p2c, fl), p2, p1, with_rand(m2, m2r), pre]
+        for arm, r in rows.items():
+            MECH_CELLS[(S, arm)] = r
         for arm in display_order(S, list(rows)):
             body.append(rows[arm])
         body.append("mid")
@@ -1620,6 +1673,7 @@ def mech_table_main(own: Own, T: dict):
         hdr = [r" & & \multicolumn{3}{c}{M4 knock-in, own top-40} & \multicolumn{2}{c}{read side (\Ptwoc)} \\",
                r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}",
                r"Arm & Seeds & \genhead{\Ptwoc}{(random)} & \Ptwo & \Pone & \genhead{M2 lift}{(random)} & \genhead{prefix}{share} \\"]
+    main_table_icml(T, body[0])
     T["tab_mech_main.tex"] = tabular(
         "@{}l c ccc cc@{}",
         hdr,
