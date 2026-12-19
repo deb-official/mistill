@@ -101,3 +101,16 @@ halves) whose contrast top-k equals the global top-k, and mean set difference ot
 **Reading:** where every split agrees, the stored Table 1 value IS the 2-fold cross-fit value (each note evaluated with a
 set ranked without it) and the paper says so; where not, the cell is "not cross-fit", with the GPU cost of a held-out
 knock-in pass (from the HD-001 faithfulness pass: ≈ 12 GPU-h for 100 notes, all kinds and k) stated in the report.
+
+## Amendment 1 (2026-12-19, before any section was read)
+
+The first run (AICR 2274605) stopped at the λ check before computing anything: the 7–8B run directories on AICR are empty
+(the scratch purge removed `config.json` with the weights). No result was produced or looked at. Change, procedure only:
+- Qwen3-8B: the four cells' `config.json` (mech_l0.1 s0/s1, vanilla_bf16 s0/s1) are copied from Explorer
+  (`/projects/MLIRLab/mistill/artifacts/DT-001/runs/`) to `artifacts/ICML-R2/configs_explorer/` (sha256 identical on both
+  ends: 2fdf8975…, 6eca6fd5…, dfdf6148…, 769a5505…); all four read bf16, λ 0.1 / CoT-KD, seeds 0 / 1. The check runs on them.
+- Llama-3.1-8B-Instruct and DeepSeek-R1-Distill-Llama-8B: no copy survives on either cluster. Their precision and λ are
+  taken from the run name and the DT-006 record (PLAN/DT-006-EVIDENCE.md: λ 0.03 / 0.01 by select_lambda, bf16 recipe), and
+  R2_RESULT.json marks them `config: purged`. The paper says so where it reports them. All 7–8B arms are bf16, so no
+  bf16-vs-fp32 comparison rests on a name.
+No reading, threshold, run set or statistic changes.

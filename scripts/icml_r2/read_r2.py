@@ -34,7 +34,10 @@ FLOOR = 1.0              # mech.MARGIN_FLOOR
 MIN_RANGE = 1.0          # the knock-in range gate (read_knockin / m4_paired default)
 BINS = (3, 8, 16, 40, 100)
 KINDS = ("P1", "P2", "P2C")
-CONFIG_ROOTS = ["/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts", "/scratch/saharoy_d_neu/dt012_pull/boxB/tree/artifacts"]
+CONFIG_ROOTS = ["/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts", "/scratch/saharoy_d_neu/dt012_pull/boxB/tree/artifacts",
+                "/work/neu/p2026_0105_neu/mistill/artifacts/ICML-R2/configs_explorer"]  # Amendment 1 (Qwen3-8B, Explorer copies)
+# Amendment 1: the 7-8B cells whose config.json the AICR scratch purge removed and no cluster keeps (Llama, DeepSeek)
+NAME_ONLY = {"Llama-3.1-8B-Instruct", "DeepSeek-R1-Distill-Llama-8B"}
 
 # (student, arm, ref, seeds, expected (precision, lambda) of arm / ref)
 H = [("SmolLM3-3B", "mech", "vanilla_bf16", (0, 1, 2), ("bf16", 0.1), ("bf16", None)),
@@ -206,6 +209,13 @@ def check_arm(A, evals, S, arm, seeds, exp):
             raise SystemExit(f"lambda check: no test evaluation for {S} {arm} s{s}")
         mj = json.loads((Path(r["dir"]) / "metrics.json").read_text())
         cfg = run_config(A, mj.get("model", ""))
+        if cfg is None and S in NAME_ONLY:
+            lam = float(arm.split("_l", 1)[1]) if "mech" in arm else None
+            if exp[0] != "bf16" or (exp[1] is not None and abs(lam - exp[1]) > 1e-12):
+                raise SystemExit(f"lambda check FAILED (name only): {S} {arm} s{s}, expected {exp}")
+            out.append(dict(seed=s, precision="bf16 (run name; config purged)", lambda_p1=lam, lambda_p2=lam, seed_cfg=None,
+                            config="purged"))
+            continue
         if cfg is None:
             raise SystemExit(f"lambda check: no config.json for {S} {arm} s{s} ({mj.get('model')})")
         prec = "bf16" if cfg.get("bf16_params") is True else "fp32"

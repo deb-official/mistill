@@ -368,6 +368,7 @@ def run(pn, A: Path, out: Path, T: dict, F: dict, own=None):
     else:
         run_psi(pn, psi, sec, interval, fail)
     n8 = run_8b(pn, A, T, interval, ci_txt, fail)
+    run_sel_smol(pn, A, out, fail)
     nr2 = run_r2(pn, A, T, fail)
     LOG(f"ICML R2: {nr2} numbers from the zero-GPU reads")
     LOG(f"ICML: {nuse} DT-011-USE, {nT} Part T, {nM} DT-013, {n8} 7-8B numbers; tables tab_partt.tex, tab_mcd.tex, tab_8b.tex")
@@ -908,3 +909,41 @@ def defaultdict_sum(dd):
         for k, n in v.items():
             out[k] = out.get(k, 0) + n
     return out
+
+
+# ==================================================================== DT-012 A1: the fp32 SmolLM3-3B lambda selection, disclosed
+def run_sel_smol(pn, A, out, fail):
+    """scripts/select_lambda.py (W1.2's pre-registered rule) over the five seed-0 validation cells of fp32 SmolLM3-3B MISTILL
+    (PLAN/DT-012-CONTROLS.md §2.1, amendment A1), and the same rule over the four pre-extension cells (re-derived here:
+    highest val micro-F1, ties within 0.004 by M1 P2C, then the smaller lambda). Both picks must equal the record (0.001
+    and 0.003)."""
+    import json, subprocess, sys
+    R, fnum = pn.R, pn.fnum
+    sec = "ICML R2: fp32 SmolLM3-3B lambda selection (DT-012 A1; select_lambda.py over DT-001/eval)"
+    js = Path(out) / "select_lambda_smol_fp32.json"
+    pn.run_cmd([sys.executable, pn.SCRIPTS / "select_lambda.py", "--eval-dir", A / "DT-001/eval", "--family", "mech_fp32",
+                "--student", "SmolLM3-3B", "--json", js], "select_lambda_smol_fp32.log", Path(out))
+    j = json.loads(js.read_text())
+    cells = {float(k): v for k, v in j["cells"].items()}
+    if sorted(cells) != [0.001, 0.003, 0.01, 0.03, 0.1] or j["n_val_notes"] != 100:
+        fail(f"SmolLM3 fp32 selection: cells {sorted(cells)}, n {j['n_val_notes']}")
+
+    def pick(cs):
+        best = max(v["micro_f1"] for v in cs.values())
+        tied = {k: v for k, v in cs.items() if best - v["micro_f1"] <= 0.004}
+        return max(tied, key=lambda k: (tied[k]["p2c"], -k)), sorted(tied)
+    p5, t5 = pick(cells)
+    p4, t4 = pick({k: v for k, v in cells.items() if k != 0.001})
+    if abs(p5 - j["pick"]) > 1e-12 or p5 != 0.001 or p4 != 0.003:
+        fail(f"SmolLM3 fp32 selection: picks {p5} / {p4} (select_lambda {j['pick']}), the record says 0.001 / 0.003")
+    names = {0.001: "LPointZeroZeroOne", 0.003: "LPointZeroZeroThree", 0.01: "LPointZeroOne", 0.03: "LPointZeroThree", 0.1: "LPointOne"}
+    for k, v in cells.items():
+        t = ("IcSelSmol", names[k])
+        R.add(t + ("ValMicroF",), v["micro_f1"], fnum(v["micro_f1"]), stat="val micro-F1 (100 notes, seed 0)", src=str(js.name), section=sec)
+        R.add(t + ("ValMicroFFour",), v["micro_f1"], f"{v['micro_f1']:.4f}", stat="the same, 4 decimals", src=str(js.name), section=sec)
+        R.add(t + ("MOnePTwoC",), v["p2c"], fnum(v["p2c"]), stat="val M1 P2C fraction positive", src=str(js.name), section=sec)
+        R.add(t + ("MOnePTwoCFour",), v["p2c"], f"{v['p2c']:.4f}", stat="the same, 4 decimals", src=str(js.name), section=sec)
+    R.add(("IcSelSmol", "Pick"), p5, f"{p5:g}", stat="selected over the five cells", src=str(js.name), section=sec)
+    R.add(("IcSelSmol", "PickPre"), p4, f"{p4:g}", stat="selected over the four pre-extension cells", src=str(js.name), section=sec)
+    R.add(("IcSelSmol", "Tied"), len(t5), str(len(t5)), stat="cells within the 0.004 band (five cells)", src=str(js.name), section=sec)
+    R.add(("IcSelSmol", "TiedPre"), len(t4), str(len(t4)), stat="cells within the band (four cells)", src=str(js.name), section=sec)
