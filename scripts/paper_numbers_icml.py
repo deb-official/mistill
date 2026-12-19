@@ -849,15 +849,28 @@ def run_r2(pn, A, T, fail):
         R.add(("IcR", "Donor", rt, "Wins"), x["wins"], fint(x["wins"]), stat="notes global > random (P2C donors)", src=src, section=sec)
         R.add(("IcR", "Donor", rt, "WinsN"), x["n"], fint(x["n"]), stat="notes", src=src, section=sec)
         R.add(("IcR", "Donor", rt, "Within"), "yes" if x["within_0_10"] else "no", "yes" if x["within_0_10"] else "no", stat="within 0.10 of the stored value", src=src, section=sec)
+    donor_keep = []
     for key, t in R2_TOK.items():
         if key not in s3:
             continue
         x = s3[key]
         reg_iv(("IcR", "Donor", t, "SameKind"), x["samekind"], f"{key} P2C k40, P2C donors only, note-clustered")
+        st_ = r2["s8_own"].get(f"{key}|k40")
+        det = lambda d: (d["lo"] > 0) - (d["hi"] < 0)
+        keeps = st_ is not None and (x["samekind"]["mean"] > 0) == (st_["mean"] > 0) and det(x["samekind"]) == det(st_)
+        donor_keep.append(keeps)
+        R.add(("IcR", "Donor", t, "Keeps"), "yes" if keeps else "no", "yes" if keeps else "no",
+              stat="same sign and detection as the stored (both donor kinds) contrast", src=src, section=sec)
         tot = defaultdict_sum(x["counts"])
         for a_, b_ in (("P2C", "P2"), ("P2C", "P2C")):
             v = tot.get(f"{a_}<-{b_}", 0)
             R.add(("IcR", "Donor", t, KTOK[a_], "From", KTOK[b_]), v, fint(v), stat=f"usable {a_} events with a {b_} donor, summed over the contrast's cells", src=src, section=sec)
+    hd_ok = all(s3[r]["within_0_10"] and s3[r]["wins"] * 2 > s3[r]["n"] and s3[r]["p"] < 0.05 for r in ("HD-001", "HD-002"))
+    rd = "holds" if (hd_ok and donor_keep and all(donor_keep)) else "fails"
+    R.add(("IcR", "Donor", "Reading"), rd, rd, stat="plan section 3 reading (within 0.10, global > random, every contrast keeps sign and detection)",
+          src=src, section=sec)
+    R.add(("IcR", "Donor", "KeepsN"), sum(donor_keep), fint(sum(donor_keep)), stat="contrasts that keep sign and detection", src=src, section=sec)
+    R.add(("IcR", "Donor", "KeepsOf"), len(donor_keep), fint(len(donor_keep)), stat="contrasts", src=src, section=sec)
     # ---- section 4: common events
     rows = []
     for key, x in r2["s4_common"].items():
