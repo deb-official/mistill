@@ -114,3 +114,11 @@ The first run (AICR 2274605) stopped at the λ check before computing anything: 
   R2_RESULT.json marks them `config: purged`. The paper says so where it reports them. All 7–8B arms are bf16, so no
   bf16-vs-fp32 comparison rests on a name.
 No reading, threshold, run set or statistic changes.
+
+## Amendment 2 (2026-12-19, before any section was read)
+
+The second run (AICR 2274710) stopped at the λ check, again before computing anything: Llama-3.1-8B-Instruct and
+DeepSeek-R1-Distill-Llama-8B have a test evaluation at seed 0 only (their seed 1 was trained for the own-heads reads,
+PLAN/DT-006-EVIDENCE.md Stage 1c; the paper's 7–8B task column is seed 0 for these two). Change: their §8 task contrast is the
+single seed-0 pair, so only the note-bootstrap interval exists and the seed-level and two-level cells are reported as not
+computable; the own-heads contrasts keep seeds 0 and 1. Nothing else changes.

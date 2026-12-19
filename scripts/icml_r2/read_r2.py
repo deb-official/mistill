@@ -460,7 +460,10 @@ def main():
     R = {"lock": lk}
     evals = load_evals(A, 150)
     # lambda / precision of every arm in a contrast, from its dumped config (memory bf16-fp32-check-lambda)
-    R["lambda_check"] = {f"{S}|{arm}|{ref}": dict(arm=check_arm(A, evals, S, arm, seeds, ea), ref=check_arm(A, evals, S, ref, sorted(evals[(S, ref)]), er))
+    # Amendment 2: Llama / DeepSeek have a test evaluation at seed 0 only (seed 1 was trained for the own-heads reads);
+    # their task contrast is the one seed pair, with no seed-level or two-level interval
+    tseeds = lambda S, arm, seeds: [s for s in seeds if s in evals.get((S, arm), {})] if S in NAME_ONLY else seeds
+    R["lambda_check"] = {f"{S}|{arm}|{ref}": dict(arm=check_arm(A, evals, S, arm, tseeds(S, arm, seeds), ea), ref=check_arm(A, evals, S, ref, sorted(evals[(S, ref)]), er))
                          for S, arm, ref, seeds, ea, er in H + EIGHT}
     if want("1"):
         R["s1_null"] = {"HD-001": s1_null(A / "HD-001"), "HD-002": s1_null(A / "HD-002")}
