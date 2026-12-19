@@ -429,8 +429,11 @@ def check_pair(rk, pl):
         ranked_pos = {int(r[0]) for r in R["rows"]}
         if any(int(r[0]) in ranked_pos for r in P["rows"]):
             st["ok"] = False; st["why"].append(f"{ph}: a placebo row sits on a ranked row position")
-        if len({tuple(k) for k in P["keys"]}) != len(P["keys"]):
-            st["ok"] = False; st["why"].append(f"{ph}: duplicate keys")
+        # amendment 3: a row-key group moves whole, so the placebo repeats a key exactly as often as the ranked record
+        # repeats its source key; a key shared by two groups (amendment 1 forbids it) would show as a larger count
+        from collections import Counter
+        if sorted(Counter(tuple(k) for k in P["keys"]).values()) != sorted(Counter(tuple(k) for k in R["keys"]).values()):
+            st["ok"] = False; st["why"].append(f"{ph}: key multiplicities differ from the ranked record's")
         if float(P["c"].abs().sum()) != 0.0:
             st["ok"] = False; st["why"].append(f"{ph}: nonzero c")
         n = min(len(R["rows"]), len(P["rows"]))
