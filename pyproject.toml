@@ -68,3 +68,6 @@ select = ["E9", "F63", "F7", "F82", "PLE"]
 "scripts/precompute_targets.py" = ["F821"]
 "scripts/prose_locus.py" = ["F821"]
 "scripts/resid_swap.py" = ["F821"]
+# Vendored unmodified from MCD (DT-013): an unreachable block after a `return` in compute_joint_kl_divergence (upstream
+# lost a `def` line) names `labels` / `pad_token_id`; the code never runs and the file is kept byte-identical to upstream.
+"third_party/mcd/losses.py" = ["F821"]
