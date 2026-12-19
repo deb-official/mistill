@@ -425,3 +425,13 @@ all its cells, at once; no idle burn.
 - 2026-12-19: smoke PASS on Explorer 12732044 (§A.4); AICR 2274719 cancelled. AICR SmolLM3-3B audit 2274609 = Explorer's.
 - 2026-12-19, amendment 1 (lead's review): Qwen3-4B legacy-key control trained alongside A; a Qwen3-4B MOVED needs corrected − control to pass too (§A.3); the SmolLM3-3B coverage sentence (§A.1); boxes, locks and pull-back (§7). Committed before any lock.
 - 2026-12-19, amendment 2 (before any lock): LOCK_A is one file per box (LOCK_A_Q, LOCK_A_S; inputs differ); LOCK_B_READ is written on AICR where read_b runs; box S order = B selection steps, A SmolLM3-3B, then B test after GO_B_TEST.
+- 2026-12-19 (Stage 2 launch). Lambda boxes (advisor's account), both gpu_1x_h100_pcie, us-west-3, $3.79/hr each:
+  **box Q** `dt014-q` id 64d65f62ba294f86a3aff192f58af01b (209.20.159.235); **box S** `dt014-s` id
+  4162294713424cfa80d8d2e3b0e1ec03 (209.20.159.143). Env: `scripts/dt002/lambda_setup.sh` (cluster lock; vLLM 0.29.0 env; MTU
+  lock 1500 to xfer / AICR; AICR pull key). Staging from AICR cpu jobs 2275359 (Q; the first try, 2275229, exited without
+  copying and without output, rerun) and 2275230 (S): STAGE_OK, 6,206 / 8,601 files sha256-verified on the box. Locks (copies
+  in `PLAN/locks/DT-014/`, code ccea332 for all): LOCK_A_READ, LOCK_D_READ (AICR 17:03 EST), LOCK_D (Explorer 17:05 EST),
+  LOCK_A_Q, LOCK_A_S, LOCK_B_SEL (boxes 22:42 UTC); identical code hashes across A_Q / A_S / D. Queues started 22:42 UTC
+  (`box_run.sh`). D: Explorer 12732463 (OPD), 12732464 (DistiLLM-2), one H200 each; `d_explorer.sh submit`'s own lock check
+  was killed on the login node (hashing 16 GB), so the identical check ran in `srun -p short` (LOCK_D_CHECK_OK) and the two
+  identical sbatch lines were issued by hand.
