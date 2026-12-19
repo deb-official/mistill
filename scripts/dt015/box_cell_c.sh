@@ -56,18 +56,30 @@ if [ ! -f "$R/done" ]; then
       --arm mech --out "$R" --epochs "$EP" --lr 1e-5 --global-batch 8 --seed "$SEED" --kl-mode "$KL" --thinking --bf16-params \
       --yarn-factor "$YF" --teacher-yarn 4.0 --student-devices 1 ${LIM:+--limit "$LIM"} \
       --mech-targets "$MECH_TGT" --student-head-sets "$D/artifacts/HD-S-$ST/head_sets_contrast.json" --stop-after 0 \
-      --terms attn --write-norm znote --probe-mode answer --lambda-p1 "$LAM" --lambda-p2 "$LAM" ) > "$L/train_$RUN.log" 2>&1
+      --terms attn --write-norm znote --probe-mode answer --lambda-p1 "$LAM" --lambda-p2 "$LAM" ${LIM:+--log-every 1} ) > "$L/train_$RUN.log" 2>&1
   [ -f "$R/done" ] || { echo "[$(stamp)] TRAIN_FAILED $RUN (no done; tail of $L/train_$RUN.log:)"; tail -5 "$L/train_$RUN.log"; exit 1; }
 fi
 echo "[$(stamp)] TRAIN_DONE $RUN $(cat "$R/done")"
 "$PY" - "$REFRUN" "$R/config.json" "$SMOKE" <<'EOF' || { echo "[$(stamp)] CONFIG_MISMATCH $RUN"; exit 5; }
 import json, sys
 a, b = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])); smoke = sys.argv[3] == "1"
-skip = {"seed", "out", "started", "mech_targets", "torch", "dt015_placebo_wrapper", "dt015_placebo_set"}
+# stop_after: s0 recorded 13500 s and still ran all 124 steps; the steps are checked instead (read_c.py VALIDITY)
+skip = {"seed", "out", "started", "mech_targets", "torch", "dt015_placebo_wrapper", "dt015_placebo_set", "stop_after"}
 if smoke:
-    skip |= {"epochs", "limit", "n_examples", "example_ids", "n_pairs", "n_skipped", "n_attn"}
+    skip |= {"epochs", "limit", "n_examples", "example_ids", "n_pairs", "n_skipped", "n_attn", "log_every"}
+# keys the September code did not record: allowed only at the value that reproduces the September behaviour
+NEW_OK = {"event_weight": 1.0, "pool_file": "", "pool_source": "hd", "task": "icd"}
+NEW_ANY = {"pool_seed_effective", "pools"}   # records of what ran (the seed; the student pools from the same head sets)
 norm = lambda v: "/".join(v.rstrip("/").split("/")[-2:]) if isinstance(v, str) and v.startswith("/") else v   # roots differ by machine
-diff = sorted(k for k in set(a) | set(b) if k not in skip and norm(a.get(k)) != norm(b.get(k)))
+diff = []
+for k in sorted(set(a) | set(b)):
+    if k in skip:
+        continue
+    if k not in a and k in b:
+        if k in NEW_ANY or (k in NEW_OK and b[k] == NEW_OK[k]):
+            continue
+    if norm(a.get(k)) != norm(b.get(k)):
+        diff.append(k)
 print("config keys differing from mech_attn__s0:", diff)
 sys.exit(1 if diff else 0)
 EOF

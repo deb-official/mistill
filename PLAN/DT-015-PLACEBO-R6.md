@@ -236,3 +236,11 @@ H100 SXM pace), E on Explorer H200 if the multigpu queue starts within 45 min, e
 * 2026-12-19 16:11 EST. Reproduction check (AICR cpu job 2274566, `dt015_code/repro.py` from the staged tree): stored
   HD-001 / HD-002 contrast rankings reproduce exactly from attr.npz (every kind equal; P2C on 92 notes for HD-001, 100
   for HD-002). NULL margins as §3.2.
+* 2026-12-19 16:46 EST. `placebo.py stats` (AICR cpu job 2274631, staged tree 9e48837 = placebo.py as committed in
+  b553352; output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats.json`), 493 notes, 155,112 source events, all
+  placed (missing 0) at every G. Reused share: G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772; |q' − q| median 103 /
+  317 / 305 / 427 tokens. By the §2.1 rule (committed before this output) no G in {16, 24, 32} has reuse ≤ 10%, so
+  **G = 16**. Flag for the lead: at G = 16, 29% of placebo events share a position with another placebo event (their
+  bucket axes and keys differ, the teacher row is the same), so PLA's rows cover fewer distinct positions than ATT's.
+  The rule stands unless amended before the teacher pass; G ∈ 9..15 (still off every MISTILL row) is the only
+  lower-reuse option the rule left out.
