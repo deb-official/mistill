@@ -1,7 +1,7 @@
 # DT-014-R2-RUNS: ICML round-2 Phase-1 runs A, B and D
 
 Status: **DRAFT pre-registration, Stage 1 (2026-12-19). Not locked; no real run launched.** Done in Stage 1: the key fix
-and its tests, the run-A audit (§A.1, aggregates), the GPU smoke for A's training step (§A.4: submitted, not yet run), launchers and readers for A, B
+and its tests, the run-A audit (§A.1, aggregates), the GPU smoke for A's training step (§A.4: PASS), launchers and readers for A, B
 and D, the GPU-h and placement estimate (§5), the protection of the fp32 checkpoints (§6). Each part becomes binding when its
 lock is written (§7), before its first output. Changes after a lock are dated, numbered amendments in §8, made before the
 outputs they affect.
@@ -81,7 +81,7 @@ Readings of the audit (2026-12-19):
   competitors).
 
 Sources: SmolLM3-3B — Explorer `srun -p short` job 12731940, `/projects/MLIRLab/mistill/dt014/audit_explorer/audit_SmolLM3-3B.json`
-(the AICR run, cpu job 2274609, was still queued at writing; it cross-checks, §8); Qwen3-4B — AICR cpu job 2274608,
+(identical, in every count, to AICR cpu job 2274609's `/scratch/saharoy_d_neu/dt014/audit/audit_SmolLM3-3B.json`); Qwen3-4B — AICR cpu job 2274608,
 `/scratch/saharoy_d_neu/dt014/audit/audit_Qwen3-4B.json`, identical in every phase count to Explorer job 12731941's.
 Code 4b8183b. Tables rendered by `scripts/dt014/fmt_tables.py audit`.
 
@@ -182,13 +182,7 @@ drift and GPU nondeterminism.
 (`a_cell.sh SMOKE=1`). `a_smoke_check.py` compares the step-1 lines (computed before any update): **PASS** = both runs
 done; equal student row counts; ce, kl, P1 and its parts equal within 1e-3 relative; `target_key` recorded; peak memory
 printed beside the reference cell's (38.9 GiB SmolLM3-3B, 53.0 GiB Qwen3-4B). P2 and its parts are printed for both keys
-(they differ iff the 8 notes hold a group). Result: **not yet run** (2026-12-19 16:30 EST).
-Submitted to AICR rtx-devel (job 2274719, estimated start 2026-12-20 02:17) and, as a race, to Explorer gpu / one H200
-(job 12732044, `d_explorer.sh smoke`; a 1.5 h job was estimated to start ≈ 2026-12-20 00:51); the one that starts second is
-cancelled. A Lambda box was not rented for this ≈ 0.5 GPU-h check (staging ≈ 20 GB and the env cost ≈ 1 h of box time
-for a ≈ $5 job); if A's cells go to Lambda (§5), each box runs `a_smoke.sbatch`'s two legs for its student as its first step
-and starts the real cell only on PASS. **No real A cell starts before a smoke PASS.** Output: `artifacts/DT-014/A_SMOKE.json`
-in the tree where it ran.
+(they differ iff the 8 notes hold a group). Result: **PASS** (2026-12-19, Explorer gpu job 12732044, one H200, 16 min 39 s, code 6c46f05; `/projects/MLIRLab/mistill/dt014/tree/artifacts/DT-014/A_SMOKE.json`). SmolLM3-3B: rows 545.25 / 545.25; ce, kl, P1 and its parts equal; P2 2.4252 → 2.4614 (attn 1.0347 → 1.0289, inter 1.3906 → 1.4325); peak 28.7 GiB (8 notes; the s0 reference 38.94 GiB over all notes); Qwen3-4B: rows 649.75 / 649.75; ce, kl, P1 and its parts equal; P2 1.4267 → 1.4395 (attn 0.6075 → 0.6014, inter 0.8192 → 0.8381); peak 37.5 GiB (8 notes; the s0 reference 53.02 GiB over all notes). Only the P2 phase changes, as designed: the 8 notes hold groups. The AICR racer (2274719) was cancelled once this one started. **No real A cell starts before a smoke PASS** — met.
 
 ---
 
@@ -387,8 +381,9 @@ purge ≈ 2027-01-18 20:00. **Owed: touch again by ≈ 2027-01-10** if they are 
   manifests 50 / 50 examples).
 - 2026-12-19: the AICR cpu queue held the audit (-c 16, then -c 4 resubmitted as 2274608 / 2274609), so the same code also
   ran on Explorer `srun -p short` (12731940 SmolLM3-3B, 12731941 Qwen3-4B). Qwen3-4B: AICR and Explorer outputs identical
-  in every phase count. SmolLM3-3B's §A.1 numbers are Explorer's; AICR job 2274609 (queued) is the cross-check, owed.
+  in every phase count. AICR job 2274609 (SmolLM3-3B) then completed: identical to Explorer's in every phase and cross-tokenizer count.
 - 2026-12-19: `cfg_check.py` (AICR srun 2274735) for §B.1 / §D.1; `read_a.py --preview` (AICR 2274727) for §A.3's ε.
 - 2026-12-19, 6c46f05: `a_smoke.sbatch` takes its tree from the environment; `d_explorer.sh` gains `smoke` and links run A's
   training inputs (read-only) into the Explorer tree (`setup` rerun: 0 broken links). Smoke submitted: AICR 2274719,
   Explorer 12732044.
+- 2026-12-19: smoke PASS on Explorer 12732044 (§A.4); AICR 2274719 cancelled. AICR SmolLM3-3B audit 2274609 = Explorer's.
