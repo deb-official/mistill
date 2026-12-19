@@ -718,6 +718,10 @@ def run_r2(pn, A, T, fail):
                 if ok != x["noninferior"]:
                     fail(f"R2 NI {key} {est} {it}: verdict disagrees with the bound")
                 cells.append(fsgn(x["lower"]) + ("" if ok else r"$^{\times}$"))
+                ett = "MeanNote" if est == "mean_note_f1" else "Corpus"
+                itt = {"note": "Note", "seed_level": "Seed", "two_level": "Two"}[it]
+                R.add(("IcR", "Ni", t, ett, itt, "Lower"), x["lower"], fsgn(x["lower"]), stat=f"{key} NI lower bound ({est}, {it})",
+                      src=src, section=sec)
         pairs = len(d["pairs"])
         rows_ni.append([R2_TEX[t], str(pairs)] + cells)
     for est, et in (("mean_note_f1", "MeanNote"), ("corpus_micro_f1", "Corpus")):
@@ -727,6 +731,12 @@ def run_r2(pn, A, T, fail):
             R.add(("IcR", "Ni", et, itok, "Pass"), sum(g["noninferior"] for g in got), str(sum(g["noninferior"] for g in got)),
                   stat=f"comparisons non-inferior at -0.02 ({est}, {it})", src=src, section=sec)
             R.add(("IcR", "Ni", et, itok, "Of"), len(got), str(len(got)), stat="comparisons with this interval", src=src, section=sec)
+            small = [d["ni"].get(f"{est}|{it}") for k, d in r2["s8_task"].items()
+                     if d is not None and k in R2_TOK and k.split("|")[0] in ("SmolLM3-3B", "Qwen3-4B")]
+            small = [g for g in small if g is not None]
+            R.add(("IcR", "Ni", et, itok, "PassSmall"), sum(g["noninferior"] for g in small), str(sum(g["noninferior"] for g in small)),
+                  stat=f"3-4B comparisons non-inferior ({est}, {it})", src=src, section=sec)
+            R.add(("IcR", "Ni", et, itok, "OfSmall"), len(small), str(len(small)), stat="3-4B comparisons with this interval", src=src, section=sec)
     T["tab_r2_ni.tex"] = pn.tabular(
         "@{}l c ccc ccc@{}",
         [r" & seed & \multicolumn{3}{c}{mean per-note F1: lower bound} & \multicolumn{3}{c}{corpus \microf: lower bound} \\",
