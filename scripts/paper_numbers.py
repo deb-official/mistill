@@ -117,6 +117,8 @@ ARM_TOK = {
     "mech_l0.03": "MistillLPointZeroThree", "mech_randheads_pool0_l0.3": "RandHeadsPoolLPointThree",   # DT-003 A2: the matched-selection picks
     "mech_fp32_l1": "MistillFpLOne", "vanilla_evw4_t1": "EventWeighted", "mech_uniform_t1": "Uniform",
     "mech_nowindow_t1": "NoWindow", "mech_randheads_pool0_t1": "RandHeadsPool",
+    # the ICML version (DT-012 Part P): fp32 SmolLM3-3B MISTILL at lambda* 0.001 and the pre-extension pick 0.003
+    "mech_fp32_l0.001": "MistillFpLPointZeroZeroOne", "mech_fp32_l0.003": "MistillFpLPointZeroZeroThree",
 }
 CURVE_ONLY_ARMS = {"vanilla_c100", "mech_c100", "vanilla_250", "mech_250"}   # learning-curve runs: Curve... macros
 # LaTeX row labels (the paper's name macros from styles/mistill.sty)
@@ -129,12 +131,14 @@ ARM_TEX = {
     "mech_fp32_l0.3": r"\mistill{} (fp32, $\lambda$ 0.3)", "mech_fp32_l1": r"\mistill{} (fp32, $\lambda$ 1)",
     "vanilla_evw4_t1": r"event-weighted \vanillakd", "mech_uniform_t1": "uniform attention, all heads", "mech_nowindow_t1": "no window",
     "mech_randheads_pool0_t1": r"\randheads{} (pool 0)",
+    "mech_fp32_l0.001": r"\mistill{} (fp32, $\lambda$ 0.001)", "mech_fp32_l0.003": r"\mistill{} (fp32, $\lambda$ 0.003)",
     "mech_randboth_t1": "RandBoth", "mech_bottom_t1": "bottom-40", "mech_p1only_lam0_t1": r"\Pone{}-only",
     "mech_p2only_lam0_t1": r"\Ptwo{}-only", "mech_l0.03_0.03": r"$\lambda$ 0.03\,/\,0.03", "mech_attnonly_t1": "attention-only",
     "mech_interonly_t1": "interaction-only", "mech_k8_t1": "$k=8$", "mech_k100_t1": "$k=100$",
     "mech_l0.03_0.1": r"$\lambda_{\mathrm{P1}}$ 0.03", "mech_attn": "attention term only",
 }
 ARM_HUMAN = {
+    "mech_fp32_l0.001": "MISTILL (fp32, lambda 0.001)", "mech_fp32_l0.003": "MISTILL (fp32, lambda 0.003)",
     "base": "base", "vanilla": "vanilla (fp32)", "vanilla_bf16": "vanilla (bf16)", "feature_kd": "feature-KD",
     "distillm2": "DistiLLM-2", "opd": "OPD", "gold": "GOLD", "mech": "MISTILL", "mech_fp32": "MISTILL (fp32)",
     "mech_randheads_t1": "RandHeads", "mech_randpos_t1": "RandPos", "mech_randboth_t1": "RandBoth",
@@ -213,9 +217,12 @@ OWN_ROWS = {
     "Qwen3-4B": [("base", [None]), ("vanilla", [0, 1, 2]), ("vanilla_bf16", [0, 1, 2]), ("feature_kd", [0]),
                  ("mech", [0, 1, 2]), ("mech_fp32", [0, 1, 2]), ("mech_fp32_l0.01", [0, 1, 2]),   # fp32 own heads: W1.1 (lambda 0.1) and W1.2 + DT-003 A3 (lambda 0.01, three seeds)
                  ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
-    "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1]), ("vanilla_bf16", [0]), ("feature_kd", [0]), ("mech", [0, 1, 2]),
+    "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1, 2]), ("vanilla_bf16", [0, 1, 2]), ("feature_kd", [0]), ("mech", [0, 1, 2]),   # CoT-KD fp32 s2 and bf16 s1/s2: DT-012 Parts P / S
                    ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
 }
+# own-heads cells registered (per seed and seed mean, Own.<S>.<arm>...) but printed in no table: the ICML version's DT-012 cells
+OWN_EXTRA_ROWS = {"Qwen3-4B": [("mech_interonly_t1", [0, 1, 2])],
+                  "SmolLM3-3B": [("mech_fp32_l0.001", [0, 1, 2]), ("mech_fp32_l0.003", [0, 1, 2]), ("mech_interonly_t1", [0, 1, 2])]}
 # own-heads cells read by the revision but not rows of Table 45 (the other swept fp32 lambdas; their prefix share is loaded too)
 EXTRA_OWN_CELLS = ["Qwen3-4B__mech_fp32_l0.03__s0", "Qwen3-4B__mech_fp32_l0.3__s0", "Qwen3-4B__mech_fp32_l1__s0"]
 # The ablation table (DT-001 §7, walkthrough §5.8; the layout of reviews/docs-sync-2026-09-24/gen_s58_tables.py)
@@ -1401,7 +1408,8 @@ def unprefix(S, cell):
 def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
     sec = "Table 45 (tab:app-mech-seeds, App. L) -- mechanism on each arm's own heads (M6-*; M4 medians over notes, M2, prefix share, task)"
     cells = ["teacher"] + [cellname(S, arm, s) for S in STUDENTS for arm, seeds in OWN_ROWS[S] for s in seeds] \
-        + [cellname(S, arm, s) for S in STUDENTS for arm, s, _ in ABL_ROWS[S]] + EXTRA_OWN_CELLS
+        + [cellname(S, arm, s) for S in STUDENTS for arm, s, _ in ABL_ROWS[S]] + EXTRA_OWN_CELLS \
+        + [cellname(S, arm, s) for S in STUDENTS for arm, seeds in OWN_EXTRA_ROWS[S] for s in seeds]
     own.load_prefix(list(dict.fromkeys(cells)))
     body = []
     # teacher reference (HD-002, 100 val notes)
@@ -1442,8 +1450,11 @@ def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
                 else:
                     label = rf"\quad s{s}"
                 body.append([label, c["p2c"], c[("P2", 40)], c[("P1", 40)], c["m2c"], c["prefix"], f1t])
+        for arm, seeds in OWN_EXTRA_ROWS[S]:          # registered, no table row
+            for s in seeds:
+                register_own(own, S, arm, s, sec)
         # seed spread of every multi-seed arm: max - min over its seeds of the P2C ki@40 medians
-        for arm, seeds in OWN_ROWS[S]:
+        for arm, seeds in OWN_ROWS[S] + OWN_EXTRA_ROWS[S]:
             if len([s for s in seeds if s is not None]) < 2:
                 continue
             vals = []
@@ -1597,6 +1608,12 @@ def mech_table_main(own: Own, T: dict):
             m2r = mean_sd(S, arm, vals, "m2_rand", ("MTwo", "PTwoC", "LiftRand"), "M2 P2C random lift", d=2, sd=False)
             pre = mean_sd(S, arm, vals, "prefix", ("Prefix",), "prefix share")
             rows[arm] = [label, str(len(real)), with_rand(p2c, fl), p2, p1, with_rand(m2, m2r), pre]
+        for arm, seeds in OWN_EXTRA_ROWS[S]:          # seed means registered, no row in Table 3
+            vals = seed_vals(S, arm, seeds)
+            mean_sd(S, arm, vals, "p2c", ("PTwoC", "KiForty"), "P2C ki@40")
+            mean_sd(S, arm, vals, "p2c_rand", ("PTwoC", "KiForty", "Rand"), "P2C ki@40 random floor", sd=False)
+            mean_sd(S, arm, vals, "p2", ("PTwo", "KiForty"), "P2 ki@40")
+            mean_sd(S, arm, vals, "p1", ("POne", "KiForty"), "P1 ki@40")
         for arm in display_order(S, list(rows)):
             body.append(rows[arm])
         body.append("mid")

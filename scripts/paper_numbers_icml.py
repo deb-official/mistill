@@ -422,6 +422,11 @@ def run_psi(pn, psi, sec, interval, fail):
                 R.add(("IcPsi", tok, "Fone", at, st), x, pn.fnum(x), stat=f"micro-F1 {arm} {s_}", src=src, section=sec)
     # ---- Part S
     S = psi["S"]
+    # the pipeline's own note-clustered mirror (Table 45's seed-matched line, three pairs now) must equal the stored read
+    for key, d in (("Pool.Smol.MistillVsVanillaBf.PTwoC.Cluster", S["k40"]),):
+        it = R.items.get(key + ".Mean")
+        if it is None or abs(it["value"] - d["point"]) > 1e-9 or R.items[key + ".Higher"]["value"] != d["notes_higher"]:
+            fail(f"P/S/I S: {key} ({it and it['value']}) disagrees with PSI_RESULT S.k40 ({d['point']})")
     cell(("IcPsi", "S", "KForty"), S["k40"], "bf16 MISTILL - bf16 CoT-KD (three seeds), SmolLM3-3B, P2C k40")
     cell(("IcPsi", "S", "KEight"), S["k8"], "bf16 MISTILL - bf16 CoT-KD (three seeds), SmolLM3-3B, P2C k8")
     cell(("IcPsi", "S", "Task"), S["task"], "micro-F1 bf16 MISTILL - bf16 CoT-KD", counts=False)
