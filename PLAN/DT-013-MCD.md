@@ -413,3 +413,10 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
   `~/dt013/mistill` with a box lock written by `lock_dt013.sh`; Qwen3-14B staged as config + tokenizer only, which is all stage 2
   reads of it). Finished run dirs come back to AICR verified by sha256 (`scripts/dt013/lambda_pullback.sh`), which then submits the
   evaluations and chains as above. The matching AICR jobs are cancelled once the Lambda cells are verified training.
+
+- 2026-12-19: READ (AICR cpu job 2262063). Reader `scripts/dt013/read_dt013.py` @ 0b1cd96 (committed before the read); read lock
+  `$A/DT-013/READ_LOCK.json` sha256 3d2415f1… (8 code, 11,525 inputs); output `$A/DT-013/RESULT.{json,md}`. Guards (§5.5) all pass.
+  Arm 1: CoT-KD + MCD − CoT-KD −0.0034 [−0.0061, −0.0009] (not installed); MISTILL − (CoT-KD + MCD) +0.0349 [0.0224, 0.0476], every
+  pair > 0 (MISTILL ahead); task non-inferior (+0.0075 [−0.0042, 0.0189]). Lenmatched s0 −0.0066 [−0.0106, −0.0028]. Arm 2: −0.0060
+  [−0.0104, −0.0020], not detected (seed 0 only). Arm 3: MISTILL + MCD − MISTILL −0.0466 [−0.0532, −0.0396]: does not add and interferes
+  (point < −0.02); task vs MISTILL +0.0044 [−0.0199, 0.0268].
