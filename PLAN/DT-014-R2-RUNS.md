@@ -1,0 +1,394 @@
+# DT-014-R2-RUNS: ICML round-2 Phase-1 runs A, B and D
+
+Status: **DRAFT pre-registration, Stage 1 (2026-12-19). Not locked; no real run launched.** Done in Stage 1: the key fix
+and its tests, the run-A audit (§A.1, aggregates), the GPU smoke for A's training step (§A.4: submitted, not yet run), launchers and readers for A, B
+and D, the GPU-h and placement estimate (§5), the protection of the fp32 checkpoints (§6). Each part becomes binding when its
+lock is written (§7), before its first output. Changes after a lock are dated, numbered amendments in §8, made before the
+outputs they affect.
+
+Source of the runs: stamp `icml2027/reviews/round2/SYNTHESIS.md` §4 ("Not raised by any reviewer": the target-key
+collision) and §6 Phase 1 rows A, B, D, approved by the author 2026-12-19 (stamp `icml2027/round2_work/BRIEF_COMMON.md`).
+Author decisions that bind this plan: the collision is disclosed now and fixed for new runs; **the headline arms are retrained
+with the fix only if run A moves them** (A's pre-registration, §A.3, defines "moves"); B's seeds 1–2 and anything after the
+reads are the lead's / author's decision, never this track's. Phase-1 results do not enter the paper text in this pass: they
+go to the round-3 reviewer panel first. Every comparison is paired per note (`levels-paired-not-medians`), and every arm's
+precision and λ are read from its dumped config before it is compared (`bf16-fp32-check-lambda`; §B.1, §D.1).
+
+Code: branch `dt014` of the code repo (from `icml-sim` a968e64), pushed only to `private`. Cluster trees: AICR
+`/scratch/saharoy_d_neu/dt014/{code,tree,root}` (§5), Explorer `/projects/MLIRLab/mistill/dt014/{code,tree,root}` (D only).
+Shared artifacts are read through links and never written.
+
+---
+
+## A. The target-key collision: audit, fix, one corrected seed per student
+
+### A.0 The defect
+
+`MechPlan.key` was `(kind, code, mention_index, anchor)` and `row_keys` appended the window offset w
+(`src/mistill/targets.py`, before this branch: lines 135–137 and 410–414). `extract_events` emits one P2C event per
+earlier sibling of the same category, and two siblings can diverge from the code at the same character (E11.9 after E11.65
+and E11.71: both at the '9'), so those P2C events share the key while their competitor and their near-miss spans (bucket N)
+differ. `align` builds `{key: teacher row}` and keeps the LAST row of a repeated key, so:
+
+1. the other teacher rows of the group are never used as targets (DT-009 note 3: 29,064 of 134,611 P2-phase rows, 21.6%);
+2. every student row of the group is compared with that one row's target: its attention target has another near-miss's N
+   bucket, and its interaction target carries another competitor's contribution c;
+3. for the cross-tokenizer student (SmolLM3-3B), `MechArm.student_ids` matched each stored event to the student's own event
+   through a dict on the same key, so every event of the group also took the LAST own event's competitor ids.
+
+CoT-KD has no mechanism term, so the defect touches only the MISTILL-type arms (MISTILL and every Part T / DT-009 / DT-012 /
+DT-013 target arm). It is shared by all of them, so comparisons among them stay matched; it bears on the contrastive (P2C)
+claim and on MISTILL − CoT-KD.
+
+### A.1 The audit (CPU, aggregates only)
+
+`scripts/dt014/audit_keys.py` rebuilds, for each of the 493 training notes, exactly what `MechArm.loss_for` builds before the
+model call (canonical offsets; `MechArm.events_of`; `MechArm.student_ids` for the cross-tokenizer student; the plan; the row
+keys) and aligns the stored teacher rows by the legacy key and by the near-miss key. Inputs: `DT-001/targets_mech_dtk`
+(teacher Qwen3-14B, k 40, window 8), `TR-008`, `data/mimic4/dtk`, the student's tokenizer. AICR `srun -p cpu`
+(and, for speed while the AICR cpu queue was long, the same code on Explorer `srun -p short`; §8 records which numbers are
+whose). Numbers: `artifacts/DT-014/audit_<student>.json`.
+
+| Student (events) | Phase | Teacher rows | Legacy groups (rows in them; notes) | Teacher rows never used, legacy | Student rows legacy / near-miss | Student rows compared with another contrast's target, legacy | Same, near-miss | Teacher rows used legacy / near-miss | Near-miss repeats (teacher / student) |
+|---|---|---|---|---|---|---|---|---|---|
+| SmolLM3-3B (token) | P1 | 184,509 | 0 (0; 0/493) | 0 (0.0%) | 184,500 / 184,500 | 0 (0.0%; 0 notes) | 0 | 184,500 / 184,500 | 0 / 0 |
+| SmolLM3-3B (token) | P2 | 134,611 | 10,422 (39,486; 465/493) | 29,064 (21.6%) | 82,891 / 82,812 | 23,502 (28.4%; 449 notes) | 0 | 59,389 / 82,812 | 0 / 0 |
+| Qwen3-4B (char) | P1 | 184,509 | 0 (0; 0/493) | 0 (0.0%) | 184,509 / 184,509 | 0 (0.0%; 0 notes) | 0 | 184,509 / 184,509 | 0 / 0 |
+| Qwen3-4B (char) | P2 | 134,611 | 10,422 (39,486; 465/493) | 29,064 (21.6%) | 134,611 / 134,611 | 29,064 (21.6%; 465 notes) | 0 | 105,547 / 134,611 | 0 / 0 |
+
+- SmolLM3-3B: legacy group sizes (P2) 2–26; size 2: 4,975 groups, size ≥ 5: 2,304. A dropped row vs the row that replaced it: |Δc| median 0.169, mean 0.559, p90 1.636; attention KL median 0.0108, mean 0.0308, p90 0.0835 (n 29,064).
+- SmolLM3-3B (cross-tokenizer ids): stored events matched to an own event 103,391 (legacy) / 103,312 (near-miss); own competitor ids that change under the fix 25,517; events dropped by the near-miss match (no own near-miss overlaps) 79. Teacher P2 rows with no student row under either key: 51,799 of 134,611 (38.5%).
+- Qwen3-4B: legacy group sizes (P2) 2–26; size 2: 4,975 groups, size ≥ 5: 2,304. A dropped row vs the row that replaced it: |Δc| median 0.169, mean 0.559, p90 1.636; attention KL median 0.0108, mean 0.0308, p90 0.0835 (n 29,064).
+
+Readings of the audit (2026-12-19):
+- **Teacher side** (the same for both students: one stored target set): 29,064 of 134,611 P2-phase rows (21.6%) were never
+  used, in 10,422 groups over 465 of the 493 notes — exactly DT-009 note 3's count. P1 has no group. Under the near-miss key
+  no stored key repeats (0), so every stored row has a distinct key.
+- **Qwen3-4B** (same tokenizer, char events): legacy compared 29,064 student rows (21.6% of P2 rows) with another contrast's
+  target; near-miss: 0, and all 134,611 teacher rows are used. The fix's goal ("every teacher row is used") is met.
+- **SmolLM3-3B** (cross-tokenizer, token events): legacy compared 23,502 of its 82,891 P2 rows (28.4%, 449 notes) with
+  another contrast's target, and 25,517 of its events took another event's competitor ids; near-miss: 0 mistargeted, and every
+  teacher row that has a student row is used (82,812). 79 events leave the loss (no own near-miss overlaps the stored one).
+  **A separate, pre-existing gap the fix does not touch:** 51,799 of 134,611 teacher P2 rows (38.5%) have no SmolLM3-3B row
+  under either key, because `student_ids` keeps only the stored events for which SmolLM3's own extraction makes the same
+  decision (same kind, code, mention and anchor: "this tokenizer has no such decision"). That is by design (DT-001's
+  cross-tokenizer rule), not the collision; changing it would be a new objective and is not proposed here. It is recorded so
+  that "every teacher row is used" is not over-stated for SmolLM3-3B: every teacher row **the student has a decision for** is
+  used.
+- **How different the dropped targets were:** a dropped row against the row that replaced it differs in the interaction
+  target by a median |Δc| of 0.169 (mean 0.559, p90 1.64) and in the attention target by a median KL of 0.011 (p90 0.083):
+  the attention targets of one group are close (they share every bucket but N), the interaction targets are not (different
+  competitors).
+
+Sources: SmolLM3-3B — Explorer `srun -p short` job 12731940, `/projects/MLIRLab/mistill/dt014/audit_explorer/audit_SmolLM3-3B.json`
+(the AICR run, cpu job 2274609, was still queued at writing; it cross-checks, §8); Qwen3-4B — AICR cpu job 2274608,
+`/scratch/saharoy_d_neu/dt014/audit/audit_Qwen3-4B.json`, identical in every phase count to Explorer job 12731941's.
+Code 4b8183b. Tables rendered by `scripts/dt014/fmt_tables.py audit`.
+
+### A.2 The fix and how several near-miss rows at one position enter the loss
+
+- **Key.** `--target-key nearmiss` (new; default `legacy`, so every earlier run reproduces bit for bit) appends
+  `near_miss_id(event) = the canonical character spans of the near-miss's earlier mentions` (`spans["N"]`, stored with every
+  teacher event). Canonical spans are tokenizer-free, so the stored teacher rows and the student rows built from the same
+  stored events compute the same value; two siblings' earlier mentions are different code occurrences, i.e. disjoint spans,
+  so the value separates every event the legacy key merges. P1 and P2 events have no near-miss (`()`), so their keys only
+  gain a constant.
+- **No new teacher pass.** The stored teacher rows were already computed per contrast (each row's p, m and c through its
+  own event's buckets and competitor: `phase_targets` groups by event); only the alignment discarded them. Under
+  `nearmiss` the stored keys are rebuilt from the stored events (`stored_row_keys`, which first checks that the legacy part
+  equals the stored key), so the targets on disk are used unchanged.
+- **One-to-one.** `align(..., strict=True)` refuses any repeated key on either side, so a note that still had one would
+  stop the run instead of silently using one row (the audit shows none remain: §A.1).
+- **Cross-tokenizer ids.** `match_own_event` picks, among the student's own events with the event's legacy key, the one
+  whose near-miss mentions cover the most of the stored event's near-miss characters (whitespace excluded; the student's
+  spans are its own tokens, so they are compared by character).
+- **How the rows of one position enter the loss: one row per contrast, unweighted — exactly as the student side already
+  had them.** Under the legacy key the student already built one row per P2C event (g rows at a position with g
+  near-misses), and every one of them entered the attention mean and the interaction mean; only the teacher row each was
+  compared with was wrong. The fix changes that, and nothing else: the row count, the per-row weights, λ and the terms are
+  identical, so the corrected cell differs from the original in the single quantity under test. Each row is a distinct
+  contrast (its own competitor in c, its own N bucket in p), which is how `extract_events` defines P2C (one event per earlier
+  sibling, capped per pair). Alternatives rejected: (i) averaging the group's teacher rows into one target per position —
+  the N bucket is a per-event carve-out, so averaging distributions over different bucket maps has no meaning, and c would
+  mix different competitors' margins; (ii) weighting each row 1/g so a position counts once — a reweighting of the P2 phase
+  that the legacy runs did not have, which would confound the fix with a change of objective.
+- **Tests** (`tests/test_dt014_keys.py`, 6 tests, AICR `srun -p cpu`, all pass at 4b8183b): a synthetic note with a real
+  two-sibling group; legacy keys collide and near-miss keys do not; legacy behaviour unchanged (formula, stored keys, last-row
+  rule); stored-key rebuild and its consistency check; strict alignment refuses repeats; **at exact teacher = student
+  agreement the near-miss key gives a zero loss on every term while the legacy key does not** (the group's first row is
+  compared with the last row's target); the cross-tokenizer student takes its own near-miss's competitor id. Regression:
+  `tests/test_targets.py`, `test_mech`, `test_task_icd_regression`, `test_dt009_teacher_pools`, `test_dt012_t` (38 pass) and
+  the CPU trainer smoke `tests/smoke_train.py` with a new near-miss leg (no group in its trace → a run identical to the
+  legacy run, step for step; `target_key` recorded in config.json) all pass.
+
+### A.3 The corrected cells and what "moves" means (fixed before either cell exists)
+
+**Cells.** `SmolLM3-3B__mech_keyfix__s0` and `Qwen3-4B__mech_keyfix__s0`: each student's MISTILL seed-0 recipe, rebuilt
+from `<student>__mech__s0/config.json` with one change, `--target-key nearmiss` (bf16 parameters, λ_P1 = λ_P2 = 0.1, terms
+attn,inter, write-norm znote, k 40, heads hd, window 8, 2 epochs, global batch 8, lr 1e-5; SmolLM3-3B kl uld / YaRN 1.0 /
+token events; Qwen3-4B kl topk / YaRN 2.0 / char events) — `scripts/dt014/a_cell.sh`. Then each cell's test evaluation
+and own-heads chain (HD-S on the 100 validation traces; M4 on the 150 test notes at k 8 and 40), as every reference cell.
+Config audit before any read: the new config.json against the original's; only `target_key`, `out`, machine paths,
+`started` and `torch` may differ.
+
+**Reader** `scripts/dt014/read_a.py` (committed now; the statistics are the DT-012 reader's helpers, imported):
+
+| Quantity | Definition |
+|---|---|
+| **D_own** (primary) | corrected − original seed 0, own-heads normalised P2C recovery at k 40, paired per note (150 test notes; `m4_paired.per_note`, cfg global, min-range 1.0), mean with the 10,000-draw note bootstrap |
+| **ε_own** | the largest \|paired mean difference\| between two existing MISTILL seeds of that student (s0−s1, s0−s2, s1−s2): the seed-to-seed spread of the same recipe |
+| **D_task** (primary) | corrected − original seed 0, per-note F1, paired bootstrap (1,000 draws, seed 0) |
+| **ε_task** | the largest \|mean per-note F1 difference\| between two existing MISTILL seeds |
+| **MOVED** | the 95% interval of D excludes 0 AND \|D\| > ε (MOVED_UP / MOVED_DOWN by sign); otherwise NOT_MOVED |
+
+The thresholds, computed now from existing cells only (`read_a.py --preview`, before any corrected cell exists):
+
+| Student | ε_own P2C k40 (pair) | ε_own P2C k8 | ε_task (per-note F1) | Existing gains over bf16 CoT-KD, P2C k40 (s0 / s1 / s2) | Original s0 − bf16 CoT-KD s0, task [95%] | PC-T − original s0, P2C k40 [95%] |
+|---|---|---|---|---|---|---|
+| SmolLM3-3B | 0.0146 (s1-s2) | 0.0080 (s0-s2) | 0.0178 (s0-s2) | +0.288 / +0.286 / +0.274 | +0.0050 [-0.0147, +0.0257] | -0.0040 [-0.0113, +0.0034]; 67 higher / 83 lower of 150 |
+| Qwen3-4B | 0.0044 (s1-s2) | 0.0025 (s0-s1) | 0.0078 (s0-s1) | +0.033 / +0.031 / +0.030 | +0.0152 [-0.0040, +0.0346] | – (no legacy rerun at the current code) |
+
+Source: `read_a.py --preview`, AICR job 2274727, `/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/A_PREVIEW.json`
+(rendered by `fmt_tables.py eps`). "Existing gains" are each MISTILL seed − bf16 CoT-KD s0 (descriptive).
+
+**A risk in the Qwen3-4B threshold, stated before the read.** Qwen3-4B's three MISTILL seeds agree very closely
+(ε_own 0.0044 at k 40; ε_task 0.0078), and its corrected cell is trained on other hardware and at later code than the
+original s0 (Explorer H200, 2026-09-21). With an ε that small, a rerun alone could pass the MOVED rule, and there is no
+Qwen3-4B legacy rerun at the current code to separate the two (SmolLM3-3B has PC-T: −0.0040 [−0.0113, +0.0034], i.e. a
+legacy rerun stayed within its ε). **Lead's decision before the lock:** either (a) train the Qwen3-4B legacy control
+`Qwen3-4B__mech_pctrain_t1__s0` alongside A (≈ 15 GPU-h; then a Qwen3-4B MOVED counts only if corrected − control also
+passes the rule), or (b) keep it conditional (the attribution row below) and accept that a Qwen3-4B MOVED alone would be
+inconclusive until the control is run.
+
+Secondary, deciding nothing: k 8 (same rule against the k-8 seed spread); P2 at k 40; the corrected cell's gain over bf16
+CoT-KD s0 beside the three existing seed-pair gains; non-inferiority of the corrected cell to bf16 CoT-KD s0 (lower bound
+above −0.02) beside the original's; SmolLM3-3B only: corrected − PC-T (`SmolLM3-3B__mech_pctrain_t1__s0`, DT-010: the same
+recipe and seed with the legacy key retrained at the current code) and PC-T − original, which separate the fix from code
+drift and GPU nondeterminism.
+
+**Outcomes and what follows (author's decision rule, made concrete):**
+
+| Outcome | Condition | What follows |
+|---|---|---|
+| **A does not move the headline** | NOT_MOVED for D_own and D_task on both students | Disclose the collision (audit numbers, §A.1), the fix and the corrected seeds' result; no retraining; every existing reading stands as measured. New MISTILL-type runs use `--target-key nearmiss` from now on (C, E and any B seeds would, but B's seeds must match their seed 0: §B.3). |
+| **A moves a student** | MOVED for D_own or D_task on that student | Nothing is re-stated from one seed. The lead / author decide the retraining: the minimum that restores the headline contrast is MISTILL s1–s2 with the fix on that student (CoT-KD has no mechanism term and is unaffected); the target-control arms that are read as shares of MISTILL's gain (Part T, DT-009) are re-stated only if the moved quantity is the one their reading uses. Estimated cost in §5. MOVED_UP and MOVED_DOWN are both "moves". |
+| **SmolLM3-3B attribution** | D_own MOVED but corrected − PC-T within ε_own | The move is reported as rerun / code-drift noise, not as the fix's effect; the author decides whether that still counts as "moved" for retraining. |
+| **Qwen3-4B attribution** | D_own MOVED on Qwen3-4B | There is no Qwen3-4B legacy rerun at the current code (Qwen3-4B s0 trained on Explorer, 2026-09-21). The optional cell `Qwen3-4B__mech_pctrain_t1__s0` (legacy key, current code, seed 0; ≈ 15 GPU-h) separates the two; recommended only in this case, and only on the lead's go. |
+
+### A.4 GPU smoke (a first-time configuration: the near-miss key on the GPU path)
+
+`scripts/dt014/a_smoke.sbatch` (AICR rtx-devel): for each student, one optimizer step on 8 training notes (`--limit 8
+--epochs 1`, a log line per step) under the legacy key and under the near-miss key, the real recipe otherwise
+(`a_cell.sh SMOKE=1`). `a_smoke_check.py` compares the step-1 lines (computed before any update): **PASS** = both runs
+done; equal student row counts; ce, kl, P1 and its parts equal within 1e-3 relative; `target_key` recorded; peak memory
+printed beside the reference cell's (38.9 GiB SmolLM3-3B, 53.0 GiB Qwen3-4B). P2 and its parts are printed for both keys
+(they differ iff the 8 notes hold a group). Result: **not yet run** (2026-12-19 16:30 EST).
+Submitted to AICR rtx-devel (job 2274719, estimated start 2026-12-20 02:17) and, as a race, to Explorer gpu / one H200
+(job 12732044, `d_explorer.sh smoke`; a 1.5 h job was estimated to start ≈ 2026-12-20 00:51); the one that starts second is
+cancelled. A Lambda box was not rented for this ≈ 0.5 GPU-h check (staging ≈ 20 GB and the env cost ≈ 1 h of box time
+for a ≈ $5 job); if A's cells go to Lambda (§5), each box runs `a_smoke.sbatch`'s two legs for its student as its first step
+and starts the real cell only on PASS. **No real A cell starts before a smoke PASS.** Output: `artifacts/DT-014/A_SMOKE.json`
+in the tree where it ran.
+
+---
+
+## B. fp32 SmolLM3-3B λ trade-off on the existing seed-0 cells
+
+### B.0 Honest framing (for the plan and for the paper)
+
+This is a **post-hoc re-selection**. The pre-registered DT-012 rule (W1.2: highest validation micro-F1, ties to M1, then the
+smaller λ) picked λ = 0.003, then, after the author's one-step extension (A1), λ = 0.001 — both on the grid's lower edge.
+Its three-seed test read is known: +0.036 [+0.023, +0.049] at λ 0.001; +0.064 [+0.047, +0.081] at 0.003 (beside); and at
+k 8 +0.118 (DT-012 PSI, 2026-12-19). The rule below was written on 2026-12-19, **after** those reads, which showed the
+own-heads gain rising with λ. The paper must say so: the pre-registered λ* = 0.001 result stays the primary fp32 number;
+the re-selected point is labelled exploratory, with its rule, its date, the fact that it followed the first read, and that
+λ 0.003's test value was known when the rule was written. Only λ 0.01, 0.03 and 0.1 give fresh test reads.
+
+### B.1 Cells and their configs (checked from config.json before anything else)
+
+Seed-0 fp32 MISTILL at λ ∈ {0.001, 0.003, 0.01, 0.03, 0.1} (`SmolLM3-3B__mech_fp32_l<λ>__s0`, Box A pull, checkpoints on
+AICR scratch, §6) and the fp32 CoT-KD reference `SmolLM3-3B__vanilla__s0` (DT-000). `scripts/dt014/cfg_check.py`:
+
+| Run | arm | bf16_params | lambda_p1 | lambda_p2 | terms | write_norm | k | kl_mode | yarn_factor | thinking | n_examples | lr | epochs | global_batch | d2_beta |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SmolLM3-3B__mech_fp32_l0.001__s0 | mech | False | 0.001 | 0.001 | attn,inter | znote | 40 | uld | 1.0 | True | 493 | 1e-05 | 2 | 8 | 1.0 |
+| SmolLM3-3B__mech_fp32_l0.003__s0 | mech | False | 0.003 | 0.003 | attn,inter | znote | 40 | uld | 1.0 | True | 493 | 1e-05 | 2 | 8 | 1.0 |
+| SmolLM3-3B__mech_fp32_l0.01__s0 | mech | False | 0.01 | 0.01 | attn,inter | znote | 40 | uld | 1.0 | True | 493 | 1e-05 | 2 | 8 | 1.0 |
+| SmolLM3-3B__mech_fp32_l0.03__s0 | mech | False | 0.03 | 0.03 | attn,inter | znote | 40 | uld | 1.0 | True | 493 | 1e-05 | 2 | 8 | 1.0 |
+| SmolLM3-3B__mech_fp32_l0.1__s0 | mech | False | 0.1 | 0.1 | attn,inter | znote | 40 | uld | 1.0 | True | 493 | 1e-05 | 2 | 8 | 1.0 |
+| SmolLM3-3B__vanilla__s0 | vanilla | False | – | – | – | – | – | uld | 1.0 | False | 493 | 1e-05 | 2 | 8 | 1.0 |
+
+All five λ cells: fp32 master weights (bf16_params False), λ_P1 = λ_P2 = the cell's λ, the same recipe otherwise; the
+reference is fp32 too. CoT-KD's `thinking` False is nominal for SmolLM3-3B (DT-001 2026-09-24; DT-012-CONTROLS §W, entry of
+2026-12-15). Source: `scripts/dt014/cfg_check.py`, AICR cpu srun job 2274735, `/scratch/saharoy_d_neu/dt014/cfg_check.json`.
+All five were trained before DT-014 and use the **legacy** key.
+
+### B.2 The selection rule (validation only; written before any of its inputs exist)
+
+- **Halves of the validation set.** The 100 validation examples (94 notes; tr006k / TR-007) split by note: `mimic_NNN` with
+  NNN even → **V1** (ranking, 50 examples / 47 notes), odd → **V2** (read, 50 / 47); both versions of a note (`_full`,
+  `_nodx`) stay in one half (`aicr_tree.sh`). No test note enters the selection.
+- **Per arm** (the five λ cells and CoT-KD s0): HD-S on the 100 validation traces (exists for 0.001, 0.003 and CoT-KD; run
+  for 0.01, 0.03, 0.1 — the same pass their test chain needs); **V1 head sets** = `read_attribution.py --contrast` over
+  the V1 examples' attribution files only (CPU); **V2 M4** = knock-in pass 2 on the V2 examples with the V1 sets (bins
+  8, 40; `--no-attr`) — `scripts/dt014/b_cells.sh` steps hds, v1, v2.
+- **Val gain(λ)** = arm − CoT-KD own-heads normalised P2C recovery at k 40, paired per V2 example, mean.
+- **Task constraint**: validation micro-F1(λ) (the grid's own validation evaluations) ≥ CoT-KD's validation micro-F1 − 0.02.
+  CoT-KD s0 has no validation evaluation yet: one is run exactly as the grid cells' (tr006k / TR-007, val, M1 forced,
+  thinking, `b_cells.sh` step valev).
+- **Pick** = the eligible λ with the largest val gain; any λ within 0.01 of the best gain is tied with it; among tied λ the
+  higher validation micro-F1 wins, and λ within 0.004 of each other there (W1.2's band) go to the smaller λ. No eligible λ →
+  no pick. Written by `scripts/dt014/select_b.py` to `DT-014/B_SELECTION.json`, which the B read lock then names.
+
+Why this rule: it is the aim (own-heads recovery) maximised under the constraint the paper already uses (task within 0.02
+of CoT-KD), the ranking and the read use different notes, and the test notes are touched only after the pick is fixed.
+
+### B.3 The read and its outcomes (fixed now)
+
+`scripts/dt014/read_b.py` (refuses unless the read lock names the selection file). Seed-0 test contrasts, paired per note:
+the pick − fp32 CoT-KD s0 at P2C k 40 (note bootstrap) and k 8; task per-note F1 (paired bootstrap; non-inferior = lower
+bound above −0.02); valid-answer rate.
+
+| Outcome | Condition | What follows |
+|---|---|---|
+| NO_PICK | no λ within the validation task margin | the fp32 claim stays the pre-registered λ* = 0.001 result; the curve is reported |
+| SAME_AS_EXISTING | pick 0.001 | the existing three-seed result stands; nothing is trained |
+| ALREADY_READ | pick 0.003 | its test read exists (+0.064, below +0.10); no fresh read; nothing is trained |
+| **FAVOURABLE** | pick 0.01 or 0.03 (interior), seed-0 test gain ≥ +0.10, its interval above 0, task non-inferior | **recommend** seeds 1–2 at that λ (≈ 45 GPU-h, §5) to the lead / author; not launched by this track |
+| EDGE | pick 0.1 (upper edge) | the numbers are reported with the label; seeds 1–2 and any extension only on the author's decision |
+| UNFAVOURABLE | an interior pick failing any FAVOURABLE condition | the curve is reported as the fp32 trade-off; nothing is trained |
+
+If seeds 1–2 are trained, they use the **legacy** key, to match their seed 0 (a fix-key seed 0 would be a new cell), and
+their read is DT-012 §2.3's: three seed-matched pairs against fp32 CoT-KD s0–s2, note-clustered; DETECTED = interval above
+0; MEANINGFUL = detected AND point ≥ +0.10 AND every seed pair's point > 0; task non-inferior over three seeds. If round
+2's "seed-level interval > 0" is wanted beside it, the seed-level interval is the 3-point t interval of the seed-pair points
+(reported, with its 2 degrees of freedom).
+
+Beside, deciding nothing: the descriptive curve — every λ's seed-0 test contrasts (k 40, k 8, task, valid rate), which
+needs the test evaluation and test chain of 0.01, 0.03 and 0.1 (`b_cells.sh` step test).
+
+---
+
+## D. OPD and DistiLLM-2 own-heads chains, Qwen3-4B
+
+### D.1 Configs (precision and λ, from config.json)
+
+| Run | arm | bf16_params | lambda_p1 | lambda_p2 | terms | write_norm | k | kl_mode | yarn_factor | thinking | n_examples | lr | epochs | global_batch | beta | d2_beta |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen3-4B__opd__s0 | opd (TRL) | – | – | – | – | – | – | – | 1.0 | True | 500 | 1e-05 | 2.0 | 8 | 1.0 | – |
+| Qwen3-4B__distillm2__s0 | distillm2 | False | – | – | – | – | – | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__mech__s0 | mech | True | 0.1 | 0.1 | attn,inter | znote | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__mech__s1 | mech | True | 0.1 | 0.1 | attn,inter | znote | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__mech__s2 | mech | True | 0.1 | 0.1 | attn,inter | znote | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__vanilla_bf16__s0 | vanilla | True | 1.0 | 1.0 | attn,write,inter | none | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__vanilla_bf16__s1 | vanilla | True | 1.0 | 1.0 | attn,write,inter | none | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__vanilla_bf16__s2 | vanilla | True | 1.0 | 1.0 | attn,write,inter | none | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__mech_fp32_l0.01__s0 | mech | False | 0.01 | 0.01 | attn,inter | znote | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__mech_fp32_l0.01__s1 | mech | False | 0.01 | 0.01 | attn,inter | znote | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__mech_fp32_l0.01__s2 | mech | False | 0.01 | 0.01 | attn,inter | znote | 40 | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__vanilla__s0 | vanilla | False | – | – | – | – | – | topk | 2.0 | True | 493 | 1e-05 | 2 | 8 | – | 1.0 |
+| Qwen3-4B__vanilla__s1 | (config not on AICR) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Qwen3-4B__vanilla__s2 | (config not on AICR) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+Precision-matched references, from these configs: **OPD** (TRL; bf16 weights without an fp32 master copy, `model_init`
+dtype bf16, `bf16=True`; β 1.0; 500 examples; YaRN 1.0 in training; no mechanism term, so no λ) → bf16 CoT-KD
+(`vanilla_bf16`, s0–s2) and bf16 MISTILL (`mech`, λ 0.1, s0–s2). **DistiLLM-2** (fp32 master; d2_beta 1.0; topk; YaRN 2.0;
+no λ) → fp32 CoT-KD (`vanilla`, s0–s2) and fp32 MISTILL at its selected λ (`mech_fp32_l0.01`, λ 0.01, s0–s2). The λ / terms
+printed for `vanilla_bf16` are argparse defaults: the vanilla arm has no mechanism term. `Qwen3-4B__vanilla__s1/s2` live under
+`DT-000/runs` (the check looked in DT-001); read on Explorer, they are fp32 (bf16_params False), topk, YaRN 2.0, thinking,
+493 examples, lr 1e-5, 2 epochs, batch 8 — the s0 recipe. Source as §B.1.
+
+### D.2 Runs
+
+Both checkpoints exist only on Explorer (`/projects/MLIRLab/mistill/artifacts/DT-000/runs/Qwen3-4B__{opd,distillm2}__s0/final`;
+AICR holds the configs and `WEIGHTS_ON_EXPLORER.txt`). They have no HD-S pass. **The chains run on Explorer, where the
+weights are**: no weights move and no key is added anywhere. `scripts/dt014/d_explorer.sh` builds the track's tree there and
+submits one `slurm/dt001_s6_arm.sbatch` per arm (STAGES "hds m4", LANES 3, partition gpu, one H200, 8 h wall; the passes
+resume per note if a wall is hit). The read side's own numbers per note go to AICR as a small JSON (`read_d.py dump`:
+per-note recoveries keyed by example id, no text); the references' M6 cells are on AICR.
+
+### D.3 Reading (fixed now)
+
+`scripts/dt014/read_d.py`. For each arm X, against its **precision-matched** references, P2C k 40, X's one seed against the
+reference's three seeds note-clustered (per note the mean of X − ref_s), 10,000-draw note bootstrap; X − ref s0 beside.
+
+| Reading | Condition |
+|---|---|
+| **CARRIES** | X − CoT-KD interval above 0 AND X − MISTILL point ≥ −0.02: the best task baseline already reaches MISTILL's own-heads level |
+| **PARTIAL** | X − CoT-KD interval above 0 AND MISTILL − X interval above 0 |
+| **NONE** | X − CoT-KD interval includes 0 or lies below it: the baseline does not carry the property |
+| MIXED | anything else, reported cell by cell |
+
+Secondary: k 8; P2 at k 40; X − untrained Qwen3-4B (`M6-Qwen3-4B__base`). What each reading does for the paper (round 3
+decides): CARRIES is a significance hit to report plainly (MISTILL's distinctive property is not distinctive against OPD /
+DistiLLM-2); NONE strengthens the baseline comparison (R2's first question). Caveats stated with any reading: one seed per
+arm; OPD trained through TRL on 500 examples (the others 493) at YaRN 1.0 (read at 2.0, as every Qwen3-4B cell); OPD's
+bf16 has no master copy, like bf16 MISTILL's.
+
+---
+
+## 5. Placement, GPU-hours, cost
+
+**Queue state, 2026-12-19 ≈ 16:27 EST** (`sbatch --test-only`, a 12 h / 1 GPU / 160 GB job): AICR b200-batch → est. start
+2026-12-29 16:00; rtx-batch → 2026-12-23 11:15; rtx-devel (the smoke, 1.5 h) → 2026-12-20 02:17 (partition totals at 16:19:
+rtx-devel 8 running / 439 pending, rtx-batch 114 / 1,519, b200-devel 13 / 391, b200-batch 133 / 1,898). Every AICR wait is
+far above 45 min, so by the standing rule the GPU work goes to **Lambda** (A, B) and to **Explorer** (D, where its weights
+are). Explorer gpu / one H200: a 1.5 h job est. 2026-12-20 00:51. AICR maintenance (Jan 19 05:00 – Jan 20 05:00) does not
+bind work placed off AICR.
+
+**Lambda, `lambda-cloud avail` at 16:27 EST:** gpu_1x_h100_sxm5 (80 GB) $4.89/hr, us-southeast-1; gpu_1x_h100_pcie (80 GB)
+$3.79/hr, us-west-3; gpu_2x_h100_sxm5 $9.58/hr, us-south-2; gpu_8x_h100_sxm5 $36.72/hr; gpu_8x_a100_80gb $25.52/hr. (A box
+`dt015-smoke` is billing; it is another track's and is not touched.) Peak memory: 38.9 GiB SmolLM3-3B, 53.0 GiB Qwen3-4B →
+one 80 GB H100 per cell.
+
+| Part | Work | GPU-h (est.) | Where |
+|---|---|---|---|
+| A smoke | 2 students × 2 keys × 1 step | ≈ 0.5 | AICR devel / Explorer (racing), or the first step of each A box |
+| A SmolLM3-3B | train (≈ 3 h B200, ≈ 4 h H100) + test eval ≈ 1.4 + HD-S/M4 chain ≈ 3.5 | ≈ 9 | Lambda 1× H100 |
+| A Qwen3-4B | train ≈ 6–7 (≈ 200 s/step × 124 steps on H200) + eval ≈ 1.4 + chain ≈ 7 | ≈ 15 | Lambda 1× H100 |
+| A Qwen3-4B legacy control (only on the lead's go, §A.3) | as above | ≈ 15 | Lambda 1× H100 |
+| B | HD-S × 3 ≈ 5; V2 M4 × 6 ≈ 3.6; CoT-KD val eval ≈ 1; test evals × 3 ≈ 4.2; test M4 × 3 ≈ 5.4 | ≈ 19 | Lambda 1× H100 (3 lanes for the HD passes) |
+| D | HD-S + M4 for OPD s0 and DistiLLM-2 s0 | ≈ 14 | Explorer H200 ($0) |
+| **Total, Stage 2** | | **≈ 58 (+15 control)** | Lambda ≈ 44 GPU-h ≈ $170–215 on single H100s, ≈ $200–250 with staging and tails; Explorer ≈ 14 |
+
+Recommended: one single-GPU H100 box per A student plus one for B (three boxes, started together; staging from AICR as in
+`lambda-gpu-workflow`, sha256-verified pull-back to AICR `/scratch/saharoy_d_neu/dt014/tree` then `/work`, terminate). Not
+an 8× box: its idle tail (A's Qwen3-4B cell is ≈ 1.7× SmolLM3's) would cost ≈ $550. The mech trainer is CPU-bound on Lambda
+H100s (≈ 185 s/step measured earlier for SmolLM3-3B), so the train estimates above may stretch by ≈ 20–30%.
+
+**What would follow** (not launched by this track): A moves a student → MISTILL s1–s2 with the fix on that student, ≈ 18
+GPU-h (SmolLM3-3B) / ≈ 30 (Qwen3-4B); B FAVOURABLE → fp32 SmolLM3-3B seeds 1–2 at the pick, ≈ 45 GPU-h.
+
+## 6. The fp32 checkpoints (AICR scratch purge)
+
+The nine fp32 SmolLM3-3B λ-grid runs (`/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts/DT-001/runs/`: λ 0.001 and
+0.003 s0–s2, λ 0.01 / 0.03 / 0.1 s0; ≈ 5.8 GB each, ≈ 52 GB) had mtimes of Dec 15–17 (purge ≈ Jan 14–16). `/work` has
+≈ 52 GB free (95% full), so they were **touched in place, not copied**: 2026-12-19 16:11 EST, AICR cpu job 2274614
+(`/scratch/saharoy_d_neu/dt014/touch_fp32.sh`), the whole Box A pull tree, 8,211 files, all now mtime 2026-12-19 → next
+purge ≈ 2027-01-18 20:00. **Owed: touch again by ≈ 2027-01-10** if they are still needed then (AICR maintenance starts Jan 19
+05:00). Box B's pull tree (`dt012_pull/boxB`, Dec 17) is not this track's and was not touched.
+
+## 7. Lock and launch (Stage 2, on the lead's go; nothing of this is done yet)
+
+1. Fill the placeholders that are read-outs of existing state; commit; push to `private`.
+2. One lock per part (`scripts/dt007/lock.py write`, never rewritten), written before that part's first output:
+   - `artifacts/DT-014/LOCK_A.json` — code: this plan, `src/mistill/targets.py`, `scripts/train_student.py`,
+     `scripts/dt014/{a_cell.sh,read_a.py}`, the chain and eval scripts it runs; inputs: `DT-001/targets_mech_dtk` (hash by
+     the recorded recipe, playbook 98b), `DT-000/targets_dtk`, the base students' `HD-S-<student>/head_sets_contrast.json`.
+   - `LOCK_B_SEL.json` (code: `b_cells.sh`, `select_b.py`, the HD passes; inputs: the five checkpoints' config.json, the
+     V1/V2 manifests) and, after the selection, `LOCK_B_READ.json` naming `B_SELECTION.json` and `read_b.py`.
+   - `LOCK_D.json` on Explorer (code: the chain; inputs: both checkpoints' safetensors) + the read lock on AICR.
+3. Launch per §5; config audits before reads; reads only through the committed readers.
+
+## 8. Run log (appended)
+
+- 2026-12-19 (this track, Stage 1): draft written; code at 4b8183b (fix, tests, audit, launchers, readers); tests on AICR cpu
+  (jobs 2274501, 2274523); fp32 checkpoints touched (§6); AICR tree built (job 2274694: 73 links, none broken; V1 / V2
+  manifests 50 / 50 examples).
+- 2026-12-19: the AICR cpu queue held the audit (-c 16, then -c 4 resubmitted as 2274608 / 2274609), so the same code also
+  ran on Explorer `srun -p short` (12731940 SmolLM3-3B, 12731941 Qwen3-4B). Qwen3-4B: AICR and Explorer outputs identical
+  in every phase count. SmolLM3-3B's §A.1 numbers are Explorer's; AICR job 2274609 (queued) is the cross-check, owed.
+- 2026-12-19: `cfg_check.py` (AICR srun 2274735) for §B.1 / §D.1; `read_a.py --preview` (AICR 2274727) for §A.3's ε.
+- 2026-12-19, 6c46f05: `a_smoke.sbatch` takes its tree from the environment; `d_explorer.sh` gains `smoke` and links run A's
+  training inputs (read-only) into the Explorer tree (`setup` rerun: 0 broken links). Smoke submitted: AICR 2274719,
+  Explorer 12732044.
