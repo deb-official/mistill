@@ -370,8 +370,79 @@ def run(pn, A: Path, out: Path, T: dict, F: dict):
 
 
 def run_psi(pn, psi, sec, interval, fail):
-    """Filled in once the Part P / S / I reader's output schema is fixed (it is written by a separate reader)."""
-    fail("PSI_RESULT.json present: map its fields in paper_numbers_icml.run_psi before regenerating")
+    """DT-012 Parts P / S / I from the stored reader output (PLAN/DT-012-CONTROLS.md §2-§4)."""
+    R, fint, fp = pn.R, pn.fint, pn.fp
+    src = "DT-012/PSI_RESULT.json"
+    EXPECT = dict(P_detected=True, P_meaningful=False, P_noninf=True, I_Smol="not supported", I_Qwen="supported")
+
+    def cell(toks, d, what, counts=True):
+        if d.get("n_notes", 150) != 150:
+            fail(f"P/S/I {what}: {d.get('n_notes')} notes")
+        v, lo, hi = interval(toks, {"mean": d["point"], "ci95": [d["lo"], d["hi"]]}, sec, src, what + f" ({d['label']})")
+        if counts and "notes_higher" in d:
+            R.add(toks + ("Higher",), d["notes_higher"], fint(d["notes_higher"]), stat="notes higher", src=src, section=sec)
+            R.add(toks + ("Lower",), d["notes_lower"], fint(d["notes_lower"]), stat="notes lower", src=src, section=sec)
+            R.add(toks + ("SignP",), d["sign_p"], fp(d["sign_p"]), stat="sign test", src=src, section=sec)
+        for x, t in zip(d.get("per_seed_pair_points", []), SEED_TOK):
+            R.add(toks + (t,), x, pn.fsgn(x), stat="seed pair point", src=src, section=sec)
+        return v, lo, hi
+
+    def rates(toks, dd, what):
+        xs = list(dd.values())
+        R.add(toks + ("Min",), min(xs), pn.fpct(min(xs)), stat=what + ", lowest over seeds", src=src, section=sec)
+        R.add(toks + ("Max",), max(xs), pn.fpct(max(xs)), stat=what + ", highest over seeds", src=src, section=sec)
+
+    # ---- Part P (lambda* 0.001) and its beside row (lambda 0.003, the pre-extension pick)
+    for key, tok in (("P", "P"), ("P_beside_l0.003", "PBeside")):
+        P = psi[key]
+        v, lo, hi = cell(("IcPsi", tok, "Prim"), P["primary"], f"fp32 MISTILL ({P['arm']}) - fp32 CoT-KD, P2C k40, note-clustered")
+        det = lo > 0
+        mean_ok = det and v >= 0.10 and all(x > 0 for x in P["primary"]["per_seed_pair_points"])
+        if (det, mean_ok) != (P["detected"], P["meaningful"]):
+            fail(f"P/S/I {key}: detected / meaningful re-derived {det}/{mean_ok}, stored {P['detected']}/{P['meaningful']}")
+        t = P["task"]
+        tv, tlo, thi = cell(("IcPsi", tok, "Task"), t, "micro-F1 fp32 MISTILL - fp32 CoT-KD, per-note bootstrap", counts=False)
+        if (tlo > -0.02) != P["task_noninferior_m0.02"]:
+            fail(f"P/S/I {key}: non-inferiority flag disagrees with the interval")
+        if key == "P" and (det, mean_ok, tlo > -0.02) != (EXPECT["P_detected"], EXPECT["P_meaningful"], EXPECT["P_noninf"]):
+            fail("P/S/I P: the reading changed from the one the prose states (detected, not meaningful, non-inferior)")
+        R.add(("IcPsi", tok, "Detected"), "yes" if det else "no", "yes" if det else "no", stat="interval above 0", src=src, section=sec)
+        R.add(("IcPsi", tok, "Meaningful"), "yes" if mean_ok else "no", "yes" if mean_ok else "no",
+              stat="detected AND point >= 0.10 AND every seed pair > 0", src=src, section=sec)
+        sec2 = P["secondary"]
+        cell(("IcPsi", tok, "KEight"), sec2["P2C_k8"], "P2C k8")
+        cell(("IcPsi", tok, "PTwo"), sec2["P2_k40"], "P2 k40")
+        cell(("IcPsi", tok, "MisVsBase"), sec2["mistill_vs_untrained"], "fp32 MISTILL - untrained, P2C k40")
+        cell(("IcPsi", tok, "CotVsBase"), sec2["cotkd_vs_untrained"], "fp32 CoT-KD - untrained, P2C k40")
+        rates(("IcPsi", tok, "Valid", "Mis"), P["valid_answer_rate"]["mistill"], "valid-answer rate, fp32 MISTILL")
+        rates(("IcPsi", tok, "Valid", "Cot"), P["valid_answer_rate"]["cotkd"], "valid-answer rate, fp32 CoT-KD")
+        for arm, at in (("mistill", "Mis"), ("cotkd", "Cot")):
+            for s_, st in zip(("s0", "s1", "s2"), SEED_TOK):
+                x = P["micro_f1"][arm][s_]
+                R.add(("IcPsi", tok, "Fone", at, st), x, pn.fnum(x), stat=f"micro-F1 {arm} {s_}", src=src, section=sec)
+    # ---- Part S
+    S = psi["S"]
+    cell(("IcPsi", "S", "KForty"), S["k40"], "bf16 MISTILL - bf16 CoT-KD (three seeds), SmolLM3-3B, P2C k40")
+    cell(("IcPsi", "S", "KEight"), S["k8"], "bf16 MISTILL - bf16 CoT-KD (three seeds), SmolLM3-3B, P2C k8")
+    cell(("IcPsi", "S", "Task"), S["task"], "micro-F1 bf16 MISTILL - bf16 CoT-KD", counts=False)
+    rates(("IcPsi", "S", "Valid", "Mis"), S["valid_answer_rate"]["mistill"], "valid-answer rate, bf16 MISTILL")
+    rates(("IcPsi", "S", "Valid", "Cot"), S["valid_answer_rate"]["cotkd"], "valid-answer rate, bf16 CoT-KD")
+    # ---- Part I
+    for stu, st in (("SmolLM3-3B", "Smol"), ("Qwen3-4B", "Qwen")):
+        I = psi["I"][stu]
+        pre = ("IcPsi", "I", st)
+        _, lo1, _ = cell(pre + ("VsCot",), I["vs_cotkd_k40"], "interaction-only - CoT-KD, P2C k40")
+        cell(pre + ("VsCotKEight",), I["vs_cotkd_k8"], "interaction-only - CoT-KD, P2C k8")
+        v2, _, _ = cell(pre + ("VsMis",), I["vs_mistill_k40"], "interaction-only - MISTILL, P2C k40")
+        cell(pre + ("VsMisKEight",), I["vs_mistill_k8"], "interaction-only - MISTILL, P2C k8")
+        _, lo3, _ = cell(pre + ("TaskVsMis",), I["task_vs_mistill"], "micro-F1 interaction-only - MISTILL", counts=False)
+        cell(pre + ("TaskVsCot",), I["task_vs_cotkd"], "micro-F1 interaction-only - CoT-KD", counts=False)
+        cond = (lo1 > 0, v2 > -0.02, lo3 > -0.02)
+        lab = "supported" if all(cond) else "not supported"
+        if not (lab == I["reading"] == EXPECT["I_" + st]) or tuple(I["conditions"].values()) != cond:
+            fail(f"P/S/I I {stu}: re-derived {lab!r} {cond}, stored {I['reading']!r}, prose expects {EXPECT['I_' + st]!r}")
+        R.add(pre + ("Reading",), lab, lab, stat="PLAN/DT-012-CONTROLS.md §4 reading", src=src, section=sec)
+        rates(pre + ("Valid", "Io"), I["valid_answer_rate"]["interonly"], "valid-answer rate, interaction-only")
 
 
 # ==================================================================== the 7-8B students (App. app:8b)
