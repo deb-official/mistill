@@ -153,6 +153,19 @@ def run(pn, A: Path, out: Path, T: dict, F: dict, evals, dt: dict, own):
                 n_dump += 1
     LOG(f"TP: {n_dump} stored per-note dump columns equal the M6 cells read here (P2C, k = 40 and 8)")
 
+    # ---------------------------------------------------------------- figure data: the control cells (ICML Figure 2)
+    fs = F.get("ablation", {}).get(S, {}).get("arms")
+    if fs is None:
+        raise RuntimeError(f"TP: fig_data ablation[{S}] absent; mech_table must run before the later controls")
+    for tok, arm, seed, *_ in CELLS:
+        j = m4(name[tok])
+        fs.setdefault(arm, [])
+        if not any(x["seed"] == seed for x in fs[arm]):
+            fs[arm].append(dict(seed=seed, p2c=read_m4.cell(j, "P2C", "knockin", 40, "global"),
+                                rand=read_m4.cell(j, "P2C", "knockin", 40, "random"),
+                                p2=read_m4.cell(j, "P2", "knockin", 40, "global")))
+        fs[arm].sort(key=lambda x: x["seed"])
+
     # ---------------------------------------------------------------- the task reads
     def stored_task(tok):
         """The stored read file's row for this cell (read_dt.py --compact): (delta, lo, hi) as printed, or None."""
