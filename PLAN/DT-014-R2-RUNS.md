@@ -1,6 +1,6 @@
 # DT-014-R2-RUNS: ICML round-2 Phase-1 runs A, B and D
 
-Status: **DRAFT pre-registration, Stage 1 (2026-12-19). Not locked; no real run launched.** Done in Stage 1: the key fix
+Status: **Stage 2 (lead's go 2026-12-19, amendment 1). Locks and launches recorded in §8.** Done in Stage 1: the key fix
 and its tests, the run-A audit (§A.1, aggregates), the GPU smoke for A's training step (§A.4: PASS), launchers and readers for A, B
 and D, the GPU-h and placement estimate (§5), the protection of the fp32 checkpoints (§6). Each part becomes binding when its
 lock is written (§7), before its first output. Changes after a lock are dated, numbered amendments in §8, made before the
@@ -74,7 +74,8 @@ Readings of the audit (2026-12-19):
   decision (same kind, code, mention and anchor: "this tokenizer has no such decision"). That is by design (DT-001's
   cross-tokenizer rule), not the collision; changing it would be a new objective and is not proposed here. It is recorded so
   that "every teacher row is used" is not over-stated for SmolLM3-3B: every teacher row **the student has a decision for** is
-  used.
+  used. **In one sentence (for the paper's disclosure): the 38.5% of teacher P2 rows that SmolLM3-3B never uses are unchanged
+  by the fix and are by design — for them the cross-tokenizer student has no matching decision of its own.**
 - **How different the dropped targets were:** a dropped row against the row that replaced it differs in the interaction
   target by a median |Δc| of 0.169 (mean 0.559, p90 1.64) and in the attention target by a median KL of 0.011 (p90 0.083):
   the attention targets of one group are close (they share every bucket but N), the interaction targets are not (different
@@ -155,10 +156,15 @@ Source: `read_a.py --preview`, AICR job 2274727, `/scratch/saharoy_d_neu/dt014/t
 (ε_own 0.0044 at k 40; ε_task 0.0078), and its corrected cell is trained on other hardware and at later code than the
 original s0 (Explorer H200, 2026-09-21). With an ε that small, a rerun alone could pass the MOVED rule, and there is no
 Qwen3-4B legacy rerun at the current code to separate the two (SmolLM3-3B has PC-T: −0.0040 [−0.0113, +0.0034], i.e. a
-legacy rerun stayed within its ε). **Lead's decision before the lock:** either (a) train the Qwen3-4B legacy control
-`Qwen3-4B__mech_pctrain_t1__s0` alongside A (≈ 15 GPU-h; then a Qwen3-4B MOVED counts only if corrected − control also
-passes the rule), or (b) keep it conditional (the attribution row below) and accept that a Qwen3-4B MOVED alone would be
-inconclusive until the control is run.
+legacy rerun stayed within its ε).
+
+**Amendment 1 (2026-12-19, the lead's decision on the risk above; made before any lock and any A output).** Option (a):
+the legacy-key control `Qwen3-4B__mech_pctrain_t1__s0` (the Qwen3-4B s0 recipe, `--target-key legacy`, the current code,
+seed 0; `a_cell.sh CONTROL=1 KEY=legacy`) is trained, evaluated and chained alongside A. **A Qwen3-4B primary (D_own or
+D_task) counts as MOVED only if corrected − original AND corrected − control both pass the MOVED rule** (95% interval
+excludes 0 and |D| > ε, the same ε, the same sign); control − original is reported beside it, own-heads and task.
+`read_a.py` implements it (`CONTROLLED`, `both()`; `tests/test_dt014_read_a.py`) and keeps the uncontrolled outcome in its
+output as `outcome_*_uncontrolled`. SmolLM3-3B keeps the rule as written (its legacy rerun, PC-T, already exists).
 
 Secondary, deciding nothing: k 8 (same rule against the k-8 seed spread); P2 at k 40; the corrected cell's gain over bf16
 CoT-KD s0 beside the three existing seed-pair gains; non-inferiority of the corrected cell to bf16 CoT-KD s0 (lower bound
@@ -173,7 +179,7 @@ drift and GPU nondeterminism.
 | **A does not move the headline** | NOT_MOVED for D_own and D_task on both students | Disclose the collision (audit numbers, §A.1), the fix and the corrected seeds' result; no retraining; every existing reading stands as measured. New MISTILL-type runs use `--target-key nearmiss` from now on (C, E and any B seeds would, but B's seeds must match their seed 0: §B.3). |
 | **A moves a student** | MOVED for D_own or D_task on that student | Nothing is re-stated from one seed. The lead / author decide the retraining: the minimum that restores the headline contrast is MISTILL s1–s2 with the fix on that student (CoT-KD has no mechanism term and is unaffected); the target-control arms that are read as shares of MISTILL's gain (Part T, DT-009) are re-stated only if the moved quantity is the one their reading uses. Estimated cost in §5. MOVED_UP and MOVED_DOWN are both "moves". |
 | **SmolLM3-3B attribution** | D_own MOVED but corrected − PC-T within ε_own | The move is reported as rerun / code-drift noise, not as the fix's effect; the author decides whether that still counts as "moved" for retraining. |
-| **Qwen3-4B attribution** | D_own MOVED on Qwen3-4B | There is no Qwen3-4B legacy rerun at the current code (Qwen3-4B s0 trained on Explorer, 2026-09-21). The optional cell `Qwen3-4B__mech_pctrain_t1__s0` (legacy key, current code, seed 0; ≈ 15 GPU-h) separates the two; recommended only in this case, and only on the lead's go. |
+| **Qwen3-4B attribution** (amendment 1) | corrected − original passes the MOVED rule but corrected − control does not (or the signs differ) | NOT_MOVED: the move is attributed to the rerun (hardware / code drift / nondeterminism), not to the fix; reported with control − original beside it. Only a move that holds against both counts. |
 
 ### A.4 GPU smoke (a first-time configuration: the near-miss key on the GPU path)
 
@@ -345,7 +351,7 @@ one 80 GB H100 per cell.
 | D | HD-S + M4 for OPD s0 and DistiLLM-2 s0 | ≈ 14 | Explorer H200 ($0) |
 | **Total, Stage 2** | | **≈ 58 (+15 control)** | Lambda ≈ 44 GPU-h ≈ $170–215 on single H100s, ≈ $200–250 with staging and tails; Explorer ≈ 14 |
 
-Recommended: one single-GPU H100 box per A student plus one for B (three boxes, started together; staging from AICR as in
+Recommended at Stage 1: one single-GPU H100 box per A student plus one for B (three boxes, started together; superseded by §7: two boxes, Q = Qwen3-4B A + control, S = SmolLM3-3B A + B; staging from AICR as in
 `lambda-gpu-workflow`, sha256-verified pull-back to AICR `/scratch/saharoy_d_neu/dt014/tree` then `/work`, terminate). Not
 an 8× box: its idle tail (A's Qwen3-4B cell is ≈ 1.7× SmolLM3's) would cost ≈ $550. The mech trainer is CPU-bound on Lambda
 H100s (≈ 185 s/step measured earlier for SmolLM3-3B), so the train estimates above may stretch by ≈ 20–30%.
@@ -362,18 +368,43 @@ The nine fp32 SmolLM3-3B λ-grid runs (`/scratch/saharoy_d_neu/dt012_pull/boxA/t
 purge ≈ 2027-01-18 20:00. **Owed: touch again by ≈ 2027-01-10** if they are still needed then (AICR maintenance starts Jan 19
 05:00). Box B's pull tree (`dt012_pull/boxB`, Dec 17) is not this track's and was not touched.
 
-## 7. Lock and launch (Stage 2, on the lead's go; nothing of this is done yet)
+## 7. Lock and launch (Stage 2; the lead's go 2026-12-19)
 
-1. Fill the placeholders that are read-outs of existing state; commit; push to `private`.
-2. One lock per part (`scripts/dt007/lock.py write`, never rewritten), written before that part's first output:
-   - `artifacts/DT-014/LOCK_A.json` — code: this plan, `src/mistill/targets.py`, `scripts/train_student.py`,
-     `scripts/dt014/{a_cell.sh,read_a.py}`, the chain and eval scripts it runs; inputs: `DT-001/targets_mech_dtk` (hash by
-     the recorded recipe, playbook 98b), `DT-000/targets_dtk`, the base students' `HD-S-<student>/head_sets_contrast.json`.
-   - `LOCK_B_SEL.json` (code: `b_cells.sh`, `select_b.py`, the HD passes; inputs: the five checkpoints' config.json, the
-     V1/V2 manifests) and, after the selection, `LOCK_B_READ.json` naming `B_SELECTION.json` and `read_b.py`.
-   - `LOCK_D.json` on Explorer (code: the chain; inputs: both checkpoints' safetensors) + the read lock on AICR.
-3. Launch per §5; config audits before reads; reads only through the committed readers.
+**Boxes** (placement approved by the lead 2026-12-19; Lambda, advisor's account, standing permission; single H100 80 GB):
+- **box Q** — A Qwen3-4B (`a_cell.sh ST=Qwen3-4B STAGE=all`), then the control (`CONTROL=1 KEY=legacy`, STAGE=all).
+- **box S** — A SmolLM3-3B (`STAGE=all`), then B's selection steps (`b_cells.sh`: hds for λ 0.01 / 0.03 / 0.1; v1 and v2
+  for all six arms; valev for CoT-KD s0). It stops there. The selection (`select_b.py`) runs; `LOCK_B_READ` is written
+  naming `B_SELECTION.json`; only then B's test step (λ 0.01, 0.03, 0.1) runs. The test notes are touched only after the
+  pick is fixed (§B.2).
+- **D** — Explorer, one H200 per arm (`d_explorer.sh submit`).
+Two boxes, not three: the wall clock is set by box S (≈ 9 + 19 GPU-h) either way. Each box's tree is
+`/home/ubuntu/mistill` (`slurm/site-lambda.sh`), so one lock file is valid on both boxes.
 
+**Inputs and their check.** Staging (from AICR, an `srun -p cpu` job, never the login node) writes on AICR, before it
+copies, `DT-014/inputs_<box>.sha256`: one sha256 line per file of every staged input directory (targets_mech_dtk,
+targets_dtk, las_sim, TR-007, TR-008, HD-S-<student> base sets, data/mimic4/dtk and tr006k, the B checkpoints and their
+existing HD-S / val-eval dirs, the models). The box runs `sha256sum -c` on it after staging; a single failure stops the box.
+
+**Locks** (`scripts/dt007/lock.py write`, never rewritten; each copied into `PLAN/locks/DT-014/` and committed and pushed
+before the first output it covers):
+- `LOCK_A.json` (box tree, written on box Q after its check; copied to box S, where `lock.py check` must pass) — code:
+  this plan, `src/mistill/*.py`, `scripts/train_student.py`, `scripts/eval_*.py`, `scripts/vllm_generate.py`,
+  `scripts/las_simulator.py`, `scripts/attribute_heads.py`, `scripts/knockin_bins.py`, `scripts/read_attribution.py`,
+  `scripts/dt014/*`, `scripts/dt007/lock.py`, `slurm/*.sh`, `slurm/*.sbatch`; inputs: `inputs_Q.sha256`,
+  `mech_config.json`, both base `HD-S-<student>/head_sets_contrast.json`, the dtk and tr006k manifests.
+- `LOCK_B_SEL.json` (box S, after its check, before B's first output) — the same code; inputs: `inputs_S.sha256`, the six
+  arms' `config.json`, the V1 / V2 manifests.
+- `LOCK_B_READ.json` (box S, after `select_b.py`) — names `B_SELECTION.json` and `read_b.py`.
+- `LOCK_A_READ.json`, `LOCK_D_READ.json` (AICR, code only: the readers and their helpers; written now, before any cell output).
+- `LOCK_D.json` (Explorer tree; code: the chain; inputs: both checkpoints' `model.safetensors` and `config.json`).
+
+**Pull-back** (AICR cpu job; lambda-gpu-workflow): every output dir of a finished cell (the run dir without
+`checkpoint.pt`, its eval, `HD-S-`, `M6-`, `HDV1-`, `MV2-` dirs) is copied to `/scratch/saharoy_d_neu/dt014/tree/artifacts`,
+verified file by file by sha256 against the box, and then marked `BACKED_UP_OK`. A box is terminated only on that mark for
+all its cells, at once; no idle burn.
+
+**Reads** on AICR only through the committed readers: `read_a.py` (all four A cells in), `select_b.py` → `read_b.py`,
+`read_d.py dump` (Explorer) → `read`. Config audit of every new config.json against its reference before its read.
 ## 8. Run log (appended)
 
 - 2026-12-19 (this track, Stage 1): draft written; code at 4b8183b (fix, tests, audit, launchers, readers); tests on AICR cpu
@@ -387,3 +418,4 @@ purge ≈ 2027-01-18 20:00. **Owed: touch again by ≈ 2027-01-10** if they are 
   training inputs (read-only) into the Explorer tree (`setup` rerun: 0 broken links). Smoke submitted: AICR 2274719,
   Explorer 12732044.
 - 2026-12-19: smoke PASS on Explorer 12732044 (§A.4); AICR 2274719 cancelled. AICR SmolLM3-3B audit 2274609 = Explorer's.
+- 2026-12-19, amendment 1 (lead's review): Qwen3-4B legacy-key control trained alongside A; a Qwen3-4B MOVED needs corrected − control to pass too (§A.3); the SmolLM3-3B coverage sentence (§A.1); boxes, locks and pull-back (§7). Committed before any lock.

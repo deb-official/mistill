@@ -6,6 +6,7 @@
 #
 #   MISTILL_DURABLE=<tree> MISTILL_ROOT=<root> ST=SmolLM3-3B STAGE=all LOCK=<lock> bash scripts/dt014/a_cell.sh
 #   SMOKE=1 KEY=legacy|nearmiss ST=... STAGE=train ...   (8 notes, 1 optimizer step, a log line per step; no lock)
+#   CONTROL=1 KEY=legacy ST=Qwen3-4B STAGE=all LOCK=...   (<st>__mech_pctrain_t1__s0: the legacy-key rerun, §A.3 amendment 1)
 #
 # Recipe = SmolLM3-3B__mech__s0 / Qwen3-4B__mech__s0 config.json: arm mech, --bf16-params, lambda 0.1 / 0.1, terms attn,inter,
 # write-norm znote, probe-mode answer (probe_every 0), k 40, heads hd, tau 1, window -1 (the targets' 8), thinking, 2 epochs,
@@ -19,6 +20,11 @@ ST="${ST:?SmolLM3-3B or Qwen3-4B}" SEED="${SEED:-0}" KEY="${KEY:-nearmiss}" STAG
 stamp() { date -u +%H:%M:%S; }
 if [ -n "$SMOKE" ]; then
   RUN="${ST}__mech_keyfix_smoke_${KEY}__s$SEED"; LIM=8; EP=1; SMK="--log-every 1"
+elif [ -n "${CONTROL:-}" ]; then
+  # PLAN §A.3 amendment 1 (lead 2026-12-19): the legacy-key rerun at the current code (DT-010's PC-T name), Qwen3-4B
+  [ "$KEY" = legacy ] || { echo "the control cell uses KEY=legacy"; exit 2; }
+  RUN="${ST}__mech_pctrain_t1__s$SEED"; LIM=""; EP=2; SMK=""
+  : "${LOCK:?a real A cell needs LOCK=<lock json>}"
 else
   [ "$KEY" = nearmiss ] || { echo "a real A cell uses KEY=nearmiss"; exit 2; }
   RUN="${ST}__mech_keyfix__s$SEED"; LIM=""; EP=2; SMK=""

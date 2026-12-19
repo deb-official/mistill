@@ -16,6 +16,9 @@ headline? Per student (SmolLM3-3B, Qwen3-4B), bf16, seed 0.
   Secondary (reported, decide nothing): k 8; P2 at k 40; the corrected cell's gain over bf16 CoT-KD s0 beside the three
            existing seed-pair gains; SmolLM3-3B only: corrected - PC-T (SmolLM3-3B__mech_pctrain_t1__s0, legacy key at the
            current code, DT-010) and PC-T - original (rerun noise), which separate the fix from code drift / GPU nondeterminism.
+  Amendment 1 (2026-12-19, lead; before any lock): Qwen3-4B has a legacy-key control at the current code,
+           Qwen3-4B__mech_pctrain_t1__s0. A Qwen3-4B primary counts as MOVED only if corrected - original AND
+           corrected - control both pass the MOVED rule (same eps, same sign); control - original is reported beside.
   A MOVES iff any PRIMARY (own-heads or task, either student) is MOVED. What follows is PLAN §A.3's table.
 
   python scripts/dt014/read_a.py --artifacts <tree>/artifacts --preview --out <dir>/A_PREVIEW      # eps only; no corrected cell
@@ -38,6 +41,7 @@ from mistill.metrics import paired_bootstrap  # noqa: E402
 
 STUDENTS = ("SmolLM3-3B", "Qwen3-4B")
 FIX, ORIG, COT, PCT = "mech_keyfix", "mech", "vanilla_bf16", "mech_pctrain_t1"
+CONTROLLED = ("Qwen3-4B",)                                  # amendment 1
 
 
 def own(cells, a, b, kind="P2C", k=40):
@@ -105,7 +109,25 @@ def student(cells, evals, st, preview):
     r["secondary"]["corrected_noninferior"]["noninferior_m0.02"] = bool(r["secondary"]["corrected_noninferior"]["lo"] > -0.02)
     if st == "SmolLM3-3B":
         r["secondary"]["corrected_minus_pct_P2C_k40"] = own(cells, fx, f"{st}__{PCT}__s0")
+    if st in CONTROLLED:                                   # amendment 1: the control must be passed too
+        ct = f"{st}__{PCT}__s0"
+        r["control"] = {"D_own_vs_control": own(cells, fx, ct), "D_task_vs_control": task(evals, st, FIX, 0, PCT, 0),
+                        "control_minus_original_own": own(cells, ct, og), "control_minus_original_task": task(evals, st, PCT, 0, ORIG, 0)}
+        r["control"]["outcome_own_vs_control"] = moved(r["control"]["D_own_vs_control"], r["eps_own_P2C_k40"]["eps"])
+        r["control"]["outcome_task_vs_control"] = moved(r["control"]["D_task_vs_control"], r["eps_task"]["eps"])
+        r["outcome_own_uncontrolled"], r["outcome_task_uncontrolled"] = r["outcome_own"], r["outcome_task"]
+        r["outcome_own"] = both(r["outcome_own"], r["control"]["outcome_own_vs_control"])
+        r["outcome_task"] = both(r["outcome_task"], r["control"]["outcome_task_vs_control"])
     return r
+
+
+def both(vs_original, vs_control):
+    """Amendment 1: MOVED only when the move against the original also holds against the legacy-key control, same sign."""
+    if "MISSING" in (vs_original, vs_control):
+        return "MISSING"
+    if vs_original.startswith("MOVED") and vs_original == vs_control:
+        return vs_original
+    return "NOT_MOVED"
 
 
 def main():
