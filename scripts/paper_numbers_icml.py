@@ -693,7 +693,7 @@ def run_r2(pn, A, T, fail):
     for key, d in lc.items():
         for side in ("arm", "ref"):
             for x in d[side]:
-                if x["precision"] not in ("bf16", "fp32"):
+                if x["precision"].split(" ")[0] not in ("bf16", "fp32"):   # amendment 1: "bf16 (run name; config purged)"
                     fail(f"R2 lambda check {key} {side}: {x}")
     # ---- section 8: statistics beside every training contrast
     rows_own, rows_ni = [], []
