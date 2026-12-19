@@ -50,3 +50,10 @@ Qwen3-4B__mech_randl_lm0_bf16_l0.1__s1; Qwen3-4B__mech_{ttattn,ttconst,ttequal}_
 Qwen3-4B__mech_{tteven,ttshuf}_bf16_l0.1__s0.
 
 The other 15 evaluated runs exist only on Lambda; those copies are the primary for them.
+
+## Canonical copy (2026-12-19, AICR cpu job 2260074)
+
+All 51,521 pulled files (boxH 33,746 + boxH2 17,775) copied into `artifacts/` with no overwrite (0 clashes) and sha256 equal
+source/destination (0 bad): HD-S-* and M6-* → `artifacts/`; Lambda-only evaluations → `DT-001/eval/`; the 15 Lambda replicates →
+`DT-001/eval_lambda_replicate/`; box locks → `DT-012/lambda_H{,2}/`; box logs → `DT-012/lambda_H{,2}_logs/`. Scratch pull copies
+remain until the 30-day purge.
