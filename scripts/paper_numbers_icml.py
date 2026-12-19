@@ -58,7 +58,7 @@ EXPECT_MCD = dict(mcd_installs=False, mistill_ahead=True, arm1_task_noninf=True,
 SEED_TOK = ("SZero", "SOne", "STwo")
 
 
-def run(pn, A: Path, out: Path, T: dict, F: dict):
+def run(pn, A: Path, out: Path, T: dict, F: dict, own=None):
     R, LOG = pn.R, pn.LOG
     fnum, fsgn, fp, fint, jload = pn.fnum, pn.fsgn, pn.fp, pn.fint, pn.jload
 
@@ -354,6 +354,8 @@ def run(pn, A: Path, out: Path, T: dict, F: dict):
     # ================================================================ DT-012 Parts P / S / I
     sec = ("ICML: DT-012 Parts P / S / I -- fp32 SmolLM3-3B, the bf16 CoT-KD seeds on SmolLM3-3B, interaction-only MISTILL; "
            "artifacts/DT-012/PSI_RESULT.json")
+    if own is not None:
+        run_own(pn, own, fail)
     psi = jload(A / "DT-012/PSI_RESULT.json")
     PSI_FIELDS = [("P", "Prim"), ("P", "Task"), ("S", "KForty"), ("S", "KEight"),
                   ("I", "SmolVsCot"), ("I", "SmolVsMis"), ("I", "SmolTaskVsMis"),
@@ -423,7 +425,7 @@ def run_psi(pn, psi, sec, interval, fail):
     # ---- Part S
     S = psi["S"]
     # the pipeline's own note-clustered mirror (Table 45's seed-matched line, three pairs now) must equal the stored read
-    for key, d in (("Pool.Smol.MistillVsVanillaBf.PTwoC.Cluster", S["k40"]),):
+    for key, d in (("Pool.Smol.MistillVsVanillaBfThree.PTwoC.Cluster", S["k40"]), ("Pool.Smol.MistillVsVanillaBfThree.PTwoC.KEight.Cluster", S["k8"])):
         it = R.items.get(key + ".Mean")
         if it is None or abs(it["value"] - d["point"]) > 1e-9 or R.items[key + ".Higher"]["value"] != d["notes_higher"]:
             fail(f"P/S/I S: {key} ({it and it['value']}) disagrees with PSI_RESULT S.k40 ({d['point']})")
@@ -589,3 +591,61 @@ def run_8b(pn, A, T, interval, ci_txt, fail):
              "paired per-note bootstrap. Own heads: m4_paired.py --cluster-notes over seed pairs 0 and 1 (P2C knock-in recovery, k = 40).\n"
              "Evidence attention: Stage F's E-B2 primary (own heads, window, L_gwin) on MDACE, input bootstrap.")
     return len(R.order) - n0
+
+
+# ==================================================================== own-heads M4 cells of the DT-012 P / S / I runs
+# Per seed: the names register_own gives (\NOwn<S><arm>S<seed><phase>Ki<k>, + Rand / Notes), M4 knock-in only: these cells have no
+# read-side pass (readside.json, prefix share, M3), so register_own (which also reads those) is not called for them.
+# Seed means over all three seeds: \NOwn<S><arm>SeedMeanThree<phase>Ki<k> (+ SeedSdThree), mean_sd's statistic
+# (mean over seeds of the per-seed medians over notes; sd ddof 1). Seed-matched three-pair lines against MISTILL:
+# \NPool<S>MistillVs<ref>Three<phase>Cluster..., cluster_register (Own.cluster, the m4_paired --cluster-notes mirror).
+OWN_NEW = {"SmolLM3-3B": [("vanilla", [0, 1, 2], [2]), ("vanilla_bf16", [0, 1, 2], [1, 2]),
+                          ("mech_fp32_l0.001", [0, 1, 2], [0, 1, 2]), ("mech_fp32_l0.003", [0, 1, 2], [0, 1, 2]),
+                          ("mech_interonly_t1", [0, 1, 2], [0, 1, 2])],
+           "Qwen3-4B": [("mech_interonly_t1", [0, 1, 2], [1, 2])]}
+
+
+def run_own(pn, own, fail):
+    import numpy as np
+    R, read_m4, fnum, fsd = pn.R, pn.read_m4, pn.fnum, pn.fsd
+    sec = ("ICML: own-heads M4 knock-in of the DT-012 P / S / I cells (M6-<cell>/faithfulness2.json; no read-side pass for these "
+           "cells) and the three-seed seed means and seed-matched lines")
+    for S, rows in OWN_NEW.items():
+        for arm, seeds, new in rows:
+            vals = {}
+            for s in seeds:
+                cell = pn.cellname(S, arm, s)
+                m = own.m4(cell)
+                if not m or m[1] != pn.N_TEST:
+                    fail(f"own: M6-{cell} absent or not on {pn.N_TEST} notes")
+                j = m[0]
+                for ph in ("P2C", "P2", "P1"):
+                    for k in (8, 40):
+                        v = read_m4.cell(j, ph, "knockin", k, "global")
+                        vals[(s, ph, k)] = v
+                        toks = pn.own_tokens(S, arm, s) + (pn.PH_TOK[ph], "Ki" + pn.words(k))
+                        if s in new and ".".join(toks) not in R.items:
+                            R.add(toks, v, fnum(v), stat="M4 knock-in recovery, median over notes", src=f"read_m4.py (M6-{cell})", section=sec)
+                    if s in new:
+                        vr = read_m4.cell(j, ph, "knockin", 40, "random")
+                        toks = pn.own_tokens(S, arm, s) + (pn.PH_TOK[ph], "KiForty", "Rand")
+                        if ".".join(toks) not in R.items:
+                            R.add(toks, vr, fnum(vr), stat="random-40 floor", src=f"read_m4.py (M6-{cell})", section=sec)
+            for ph in ("P2C", "P2", "P1"):
+                for k in (8, 40):
+                    v = [vals[(s, ph, k)] for s in seeds]
+                    mu, sd = float(np.mean(v)), float(np.std(v, ddof=1))
+                    base = ("Own", pn.STOK[S], pn.ARM_TOK[arm])
+                    R.add(base + ("SeedMeanThree", pn.PH_TOK[ph], "Ki" + pn.words(k)), mu, fnum(mu),
+                          stat="mean over the three seeds of the per-seed medians over notes", src=f"read_m4.py (M6-{S}__{arm}__s0-2)", section=sec)
+                    R.add(base + ("SeedSdThree", pn.PH_TOK[ph], "Ki" + pn.words(k)), sd, fsd(sd),
+                          stat="between-seed sd (ddof 1), three seeds", src=f"read_m4.py (M6-{S}__{arm}__s0-2)", section=sec)
+    # seed-matched three-pair lines against MISTILL (bf16, seeds 0-2): SmolLM3 CoT-KD fp32 / bf16
+    for ref, rtok in (("vanilla", "VanillaThree"), ("vanilla_bf16", "VanillaBfThree")):
+        pairs = [(f"SmolLM3-3B__mech__s{s}", f"SmolLM3-3B__{ref}__s{s}") for s in (0, 1, 2)]
+        for ph in ("P2C", "P2", "P1"):
+            for k in (40, 8):
+                rc = own.cluster(pairs, ph, k)
+                toks = ("Pool", "Smol", "MistillVs" + rtok, pn.PH_TOK[ph]) + (() if k == 40 else ("KEight",)) + ("Cluster",)
+                pn.cluster_register(toks, rc, sec, f"m4_paired --cluster-notes mirror (M6-SmolLM3-3B__mech__s* vs __{ref}__s*, seed-matched)",
+                                    f"SmolLM3 MISTILL - {ref} {ph} k{k}")

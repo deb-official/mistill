@@ -217,15 +217,16 @@ OWN_ROWS = {
     "Qwen3-4B": [("base", [None]), ("vanilla", [0, 1, 2]), ("vanilla_bf16", [0, 1, 2]), ("feature_kd", [0]),
                  ("mech", [0, 1, 2]), ("mech_fp32", [0, 1, 2]), ("mech_fp32_l0.01", [0, 1, 2]),   # fp32 own heads: W1.1 (lambda 0.1) and W1.2 + DT-003 A3 (lambda 0.01, three seeds)
                  ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
-    "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1, 2]), ("vanilla_bf16", [0, 1, 2]), ("feature_kd", [0]), ("mech", [0, 1, 2]),   # CoT-KD fp32 s2 and bf16 s1/s2: DT-012 Parts P / S
+    "SmolLM3-3B": [("base", [None]), ("vanilla", [0, 1]), ("vanilla_bf16", [0]), ("feature_kd", [0]), ("mech", [0, 1, 2]),
                    ("mech_randheads_t1", [0]), ("mech_randpos_t1", [0])],
 }
-# own-heads cells registered (per seed and seed mean, Own.<S>.<arm>...) but printed in no table: the ICML version's DT-012 cells
-OWN_EXTRA_ROWS = {"Qwen3-4B": [("mech_interonly_t1", [0, 1, 2])],
-                  "SmolLM3-3B": [("mech_fp32_l0.001", [0, 1, 2]), ("mech_fp32_l0.003", [0, 1, 2]), ("mech_interonly_t1", [0, 1, 2])]}
 # own-heads cells loaded for the figure data only (fig_data.json["ablation"]): DT-012 Part T, bf16, lambda 0.1, seeds 0-2
 FIG_EXTRA_CELLS = {S: [f"{S}__mech_{v}_bf16_l0.1__s{s}" for v in ("tteven", "ttconst", "ttshuf", "ttattn", "ttequal", "randl_lm0")
                        for s in (0, 1, 2)] for S in ("Qwen3-4B", "SmolLM3-3B")}
+# ... and the DT-012 P / S / I cells (their M4 knock-in numbers: paper_numbers_icml.run_own; no read-side pass exists for them)
+FIG_EXTRA_CELLS["SmolLM3-3B"] += ["SmolLM3-3B__vanilla__s2", "SmolLM3-3B__vanilla_bf16__s1", "SmolLM3-3B__vanilla_bf16__s2"] \
+    + [f"SmolLM3-3B__{a}__s{s}" for a in ("mech_fp32_l0.001", "mech_fp32_l0.003", "mech_interonly_t1") for s in (0, 1, 2)]
+FIG_EXTRA_CELLS["Qwen3-4B"] += ["Qwen3-4B__mech_interonly_t1__s1", "Qwen3-4B__mech_interonly_t1__s2"]
 # own-heads cells read by the revision but not rows of Table 45 (the other swept fp32 lambdas; their prefix share is loaded too)
 EXTRA_OWN_CELLS = ["Qwen3-4B__mech_fp32_l0.03__s0", "Qwen3-4B__mech_fp32_l0.3__s0", "Qwen3-4B__mech_fp32_l1__s0"]
 # The ablation table (DT-001 §7, walkthrough §5.8; the layout of reviews/docs-sync-2026-09-24/gen_s58_tables.py)
@@ -1411,8 +1412,7 @@ def unprefix(S, cell):
 def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
     sec = "Table 45 (tab:app-mech-seeds, App. L) -- mechanism on each arm's own heads (M6-*; M4 medians over notes, M2, prefix share, task)"
     cells = ["teacher"] + [cellname(S, arm, s) for S in STUDENTS for arm, seeds in OWN_ROWS[S] for s in seeds] \
-        + [cellname(S, arm, s) for S in STUDENTS for arm, s, _ in ABL_ROWS[S]] + EXTRA_OWN_CELLS \
-        + [cellname(S, arm, s) for S in STUDENTS for arm, seeds in OWN_EXTRA_ROWS[S] for s in seeds]
+        + [cellname(S, arm, s) for S in STUDENTS for arm, s, _ in ABL_ROWS[S]] + EXTRA_OWN_CELLS
     own.load_prefix(list(dict.fromkeys(cells)))
     body = []
     # teacher reference (HD-002, 100 val notes)
@@ -1453,11 +1453,8 @@ def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
                 else:
                     label = rf"\quad s{s}"
                 body.append([label, c["p2c"], c[("P2", 40)], c[("P1", 40)], c["m2c"], c["prefix"], f1t])
-        for arm, seeds in OWN_EXTRA_ROWS[S]:          # registered, no table row
-            for s in seeds:
-                register_own(own, S, arm, s, sec)
         # seed spread of every multi-seed arm: max - min over its seeds of the P2C ki@40 medians
-        for arm, seeds in OWN_ROWS[S] + OWN_EXTRA_ROWS[S]:
+        for arm, seeds in OWN_ROWS[S]:
             if len([s for s in seeds if s is not None]) < 2:
                 continue
             vals = []
@@ -1611,12 +1608,6 @@ def mech_table_main(own: Own, T: dict):
             m2r = mean_sd(S, arm, vals, "m2_rand", ("MTwo", "PTwoC", "LiftRand"), "M2 P2C random lift", d=2, sd=False)
             pre = mean_sd(S, arm, vals, "prefix", ("Prefix",), "prefix share")
             rows[arm] = [label, str(len(real)), with_rand(p2c, fl), p2, p1, with_rand(m2, m2r), pre]
-        for arm, seeds in OWN_EXTRA_ROWS[S]:          # seed means registered, no row in Table 3
-            vals = seed_vals(S, arm, seeds)
-            mean_sd(S, arm, vals, "p2c", ("PTwoC", "KiForty"), "P2C ki@40")
-            mean_sd(S, arm, vals, "p2c_rand", ("PTwoC", "KiForty", "Rand"), "P2C ki@40 random floor", sd=False)
-            mean_sd(S, arm, vals, "p2", ("PTwo", "KiForty"), "P2 ki@40")
-            mean_sd(S, arm, vals, "p1", ("POne", "KiForty"), "P1 ki@40")
         for arm in display_order(S, list(rows)):
             body.append(rows[arm])
         body.append("mid")
@@ -1870,7 +1861,7 @@ def main() -> int:
     PZ.run(sys.modules[__name__], A, out, T, F)                       # DT-006: the zero-shot transfer (CodiEsp-D, English, SmolLM3, MuSiQue)
     PE.run(sys.modules[__name__], A, out, T, F)                       # DT-007: evidence attention (CodiEsp-X, MDACE) and the deletion test
     PT.run(sys.modules[__name__], A, out, T, F, evals, dt, own)      # DT-008 / DT-009 / DT-010: the later controls on SmolLM3-3B (Appendix V)
-    PI.run(sys.modules[__name__], A, out, T, F)                       # ICML: DT-011-USE, DT-012 Part T / P / S / I, DT-013 (stored reads)
+    PI.run(sys.modules[__name__], A, out, T, F, own)                       # ICML: DT-011-USE, DT-012 Part T / P / S / I, DT-013 (stored reads)
     meta = dict(generated=time.strftime("%Y-%m-%d %H:%M:%S %Z"), repo_commit=git_commit(), artifacts=str(A),
                 n_eval_runs=len(evals.runs), eval_runs=sorted(evals.runs), eval_meta=evals.meta, skipped=evals.skipped)
     for name, txt in T.items():
