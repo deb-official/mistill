@@ -137,3 +137,10 @@ of the two arms' `events.jsonl` differ although their parsed records are identic
 records, no field differs). The common-event values were therefore empty (NaN) and nothing about them was read. Change:
 "a note whose events.jsonl differs" is tested on the parsed records, not on the bytes. §1–§3 and §5–§8 are unaffected; the
 rerun recomputes them identically (fixed resampling seed) and the paper takes every section from the rerun.
+
+## Amendment 5 (2026-12-19, §4 procedure; before any common-event value existed)
+
+The fifth run (AICR 2274974) still excluded every note in §4: besides the event identity, each arm's `events.jsonl`
+records per-arm measured fields (`margin`, `site`; checked on 40 notes of SmolLM3-3B seed 1, where these are the only
+fields that differ). The comparison is therefore made on the event identity only: kind, code, mention index, character
+index, position q and target id. The common-event values were again NaN, and nothing was read from them.

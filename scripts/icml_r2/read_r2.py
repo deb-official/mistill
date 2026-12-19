@@ -173,9 +173,14 @@ def per_note_rec(cev, kind, k, keep=None, donor=None, cfg="global"):
     return out
 
 
+EV_IDENT = ("kind", "code", "mention_index", "char_index", "q", "target_id")
+
+
 def evrecs(p: Path):
-    """the parsed event records of an events.jsonl (amendment 4: the files differ in bytes, not in content)."""
-    return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+    """the event identities of an events.jsonl (amendment 5: the files also carry per-arm measured fields, `margin` and
+    `site`, so only the identity fields are compared)."""
+    return [tuple(json.dumps(e.get(k), sort_keys=True) for k in EV_IDENT)
+            for e in (json.loads(l) for l in p.read_text().splitlines() if l.strip())]
 
 
 def clustered(pairs_pn, rng):
