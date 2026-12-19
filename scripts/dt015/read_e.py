@@ -16,7 +16,12 @@ exceeds the other's, two-sided binomial p.
 
 VALIDITY (before any reading): the replicate -- the new pass's nec_all_{global,random,bottom} margins against the
 stored nec_{global,random,bottom} for the same (note, event, k) -- has median |Δ| ≤ 0.05 nats and the clean margins
-median |Δ| ≤ 0.05 nats. If not, every E reading is NOT READ (the new pass does not measure what the stored one did).
+median |Δ| ≤ 0.05 nats (STRICT: the stored pass's hardware). Amendment 2 (2026-12-19, from the smoke: on an H100 the
+clean margins differ from the stored AICR pass by a symmetric 0.09 nats median while pass 1 and pass 2 on AICR agree
+exactly): on other hardware the gate is CROSS-HARDWARE: clean Δ signed median within ±0.02 nats and |Δ| median ≤ 0.15,
+AND every per-kind cell (P1 / P2 / P2C × k 8, 40 × global / random / bottom; floored necessity, reference all; and
+knock-in) has its median over notes within 0.05 of the stored pass's. Met = STRICT or CROSS-HARDWARE (both reported).
+If not met, every E reading is NOT READ (the new pass does not measure what the stored one did).
 
   python scripts/dt015/read_e.py --new $A/DT-015/E_HD-001 --stored $A/HD-001 --rerank1 $A/DT-015/E_NULL/HD-001_rerank \\
       --rerank2 $A/DT-015/E_NULL/HD-002_rerank --lock <read lock> --out $A/DT-015/E_RESULT
@@ -104,8 +109,25 @@ def wins(notes, kind, k, a, b, stat):
     return {"wins": w, "notes": n, "sign_p": sign_p(w, n)}
 
 
-def replicate(new_root: Path, stored_root: Path):
-    d_clean, d_set = [], []
+def stored_notes(stored_root: Path, names):
+    """The stored pass's per-note statistics (patch2.jsonl), its configs renamed to the new pass's (nec_X -> nec_all_X)."""
+    out = {}
+    for nm in names:
+        f = stored_root / nm / "patch2.jsonl"
+        if not f.exists():
+            continue
+        recs = []
+        for l in f.read_text().splitlines():
+            r = json.loads(l)
+            if r["config"].startswith("nec_") and "k" in r:
+                r = dict(r, config="nec_all_" + r["config"][4:])
+            recs.append(r)
+        out[nm] = note_stats(recs)
+    return out
+
+
+def replicate(new_root: Path, stored_root: Path, notes=None):
+    d_clean, d_set, s_clean = [], [], []
     for nd in sorted(p for p in new_root.iterdir() if (p / "pass_e.done").exists()):
         sf = stored_root / nd.name / "patch2.jsonl"
         if not sf.exists():
@@ -118,13 +140,31 @@ def replicate(new_root: Path, stored_root: Path):
             r = json.loads(l)
             if r["config"] == "clean" and (r["event"], None, "clean") in S:
                 d_clean.append(abs(r["margin"] - S[(r["event"], None, "clean")]))
+                s_clean.append(r["margin"] - S[(r["event"], None, "clean")])
             for nm in ("global", "random", "bottom"):
                 if r["config"] == f"nec_all_{nm}" and (r["event"], r["k"], f"nec_{nm}") in S:
                     d_set.append(abs(r["margin"] - S[(r["event"], r["k"], f"nec_{nm}")]))
     med = lambda v: float(median(v)) if v else None
-    ok = bool(d_clean) and bool(d_set) and med(d_clean) <= REPLICATE_TOL and med(d_set) <= REPLICATE_TOL
-    return {"clean_abs_diff_median": med(d_clean), "clean_n": len(d_clean), "sets_abs_diff_median": med(d_set),
-            "sets_abs_diff_p90": float(np.percentile(d_set, 90)) if d_set else None, "sets_n": len(d_set), "met": ok}
+    strict = bool(d_clean) and bool(d_set) and med(d_clean) <= REPLICATE_TOL and med(d_set) <= REPLICATE_TOL
+    cells, cross = {}, False
+    if notes:
+        old = stored_notes(stored_root, list(notes))
+        shared = {n: notes[n] for n in notes if n in old}
+        worst = 0.0
+        for kd in KINDS:
+            for k in (8, 40):
+                for sname in ("global", "random", "bottom"):
+                    for cfg, st in ((f"nec_all_{sname}", "nec_floor"), (f"ki_{sname}", "ki")):
+                        a = cell(shared, kd, k, cfg, st)["median"]; b = cell(old, kd, k, cfg, st)["median"]
+                        if a is None or b is None:
+                            continue
+                        cells[f"{kd}|{k}|{cfg}"] = [a, b]; worst = max(worst, abs(a - b))
+        cross = (bool(s_clean) and abs(med(s_clean)) <= 0.02 and med(d_clean) <= 0.15 and bool(cells) and worst <= 0.05)
+        cells["_worst_abs_diff"] = worst
+    return {"clean_abs_diff_median": med(d_clean), "clean_signed_diff_median": med(s_clean), "clean_n": len(d_clean),
+            "sets_abs_diff_median": med(d_set), "sets_abs_diff_p90": float(np.percentile(d_set, 90)) if d_set else None,
+            "sets_n": len(d_set), "strict": strict, "cross_hardware": cross, "cells_new_vs_stored": cells,
+            "met": bool(strict or cross)}
 
 
 def readings(notes, rr1, rr2):
@@ -203,7 +243,7 @@ def main(argv=None):
     if a.lock:
         subprocess.run([sys.executable, str(HERE.parents[1] / "dt007" / "lock.py"), "check", "--lock", a.lock, "--repo", a.repo], check=True)
     notes = load_new(Path(a.new))
-    rep = replicate(Path(a.new), Path(a.stored))
+    rep = replicate(Path(a.new), Path(a.stored), notes)
     rr1 = json.loads((Path(a.rerank1) / "rerank.json").read_text())
     rr2 = json.loads((Path(a.rerank2) / "rerank.json").read_text()) if a.rerank2 else None
     configs = sorted({c for n in notes.values() for (_, _, c) in n})

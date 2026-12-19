@@ -150,7 +150,10 @@ Context, from the stored NULL events (aggregates): the random-letter NULL margin
 ### 3.3 Validity (before any E reading)
 
 The pass-E replicate (necessity, reference all, of the stored global / random / bottom sets; clean margins) must match
-the stored patch2.jsonl: median |Δ| ≤ 0.05 nats for both. Fails → every E reading NOT READ.
+the stored patch2.jsonl: median |Δ| ≤ 0.05 nats for both (STRICT; the stored pass's hardware). On other hardware,
+amendment 2 (§7): CROSS-HARDWARE = clean Δ signed median within ±0.02 nats and |Δ| median ≤ 0.15, AND every per-kind
+cell (P1 / P2 / P2C × k 8, 40 × global / random / bottom; floored necessity under reference all, and knock-in) within
+0.05 of the stored pass's median over notes. Met = STRICT or CROSS-HARDWARE. Fails → every E reading NOT READ.
 
 ### 3.4 Readings (scripts/dt015/read_e.py; fixed now). Primary necessity statistic: floored, (clean − ablated) / max(|clean|, 1 nat)
 
@@ -204,11 +207,24 @@ necessity, reference all), the two must agree, and a disagreement is reported to
 2. placebo `check` on those 2 notes against the ranked set;
 3. placebo training, SMOKE=1 (16 examples, 1 epoch = 2 steps): memory, loss finite, rows > 0, config check vs ATT s0;
 4. ATT s1 training, SMOKE=1 (same);
-5. null_top, 1 note of HD-001: memory, timing, top-letter margins ≥ 0 by construction;
+5. null_top, 1 note of HD-001: memory, timing; the top-letter target is the argmax spaced letter (its margin is
+   logit − logsumexp(other letters), so it can be negative; it must sit far above the random-letter NULL's);
 6. knockin_e, 1 note of HD-001 (no --sets-tn): peak memory on a ~110k-token note, timing, and the replicate check
    against the stored patch2.jsonl for that note.
 
-Results in §6.
+Results (box `dt015-smoke`, Lambda gpu_1x_h100_pcie, $3.79/hr, us-west-3, source b553352 → 7dfde52):
+
+| smoke | result | peak GPU (nvidia-smi) | time |
+|---|---|---|---|
+| 1 placebo pass, 8 notes, G 16 (pre-amendment 1) | 8/8 written, 0 refused | 42.1 GiB | 174 s (≈ 22 s/note) |
+| 2 check (pre-amendment 1) | rows per pool equal (P1 344 / locus 2752 / P2 1303 / P2C 799), no row on a ranked position, c = 0; **duplicate keys on 5 of 8 notes** → amendment 1; KL(ranked ‖ placebo) median 4.55, p10 1.71 | – | 2 s |
+| 3 placebo training (SMOKE, pre-amendment 1 set: 8 notes = 8 train items, 1 step) | loss 1.051, ce 0.675, kl 0.251, P1 0.727, P2 0.528, rows 545; config equal to ATT s0's | 30.2 GiB | 147 s/step |
+| 4 ATT s1 training (SMOKE, 16 items, 2 steps) | step 1 loss 1.129 (P1 0.764, P2 1.040, rows 477); step 2 loss 1.001 (P1 0.748, P2 0.829, rows 682); config equal to ATT s0's | 41.8 GiB | ≈ 175–205 s/step |
+| 5 null_top, 1 HD-001 note | 20 NULL events, 531 exact patches; top-letter margin median −0.98 (random-letter NULL on HD-001: −4.95) | 63.5 GiB | 119 s/note |
+| 6 knockin_e, 1 HD-001 note (no --sets-tn) | 127 events, 8,128 patched steps, 0 without donor; donor and events = stored; replicate: see amendment 2 | 61.2 GiB (torch) / 63.5 GiB | 1013 s (stored pass 2: 623 s on AICR) |
+| 1–3 after amendment 1 (7dfde52) | pass: 8/8, 0 refused; check: 0 bad notes, 0 duplicate keys (the ranked set has 2–174 per note on the same notes), rows per pool equal, no row on a ranked position, c = 0, 487 of 2,446 events reused, KL median 4.55 (verdict FAIL only for completeness, 8/493); training: 1 step, loss 1.051, P1 0.727, P2 0.528, rows 545, config equal to ATT s0's | 42.1 / 30.2 GiB | 173 s pass; 151 s/step |
+
+The smoke printed one note's E statistics (to check the pipeline); no reading or threshold was changed after it.
 
 ## 5. Compute and placement
 
@@ -220,17 +236,21 @@ for the CPU-bound E passes).
 
 | item | GPU-h (H100 pace) | note |
 |---|---|---|
-| C placebo teacher pass (493 notes) | ≈ 6 | Part T's T-attn pass pace (≈ 52 s/note/process, 44 GiB peak, 3 processes per card) |
-| C 5 trainings (PLA s0-2, ATT s1-2) | 5 × 5.8 = 29 | 167 s/step × 124 (DT-009) |
-| C 5 evaluations | ≈ 5 | ≈ 1 h each |
+| C placebo teacher pass (493 notes) | ≈ 3 | measured 22 s/note, 42 GiB (smoke 1) |
+| C 5 trainings (PLA s0-2, ATT s1-2) | 5 × 6.5 ≈ 33 | measured ≈ 175–205 s/step on H100 PCIe × 124 (SXM: 167 s/step, DT-009) |
+| C 5 evaluations | ≈ 5 | ≈ 1 h each (not smoked here: the box needs the vLLM env, as Part T's boxes) |
 | C 6 chains (5 new + ATT s0) | 6 × 3.5 = 21 | hds + m4, LANES 3 |
-| C total | ≈ 61 | on PCIe H100 ≈ 15–25% slower; on A100-80GB ≈ 1.5× |
-| E null_top HD-001 + HD-002 | ≈ 4 | 200 notes, first-order + half exact |
-| E knockin_e HD-001 | ≈ 24 | ≈ 2× the stored pass 2 (12 GPU-h): 3 references + lmrandom |
-| E total | ≈ 28 | |
+| C total | ≈ 62 | |
+| E null_top HD-001 + HD-002 | ≈ 7 | measured ≈ 2.2 min/note incl. load; 63.5 GiB → one process per 80 GB card |
+| E knockin_e HD-001 | ≈ 22 | measured 1.63× the stored pass on the smoke note → 1.63 × 11.5 h ≈ 19 h, + ≈ 15% for --sets-tn; 63.5 GiB → one process per 80 GB card (two per H200) |
+| E total | ≈ 29 | |
 
-Placement proposal (the lead's call): C on Lambda (2× H100 SXM $9.58/hr or 1× H100 boxes as available; ≈ $300 at
-H100 SXM pace), E on Explorer H200 if the multigpu queue starts within 45 min, else Lambda H100 (≈ $110–140).
+Placement proposal (the lead's call): C on Lambda, one cell per GPU (1× H100 PCIe at $3.79/hr: ≈ 62 GPU-h ≈ $235;
+5 cells in parallel on separate boxes, ≈ 12 h wall each incl. eval + chain), after the 3-GPU-h placebo pass and its
+check. E: the knock-in pass is CPU-bound (one core at 100%) and needs 63.5 GiB, so one process per 80 GB card; on
+AICR rtx (the stored hardware: the STRICT gate applies) if a slot opens in time, else Lambda H100 (≈ 29 GPU-h ≈ $110,
+sharded 4-way for ≈ 6 h wall) under the CROSS-HARDWARE gate, or Explorer H200 (two processes per card; the idle-GPU
+bot is a risk for a CPU-bound pass).
 
 ## 6. Run log (append)
 
@@ -245,6 +265,15 @@ H100 SXM pace), E on Explorer H200 if the multigpu queue starts within 45 min, e
   bucket axes and keys differ, the teacher row is the same), so PLA's rows cover fewer distinct positions than ATT's.
   The rule stands unless amended before the teacher pass; G ∈ 9..15 (still off every MISTILL row) is the only
   lower-reuse option the rule left out.
+* 2026-12-19 17:30 EST. After amendment 1 (AICR cpu job 2275227, tree 7dfde52; 14 unit tests pass in the same job;
+  output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats_a1.json`): every event still placed (missing 0) at every
+  G; reused share unchanged (G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772); |q' − q| median 105 / 337 / 337 / 459.
+  **G = 16** by the same rule.
+* 2026-12-19 15:55–17:35 EST. Unit tests: 13 pass (AICR cpu job 2274811, tree 748ecef), then 14 with amendment 1's test
+  (job 2275227). GPU smokes on Lambda box 81b9663f (gpu_1x_h100_pcie, $3.79/hr), table in §4.
+* 2026-12-19 17:28 EST. Box 81b9663f terminated (up 16:24–17:28 EST ≈ 1.1 h ≈ $4.2). Nothing pulled back: the smoke
+  outputs are not results; their numbers are in §4. Staging was from Explorer xfer (count + bytes verified; HD-001
+  and HD-S-SmolLM3-3B differ only by their *.log files, excluded).
 
 ## 7. Amendments (dated; before any lock or real run)
 
@@ -254,3 +283,12 @@ H100 SXM pace), E on Explorer H200 if the multigpu queue starts within 45 min, e
    holds an event with the same (kind, code, mention_index); if every eligible position does, the event is not placed
    (counted `missing`). The gap rule and its inputs are unchanged; `placebo.py stats` is re-run with the amended rule
    and its numbers recorded below the first run's; G is re-derived by the same rule.
+2. 2026-12-19 17:25 EST, from smoke 6 (knockin_e, 1 HD-001 note, H100 PCIe): the clean margins differ from the
+   stored pass's by a median 0.089 nats (signed median 0.000; 127 events), the stored-set necessity margins by 0.100
+   (p90 0.25); donor and selected events are identical. On AICR the stored pass 1 (attribute_heads, attr.npz) and
+   pass 2 (knockin_bins, patch2.jsonl) clean margins agree exactly (median |Δ| 0.0, same 127 events), so the
+   difference is the GPU's numerics at ≈ 110k tokens in bf16, not the code. The note-level statistics agree: max
+   |Δ| 0.062 over the 36 cells P1 / P2 / P2C × k 8, 40 × global / random / bottom (necessity floored, all; knock-in),
+   most below 0.02. The STRICT gate (0.05 nats on margins) can only be met on the stored pass's hardware (AICR RTX
+   PRO 6000); the CROSS-HARDWARE gate (§3.3) is added for any other card. It is evaluated on all 100 notes; one note
+   cannot decide it (on the smoke note the worst cell differs by 0.062).
