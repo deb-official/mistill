@@ -435,3 +435,10 @@ all its cells, at once; no idle burn.
   (`box_run.sh`). D: Explorer 12732463 (OPD), 12732464 (DistiLLM-2), one H200 each; `d_explorer.sh submit`'s own lock check
   was killed on the login node (hashing 16 GB), so the identical check ran in `srun -p short` (LOCK_D_CHECK_OK) and the two
   identical sbatch lines were issued by hand.
+- 2026-12-19 23:50 UTC. Config audit, `Qwen3-4B__mech_keyfix__s0/config.json` against `Qwen3-4B__mech__s0`'s: besides
+  `target_key` (nearmiss), `out`, machine paths and `started`, the new file carries keys the September code did not record,
+  all at the values that reproduce the old path — `event_weight` 1.0 (weights applied only when ≠ 1.0), `task` icd (the
+  existing path), `pools` / `pool_source` hd / `pool_seed_effective` 0 (the hd pools, recorded), `pool_file` empty —
+  and `stop_after` 0 (no wall on a box; the original resumed under a 27,000 s wall). This is the code drift the control
+  cell absorbs. Pace on the H100 PCIe: ≈ 290 s/step (step 10 at 2,908 s; loss 1.09 → 0.95, P2 1.44 → 1.20, peak 50.5 GiB);
+  training ≈ 10 h. Box S: HD-S on λ 0.01 at ≈ 20 notes/h. Estimated box ends: Q ≈ 36 h (A + control), S ≈ 40–46 h.
