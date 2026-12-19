@@ -113,6 +113,58 @@ def canonical_offsets(off, n_prompt, text, prompt):
     return out
 
 
+# ------------------------------------------------------------------ event identity (DT-014 run A)
+# `legacy`: (kind, code, mention_index, anchor) -- what every run before DT-014 used. extract_events emits one P2C
+# event per earlier sibling, and two siblings can diverge from the code at the SAME character (E11.9 after E11.65 and
+# E11.69), so their P2C events share the legacy key while differing in the competitor and in the near-miss's spans.
+# `align` keeps the last teacher row of a repeated key, so every student row of such a group was compared with ONE
+# teacher row (PLAN/DT-009-TEACHER-POOL.md note 3: 29,064 of 134,611 P2-phase teacher rows never used).
+# `nearmiss`: the legacy key plus near_miss_id -- one key per contrast; align is then one-to-one (strict).
+KEY_MODES = ("legacy", "nearmiss")
+
+
+def near_miss_id(spans):
+    """The near-miss's identity: the canonical character spans of its earlier mentions (`spans["N"]`), as a tuple of
+    (start, end) pairs; () for an event with no near-miss (P1, P2). Canonical spans are tokenizer-free and stored with
+    every teacher event, so the teacher's stored rows and a student's rows built from the same stored events compute
+    the same value. Two siblings' earlier mentions are different code occurrences, i.e. disjoint character spans, so
+    the value separates every P2C event that the legacy key merges."""
+    n = (spans or {}).get("N") or ()
+    return tuple((int(a), int(b)) for a, b in n)
+
+
+def event_key(kind, code, mention_index, anchor, spans=None, mode="legacy"):
+    if mode not in KEY_MODES:
+        raise ValueError(f"unknown key mode {mode!r}; one of {KEY_MODES}")
+    k = (kind, code, mention_index, anchor)
+    return k if mode == "legacy" else k + (near_miss_id(spans),)
+
+
+def stored_row_keys(phase_rec, events, mode="legacy"):
+    """Row keys of a STORED teacher phase (precompute_targets.py: rows (pos, pool, ev, w), keys, events). `legacy`
+    returns the stored keys unchanged; `nearmiss` rebuilds every key from the stored event the row points at, after
+    checking that the legacy part equals the stored key (so the two can never disagree about which row is which)."""
+    stored = [tuple(k) for k in phase_rec["keys"]]
+    if mode == "legacy":
+        return stored
+    out = []
+    for (pos, pool, ev, w), k in zip(phase_rec["rows"], stored):
+        e = events[ev]
+        base = event_key(e["kind"], e["code"], e["mention_index"], e["anchor"])
+        if base + (w,) != k:
+            raise ValueError(f"stored key {k} does not match its event {base} + w {w}")
+        out.append(event_key(e["kind"], e["code"], e["mention_index"], e["anchor"], e.get("spans"), mode) + (w,))
+    return out
+
+
+def duplicate_keys(keys):
+    """{key: count} for keys that occur more than once."""
+    seen = {}
+    for k in keys:
+        seen[k] = seen.get(k, 0) + 1
+    return {k: n for k, n in seen.items() if n > 1}
+
+
 # ------------------------------------------------------------------ the supervised rows
 @dataclass
 class Row:
@@ -132,9 +184,13 @@ class MechPlan:
     events: list = field(default_factory=list)
     rows: dict = field(default_factory=dict)
 
-    def key(self, ev):
+    def key(self, ev, mode="legacy"):
+        """The event's identity across teacher and student. `legacy` = (kind, code, mention_index, anchor): the key
+        every run before DT-014 trained with; it does not name the near-miss, so the P2C events of one code occurrence
+        against several earlier siblings that diverge at the same character share it (see KEY_MODES). `nearmiss`
+        appends near_miss_id(event)."""
         e = self.events[ev]
-        return (e.kind, e.code, e.mention_index, e.anchor)
+        return event_key(e.kind, e.code, e.mention_index, e.anchor, e.spans, mode)
 
     def positions(self, phase):
         return [r.pos for r in self.rows[phase]]
@@ -388,11 +444,19 @@ def event_keys(keys, rows):
     return [k for k, r in zip(keys, rows) if r.is_event]
 
 
-def align(keys_t, keys_s):
+def align(keys_t, keys_s, strict=False):
     """(idx_t, idx_s): the rows both sides kept, in the student's order. Cross-tokenizer, the
     student decides at fewer characters than the teacher, so its plan is a subset; this is what
     lines the stored teacher rows up with the live student ones without either side's token
-    indices entering into it."""
+    indices entering into it.
+
+    A repeated teacher key keeps its LAST row (the legacy behaviour every pre-DT-014 run trained with). `strict`
+    refuses a repeated key on either side, so the alignment is one-to-one; the `nearmiss` key mode uses it."""
+    if strict:
+        for side, ks in (("teacher", keys_t), ("student", keys_s)):
+            d = duplicate_keys(ks)
+            if d:
+                raise ValueError(f"{len(d)} repeated {side} keys under a strict alignment, e.g. {next(iter(d))}")
     pos = {k: i for i, k in enumerate(keys_t)}
     it, is_ = [], []
     for j, k in enumerate(keys_s):
@@ -407,8 +471,39 @@ def restrict(pt, row_idx, ev_idx):
     return PhaseTargets(p=pt.p[row_idx], m=pt.m[ev_idx], c=pt.c[ev_idx])
 
 
-def row_keys(plan, phase):
-    """A stable identity per row -- (kind, code, mention_index, anchor, w) -- so the student can
+def row_keys(plan, phase, mode="legacy"):
+    """A stable identity per row -- (kind, code, mention_index, anchor[, near-miss], w) -- so the student can
     line its rows up with the teacher's stored ones without relying on either model's token
-    indices."""
-    return [plan.key(r.ev) + (r.w,) for r in plan.rows[phase]]
+    indices. `mode`: see KEY_MODES."""
+    return [plan.key(r.ev, mode) + (r.w,) for r in plan.rows[phase]]
+
+
+def match_own_event(e, candidates, mode="legacy", text=None):
+    """For a cross-tokenizer student: the student's own event (from its own extraction) that is the same decision as
+    the stored teacher event `e`, among `candidates` (own events with e's legacy key, in extraction order).
+
+    `legacy` returns the last candidate -- what a dict keyed by the legacy key returned before DT-014, so every P2C
+    event of a same-character group took the last sibling's competitor ids. `nearmiss` returns the candidate whose
+    near-miss mentions cover the most of e's near-miss characters (whitespace excluded; the student's own spans are
+    its own tokens, so they are compared by character, not by span), or None when no candidate shares a character;
+    an event without a near-miss takes the single candidate."""
+    if not candidates:
+        return None
+    if mode == "legacy":
+        return candidates[-1]
+    nt = e.spans.get("N") or []
+    if not nt:
+        return candidates[-1] if len(candidates) == 1 else None
+
+    def cover(spans):
+        out = set()
+        for a, b in spans:
+            out.update(i for i in range(int(a), int(b)) if text is None or not text[i].isspace())
+        return out
+    ct = cover(nt)
+    best, score = None, 0
+    for o in candidates:
+        s = len(ct & cover(o.spans.get("N") or []))
+        if s > score:
+            best, score = o, s
+    return best

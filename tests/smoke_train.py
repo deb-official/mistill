@@ -106,6 +106,16 @@ assert rows and rows[-1]["rows"] > 0, rows[-1]                     # supervised 
 assert rows[-1]["P1"] > 0 and rows[-1]["P2"] > 0, rows[-1]         # both phase terms are live
 assert rows[-1]["ce"] > 0, rows[-1]                                # L_CoT still there
 print("SMOKE_MECH_OK", {k: round(rows[-1][k], 4) for k in ("loss", "ce", "kl", "P1", "P2", "rows")})
+# DT-014 run A: the near-miss key changes nothing on a note without a repeated key (this trace has no P2C group), and
+# is recorded in the run's config
+run(str(here / "scripts/train_student.py"), *mech_args, "--out", str(work / "run_mech_nm"), "--target-key", "nearmiss")
+rows_nm = [json.loads(l) for l in (work / "run_mech_nm" / "metrics.jsonl").read_text().splitlines()]
+assert json.loads((work / "run_mech_nm" / "config.json").read_text())["target_key"] == "nearmiss"
+assert json.loads((work / "run_mech" / "config.json").read_text())["target_key"] == "legacy"
+assert len(rows) == len(rows_nm)
+for a, b in zip(rows, rows_nm):
+    assert a["rows"] == b["rows"] and abs(a["loss"] - b["loss"]) < 1e-6 and abs(a["P2"] - b["P2"]) < 1e-6, (a, b)
+print("SMOKE_MECH_NEARMISS_OK")
 
 # every ablation is a flag, and each one must change what it claims to and nothing else
 run(str(here / "scripts/train_student.py"), *mech_args, "--out", str(work / "run_mech_p1"),
