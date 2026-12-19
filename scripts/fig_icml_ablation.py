@@ -29,7 +29,7 @@ MISTILL_C, VANILLA_C = "#2a78d6", "#eb6834"
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#898781", "#e1e0d9"
 
 STUDENTS = ("SmolLM3-3B", "Qwen3-4B")
-TITLES = {"SmolLM3-3B": "SmolLM3-3B (other family)", "Qwen3-4B": "Qwen3-4B (teacher's family)"}
+TITLES = {"SmolLM3-3B": "SmolLM3-3B (other family)", "Qwen3-4B": "Qwen3-4B (same family)"}
 SMOL = ("SmolLM3-3B",)
 BOTH = STUDENTS
 
@@ -37,10 +37,10 @@ BOTH = STUDENTS
 FULL_SCOPE = {"mech_tuni_t1", "mech_trand0_t1", "mech_trand1_t1"}
 MARKER_FULL = "s"
 
-# DT-012 Part T arms: names fixed when the builders exist (PLAN/DT-012-CONTROLS.md §5); until then these rows have no
-# data and are dropped (or print "pending").
-T_EVEN, T_SHUFFLE, T_ATTN, T_EQUAL, RANDHEADS_L = ("mech_teven_t1", "mech_tshuffle_t1", "mech_tattn_t1",
-                                                   "mech_tequal_t1", "mech_randheads_layer_t1")
+# DT-012 Part T arms (PLAN/DT-012-T.md; bf16, lambda 0.1, three seeds, both students): the run names as trained.
+T_EVEN, T_CONST, T_SHUFFLE, T_ATTN, T_EQUAL, RANDHEADS_L = (
+    "mech_tteven_bf16_l0.1", "mech_ttconst_bf16_l0.1", "mech_ttshuf_bf16_l0.1", "mech_ttattn_bf16_l0.1",
+    "mech_ttequal_bf16_l0.1", "mech_randl_lm0_bf16_l0.1")
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,7 @@ class RowSpec:
     base: bool = False
 
 
-def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.01") -> list[RowSpec]:
+def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.001") -> list[RowSpec]:
     """The row list (same labels for both students; the fp32 MISTILL row reads the λ the selection picks on SmolLM3-3B)."""
     if student is not None and student not in STUDENTS:
         raise ValueError(f"unknown student: {student}")
@@ -69,10 +69,11 @@ def rows_for(student: str | None = None, smol_fp32_arm: str = "mech_fp32_l0.01")
         RowSpec("which teacher heads", "all heads of the ranked layers", ("mech_tuniA_t1", "mech_tuni_t1"), SMOL),
         RowSpec("which teacher heads", "40 random teacher heads",
                 ("mech_trand0A_t1", "mech_trand1A_t1", "mech_trand0_t1", "mech_trand1_t1"), SMOL),
-        RowSpec("which teacher heads", "teacher-free target", (T_EVEN,), SMOL),
-        RowSpec("which teacher heads", "shuffled teacher target", (T_SHUFFLE,), SMOL),
-        RowSpec("which teacher heads", "attention-chosen teacher heads", (T_ATTN,), SMOL),
-        RowSpec("which teacher heads", "equal head weights", (T_EQUAL,), SMOL),
+        RowSpec("what the target needs", "even attention (T-even)", (T_EVEN,)),
+        RowSpec("what the target needs", "... and constant signal (T-const)", (T_CONST,)),
+        RowSpec("what the target needs", "shuffled targets (T-shuffle)", (T_SHUFFLE,)),
+        RowSpec("what the target needs", "heads chosen by attention (T-attn)", (T_ATTN,)),
+        RowSpec("what the target needs", "equal head weights (T-equal)", (T_EQUAL,)),
         RowSpec("which supervised heads", "40 random heads",
                 ("mech_randheads_t1", "mech_randheads_pool0_t1")),
         RowSpec("which supervised heads", "… from the ranked layers", (RANDHEADS_L,)),
@@ -141,7 +142,7 @@ def draw_refs(ax, st, y0, y1):
         ax.plot([sum(v) / len(v)] * 2, [y0, y1], color=VANILLA_C, lw=1.1, ls=ls, zorder=1)
 
 
-def make_figure(data, smol_fp32_arm="mech_fp32_l0.01", show_pending=False):
+def make_figure(data, smol_fp32_arm="mech_fp32_l0.001", show_pending=False):
     plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
                          "font.size": 7.5, "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0,
                          "xtick.major.size": 2.5, "pdf.fonttype": 42, "ps.fonttype": 42})
@@ -229,7 +230,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--show-pending", action="store_true")
-    ap.add_argument("--smol-fp32-arm", default="mech_fp32_l0.01",
+    ap.add_argument("--smol-fp32-arm", default="mech_fp32_l0.001",
                     help="SmolLM3-3B's fp32 MISTILL arm (the lambda select_lambda.py picks; DT-012 Part P)")
     args = ap.parse_args(argv)
     data = json.loads(Path(args.data).read_text())["ablation"]
