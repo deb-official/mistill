@@ -213,3 +213,15 @@ def test_read_e_note_stats_floor_and_flips():
     ki = RE.note_stats(recs)[("P1", 8, "ki_global")]["ki"]
     assert ki == pytest.approx((0.5 + 3.0) / 5.0)
     assert RE.sign_p(10, 10) < 0.01 and RE.sign_p(5, 10) == 1.0
+
+
+def test_place_reuse_never_duplicates_a_key():
+    """Amendment 2026-12-19: a reused position never receives a second event with the same (kind, code, mention)."""
+    el = {"P2": [10, 30], "P2C": [10, 30]}
+    k = ("P2", "N18.9", 0)
+    src = [(0, "P2", 10, k), (1, "P2", 11, k), (2, "P2", 12, k), (3, "P2", 9, ("P2", "D63.1", 0))]
+    pos, st = PL.place(src, el, window=8)
+    assert pos[3] == 10 and pos[0] == 30                 # q 9 first takes 10; q 10 then takes the free 30
+    assert pos[1] == 10                                  # reused: 10 holds only D63.1's key
+    assert 2 not in pos and st["missing"] == 1           # both positions hold N18.9's key: not placed
+    assert st["reused"] == 1

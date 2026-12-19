@@ -33,7 +33,8 @@ on), per note and per stored event of kind P1, P2, P2C:
 * q' must be a decision boundary (mech.locate + mech.decides_at at the anchor after q') for the teacher AND for the
   SmolLM3-3B tokenizer, so the student realizes the row at the same character;
 * placement: P1 events first, then increasing q; the nearest eligible q' whose group is disjoint from groups already
-  placed (ties: earlier); when none is free, the nearest eligible (counted as reused);
+  placed (ties: earlier); when none is free, the nearest eligible (counted as reused) that holds no event with the
+  same (kind, code, mention_index), so no two placebo rows share a target key (amendment 1, §7);
 * the teacher (Qwen3-14B, YaRN as the ranked set) is run once per note with AttentionCapture at the placebo rows;
   `mistill.targets.phase_targets(..., terms=("attn",))` through the ranked set's own pools (rebuilt from the head sets
   and checked equal to `mech_config.json` pools; the pass stops otherwise). The source event's kind, code,
@@ -59,7 +60,7 @@ equal the decision rows would test nothing; a median KL near 0 is flagged to the
 **Key collision (decision for the lead / author):** run A (another track) found that 21.6% of the stored P2-phase rows
 share a target key and `align` keeps the last row. C uses the stored (collided) set for ATT and MISTILL, because
 re-building them would un-match them from the three trained MISTILL seeds; the placebo's keys are unique by
-construction (placebo positions are distinct), so PLA can train on MORE P2-phase rows than ATT (up to the 21.6% that
+construction (amendment 1), so PLA can train on MORE P2-phase rows than ATT (up to the 21.6% that
 collide). That favours PLA (more supervision), i.e. it biases the primary toward NOT NEEDED: a DECISION TOKENS MATTER
 reading is conservative, a NOT NEEDED reading must be read with it. The rows each arm actually trains on are read
 from metrics.jsonl (`rows`) and reported beside. (Alternative for the author: collapse PLA's rows to ATT's surviving
@@ -244,3 +245,12 @@ H100 SXM pace), E on Explorer H200 if the multigpu queue starts within 45 min, e
   bucket axes and keys differ, the teacher row is the same), so PLA's rows cover fewer distinct positions than ATT's.
   The rule stands unless amended before the teacher pass; G ∈ 9..15 (still off every MISTILL row) is the only
   lower-reuse option the rule left out.
+
+## 7. Amendments (dated; before any lock or real run)
+
+1. 2026-12-19 17:05 EST, from smoke 1-2 (8 notes, G 16): reuse put P2 events of the same code mention on the same
+   placebo position, so their rows shared a target key (the check's "duplicate keys" on 5 of 8 notes; e.g. 62-85
+   duplicates per note on the affected notes). The placement now refuses, when reusing, a position that already
+   holds an event with the same (kind, code, mention_index); if every eligible position does, the event is not placed
+   (counted `missing`). The gap rule and its inputs are unchanged; `placebo.py stats` is re-run with the amended rule
+   and its numbers recorded below the first run's; G is re-derived by the same rule.

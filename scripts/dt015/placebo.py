@@ -130,14 +130,19 @@ def eligible_positions(trace, offsets, codes, kind, window, gap, students=()):
 
 
 def place(sources, eligible, window):
-    """Placebo positions for `sources` [(idx, kind, qr)] (trace-relative teacher positions) from `eligible`
+    """Placebo positions for `sources` [(idx, kind, qr[, key])] (trace-relative teacher positions) from `eligible`
     {kind: sorted positions}. Returns ({idx: qr'}, stats). Rule (module docstring): P1 first, then increasing q; the
     nearest eligible position whose group is disjoint from the groups already placed (ties: the earlier position);
-    when none is free, the nearest eligible one (reused)."""
+    when none is free, the nearest eligible one (reused) that holds no event with the same key -- (kind, code,
+    mention_index), the row key without its anchor -- so that no two placebo rows share a target key (amendment
+    2026-12-19, PLAN §7: the smoke found duplicate keys from reuse). A source without a key never conflicts."""
     used = set()
+    held = {}                                     # placebo position -> keys of the events placed there
     out, dist, reused, missing = {}, [], 0, 0
     order = sorted(sources, key=lambda s: (0 if s[1] == "P1" else 1, s[2], s[0]))
-    for idx, kind, qr in order:
+    for src in order:
+        idx, kind, qr = src[:3]
+        key = src[3] if len(src) > 3 else None
         cand = eligible.get(kind, [])
         if not cand:
             missing += 1
@@ -153,14 +158,19 @@ def place(sources, eligible, window):
                 c = cand[lo]; lo -= 1
             else:
                 c = cand[hi]; hi += 1
-            if first is None:
+            if first is None and (key is None or key not in held.get(c, ())):
                 first = c
             if not (set(group_of(c, kind, window)) & used):
                 pick = c
                 break
         if pick is None:
+            if first is None:
+                missing += 1
+                continue
             pick = first; reused += 1
         used.update(group_of(pick, kind, window))
+        if key is not None:
+            held.setdefault(pick, set()).add(key)
         out[idx] = pick
         dist.append(abs(pick - qr))
     return out, {"n": len(sources), "placed": len(out), "reused": reused, "missing": missing, "dist": dist}
@@ -194,7 +204,8 @@ def plan_note(trace, t_off, rec, students_off, window, gap):
     elig = {k: eligible_positions(trace, t_off, codes, k, window, gap, students_off) for k in ("P1", "P2")}
     elig["P2C"] = elig["P2"]
     n_prompt = rec["n_prompt"]
-    sources = [(i, e["kind"], int(e["q"]) - n_prompt) for i, e in enumerate(rec["events"]) if e["kind"] in EVENT_KINDS]
+    sources = [(i, e["kind"], int(e["q"]) - n_prompt, (e["kind"], e["code"], e["mention_index"]))
+               for i, e in enumerate(rec["events"]) if e["kind"] in EVENT_KINDS]
     pos, st = place(sources, elig, window)
     anchors = {i: anchor_after(trace, t_off, qr) for i, qr in pos.items()}
     st.update({"n_trace": len(t_off), "n_code_tokens": len(codes), "eligible_P1": len(elig["P1"]),
