@@ -1504,7 +1504,10 @@ def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
                     rc = own.cluster(pairs, ph) if pairs else None
                     cluster_register(toks + (PH_TOK[ph], "Cluster"), rc, sec, f"m4_paired --cluster-notes mirror (M6-{S}__{arm}__s* vs M6-{S}__{ref}__s*)", f"{S} {arm} - {ref} {ph}")
                     cells_.append(cluster_cell(rc))
-                m2p = own.m2_pool(pairs, "P2C") if pairs else None
+                # seed manifest: the read side (M2) exists only for the seed pairs whose two cells had a read-side pass
+                rpairs = [pp for pp in pairs if own.m2_cluster([pp], "P2C") is not None] if pairs else []
+                m2_na = bool(pairs) and not rpairs
+                m2p = own.m2_pool(rpairs, "P2C") if rpairs else None
                 mt = toks + ("MTwo", "PTwoC")
                 if m2p:
                     R.add(mt + ("Delta",), m2p["median"], fsgn(m2p["median"]), stat="median of pooled per-note lift differences (np.median)",
@@ -1514,11 +1517,20 @@ def mech_table(own: Own, evals: Evals, dt: dict, T: dict, F: dict):
                     R.add(mt + ("P",), m2p["p"], fp(m2p["p"]), stat="two-sided sign test", section=sec)
                 else:
                     for x in ("Delta", "Higher", "Lower", "P"):
-                        R.add(mt + (x,), None, desc=f"{S} {ARM_HUMAN[arm]} - {ARM_HUMAN[ref]} M2 P2C {x.lower()}", section=sec)
-                m2c_r = own.m2_cluster(pairs, "P2C") if pairs else None
-                cluster_register(mt + ("Cluster",), m2c_r, sec, f"readside.json per_note_lift (M6-{S}__{arm}__s* vs M6-{S}__{ref}__s*)", f"{S} {arm} - {ref} M2 P2C")
-                cluster_register(toks + ("MTwo", "POne", "Cluster"), own.m2_cluster(pairs, "P1") if pairs else None, sec, "readside.json per_note_lift", f"{S} {arm} - {ref} M2 P1")
-                m2c = cluster_cell(m2c_r)
+                        R.add(mt + (x,), None, desc=f"{S} {ARM_HUMAN[arm]} - {ARM_HUMAN[ref]} M2 P2C {x.lower()}", na=m2_na, section=sec)
+                m2c_r = own.m2_cluster(rpairs, "P2C") if rpairs else None
+                src_m2 = f"readside.json per_note_lift (M6-{S}__{arm}__s* vs M6-{S}__{ref}__s*; {len(rpairs)} of {len(pairs)} seed pairs have a read side)"
+                if m2_na:
+                    for sub in (("PTwoC", "Cluster"), ("POne", "Cluster")):
+                        for x in ("Delta", "Mean", "Lo", "Hi", "Higher", "Lower", "N", "P", "WilcoxonP"):
+                            R.add(toks + ("MTwo",) + sub + (x,), None, na=True, desc=f"{S} {arm} - {ref} M2 {sub[0]} {x} (no read side)", section=sec)
+                    m2c = NA
+                else:
+                    cluster_register(mt + ("Cluster",), m2c_r, sec, src_m2, f"{S} {arm} - {ref} M2 P2C")
+                    cluster_register(toks + ("MTwo", "POne", "Cluster"), own.m2_cluster(rpairs, "P1") if rpairs else None, sec, src_m2, f"{S} {arm} - {ref} M2 P1")
+                    m2c = cluster_cell(m2c_r)
+                    if m2c_r is not None and len(rpairs) < len(pairs):
+                        m2c += r"\textsuperscript{\tiny(%d\,pair%s)}" % (len(rpairs), "s" if len(rpairs) != 1 else "")
                 t = dig(dt, ref, f"{S}__{arm}", f"micro_f1_vs_{ref}")
                 task = (r"\genstack{%s}{[%s, %s]}" % (fsgn(t["delta"]), fsgn(t["ci_lo"]), fsgn(t["ci_hi"]))) if t else PEND
                 n_ = f"{len(pairs)} pair" + ("s" if len(pairs) != 1 else "")
