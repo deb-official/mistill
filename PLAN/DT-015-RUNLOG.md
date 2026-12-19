@@ -22,3 +22,21 @@
   outputs are not results; their numbers are in §4. Staging was from Explorer xfer (count + bytes verified; HD-001
   and HD-S-SmolLM3-3B differ only by their *.log files, excluded).
 
+* 2026-12-19 17:40 EST. Amendment 3 committed (a8d4cdd, pushed to private) before any lock. Row-key-group placement at
+  G = 16 (AICR cpu job 2275728, tree a8d4cdd; 16 unit tests pass in the same job; output
+  `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats_a3.json`): all 155,112 events placed, missing 0; reused share
+  0.230 (events; the per-event figure before amendment 3 was 0.290); |q' − q| median 399, p90 2931.
+* 2026-12-19 17:47 EST. LOCK_E written (AICR cpu job 2275789, tree repo_a8d4cdd):
+  `/work/neu/p2026_0105_neu/mistill/artifacts/DT-015/LOCK_E.json`, 36 code files + 5 inputs, sha256 ee747120...f0.
+  E submitted on AICR RTX (strict gate first, lead's decision 4): null HD-001 0/2, 1/2 = 2275807, 2275808; null HD-002
+  0/2, 1/2 = 2275809, 2275810; rerank 2275811 (afterok); knock-in HD-001 shards 0–11/12 = 2275812–2275823 (afterok).
+  Fallback to Lambda / Explorer under the cross-hardware gate only if these have not started by 2026-12-22 12:00 EST.
+* 2026-12-19 17:42–17:46 EST. C boxes launched, all Lambda gpu_1x_h100_pcie at $3.79/hr, us-west-3:
+  dt015-c1 e539249fb0764403b8032826d6b5e35e (ATT s1; vLLM eval smoke first), dt015-c2 e0aea6ee84874b7d931ae2cf51c4fab0
+  (ATT s2), dt015-c3 e727bc2b000848a6a2a2f1f8de1fcc75 (PLA s0; hub), dt015-c4 3256826c9b69484b9b5d2f2ea2efea31 (PLA s1),
+  dt015-c5 835863af8da446cd9d9a55fef1d491fb (PLA s2), dt015-c6 d72ad2301ad9420b8421a70ebe06cede (ATT s0 chain only).
+  Each runs one sixth of the placebo pass first. Setup (uv envs from the locks, vLLM 0.29.0, torch 2.13.0+cu129, driver
+  570.148.08) done on all six by 17:55 EST; staging from Explorer xfer, verified by count + bytes per path.
+* 2026-12-19 17:52 EST. `placebo.py check` fixed for amendment 3 before LOCK_C (1174c1a): a moved row-key group repeats
+  its key exactly as often as the ranked record does, so the check now requires equal key multiplicities instead of no
+  duplicate keys. New test file `tests/test_dt015_check.py` (tests/test_dt015.py is under LOCK_E); 17 tests pass on c1.
