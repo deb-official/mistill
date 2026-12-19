@@ -1617,8 +1617,16 @@ def mech_table_main(own: Own, T: dict):
             v = [x for x in v if isnum(x)]
             ok = True
             mark = r"\seedmark{1}" if len(v) == 1 else r"\textsuperscript{\tiny(%d\,seeds)}" % len(v)
+        # seed manifest: an arm none of whose seeds had a read-side pass shows "---" in a read-side column, not pending
+        nar = (not ok and key in READSIDE_KEYS and not any(isnum(x) for x in v)
+               and all(f"{S}__{arm}__s{i}" in NO_READSIDE for i in range(len(v))))
         mu = float(np.mean(v)) if ok else None
         base = ("Own", STOK[S], ARM_TOK[arm], "SeedMean") + tok
+        if nar:
+            t = R.cell(base, None, None, na=True, desc=f"{human(S, arm)} {what} seed mean (no read-side pass)", section=sec)
+            if sd and len(v) >= 2:
+                R.add(("Own", STOK[S], ARM_TOK[arm], "SeedSd") + tok, None, na=True, desc=f"{human(S, arm)} {what} seed sd", section=sec)
+            return t
         lab = f"{human(S, arm)} {what}"
         src = f"read_m4.py / read_mech.py / read_shares.py (M6-{S}__{arm}__s*), mean over {len(v)} seeds"
         t = R.cell(base, mu, fnum(mu, d) if ok else None, stat=f"mean over {len(v)} seeds of the per-seed medians over notes",
