@@ -122,3 +122,10 @@ DeepSeek-R1-Distill-Llama-8B have a test evaluation at seed 0 only (their seed 1
 PLAN/DT-006-EVIDENCE.md Stage 1c; the paper's 7–8B task column is seed 0 for these two). Change: their §8 task contrast is the
 single seed-0 pair, so only the note-bootstrap interval exists and the seed-level and two-level cells are reported as not
 computable; the own-heads contrasts keep seeds 0 and 1. Nothing else changes.
+
+## Amendment 3 (2026-12-19, procedure; nothing was written or looked at)
+
+The third run (AICR 2274775) crashed in §7 (a seed-1 lookup for the Llama / DeepSeek task arms that amendment 2 removed)
+before writing R2_RESULT.json, so no result exists. Fixes: §7 skips seeds without a test evaluation and maps any stored
+`/artifacts/` target path (box or Explorer) onto the same tree under the artifacts root; an empty bootstrap input returns
+NaN and logs its caller instead of a silent numpy warning. No reading changes.

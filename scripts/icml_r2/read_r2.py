@@ -91,6 +91,10 @@ def tci(x):
 
 def boot1(v, rng):
     v = np.asarray(v, float)
+    if len(v) == 0:                       # recorded, not silent: the caller's stack goes to the log
+        import traceback
+        print("boot1: empty input at\n" + "".join(traceback.format_stack(limit=4)), file=sys.stderr)
+        return float("nan"), float("nan"), float("nan")
     idx = rng.integers(0, len(v), (B, len(v)))
     bs = v[idx].mean(1)
     return float(v.mean()), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))
@@ -545,11 +549,13 @@ def main():
         paths = set()
         for S, arm, ref, seeds, _, _ in H + EIGHT:
             for s in seeds:
-                r = evals[(S, arm)][s]
+                r = evals.get((S, arm), {}).get(s)
+                if r is None:
+                    continue                    # amendment 2: no test evaluation for this seed
                 cfg = run_config(A, json.loads((Path(r["dir"]) / "metrics.json").read_text()).get("model", ""))
                 if cfg and cfg.get("mech_targets"):
                     p = cfg["mech_targets"]
-                    if p.startswith("/home/ubuntu/mistill/artifacts/"):
+                    if "/artifacts/" in p and not Path(p).exists():   # a box or Explorer path: the same tree under A
                         p = str(A / p.split("/artifacts/", 1)[1])
                     paths.add(p)
         R["s7_collision"] = s7_collision(sorted(paths))
