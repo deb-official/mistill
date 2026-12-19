@@ -47,3 +47,11 @@ utilisation mostly 0 %, ≈ 5–7 cores per process), so the 36 cells run as 24 
   ≈ 310 s/step. 124 steps per cell: seeds 0–1 finish ≈ 02:30 UTC (SmolLM3-3B) and ≈ 05:40 UTC (Qwen3-4B) on 2026-12-17; seed 2
   starts as SmolLM3-3B workers free and finishes ≈ 08:30–12:00 UTC 2026-12-17. Projected box time ≈ 19 h from launch
   (≈ $1,150–1,250 at $61.52/h), plus the last pull-back.
+
+## Read (2026-12-19, AICR cpu job 2262063)
+- Reader `scripts/dt012/read_t.py` @ b1a860f (committed before the read); read lock `$A/DT-012/T_READ_LOCK.json` sha256 72f7a283… (8 code,
+  46,053 inputs); output `$A/DT-012/T_RESULT.{json,md}` (env dt005_cpu). Evaluations: AICR primary, Lambda replicate (mistill 069c8bf).
+- Preconditions met on both students (MISTILL − CoT-KD, P2C k40, note-clustered): SmolLM3-3B +0.283 [0.245, 0.322]; Qwen3-4B +0.032 [0.019, 0.044].
+- Readings (§3): SmolLM3-3B — T-even, T-const, T-shuffle, T-equal supported; T-attn NOT NEEDED (above MISTILL on all 9 pairs,
+  +0.060 [0.027, 0.093]); RandHeads-L partial. Qwen3-4B — T-even, T-const, T-attn, T-equal, RandHeads-L supported; T-shuffle NOT
+  NEEDED (level with MISTILL, +0.002 [−0.009, 0.013], none of 9 pairs below).
