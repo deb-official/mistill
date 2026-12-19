@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+r"""The paper's numbers for the ICML 2027 version's new results: DT-011-USE (what the student's decision heads are good for:
+evidence localization on MDACE and CodiEsp, error flagging), DT-012 Part T (targets that need no characterization), DT-012 Parts
+P / S / I (fp32 SmolLM3-3B, the bf16 CoT-KD seeds on SmolLM3-3B, interaction-only MISTILL) and DT-013 (circuit distillation, MCD, as
+a baseline). Called by paper_numbers.main() after paper_numbers_dt009; never run on its own.
+
+No statistic is computed here. Every number is a field of a stored, locked reader output:
+  DT-011/USE_RESULT_A_mdace.json, USE_RESULT_A_test250.json, USE_RESULT_B.json      scripts/dt011/use_read.py (read lock c0ca0298)
+  DT-011/USE_RESULT_AMEND.json      scripts/dt011/use_read_amend.py   (amendments 1 and 3: uniform attention s0, Feature-KD s0-s2)
+  DT-011/USE_RESULT_AMEND4.json     scripts/dt011/use_read_amend4.py  (amendment 4: each arm at its selected lambda)
+  DT-011/USE_RESULT_AMEND5.json     scripts/dt011/use_read_amend5.py  (amendment 5: MISTILL - RandHeads at equal lambda)
+  DT-012/T_RESULT.json              scripts/dt012/read_t.py           (Part T, option C; read lock DT-012/T_READ_LOCK.json)
+  DT-012/PSI_RESULT.json            the Part P / S / I reader         (absent -> every P/S/I macro is pending)
+  DT-013/RESULT.json                scripts/dt013/read_dt013.py       (read lock DT-013/READ_LOCK.json)
+
+Macro families (all \NIc...):
+  \NIcUseA<cell><field>   Part A on MDACE (A) / CodiEsp test250 (Cx); \NIcUseB...  Part B; \NIcUseAm<1|4|5>...  the amendments.
+    Fields: Mean, Lo, Hi (95% interval), Med, Pos / Neg / Zero (inputs with a positive / negative / zero difference), SignP, N.
+    The use_read.py cell 'rand_fp32_matched' is, by amendment 4's correction, bf16 MISTILL (lambda 0.1) - bf16 RandHeads (lambda 0.3):
+    its macros are \NIcUseARhPtThree... (never 'fp32').
+  \NIcT<Smol|Qwen><variant><field>   Part T; variants TEven, TConst, TShuffle, TAttn, TEqual, RandHeadsL; Pre... the precondition.
+    Fields: SharePooled, ShareSZero/One/Two, VsCot{Mean,Lo,Hi}, VsMis{Mean,Lo,Hi,Higher,Lower}, PairsBelow / PairsAbove (of the nine
+    variant-seed x MISTILL-seed pairs), Reading (supported / not needed / partial), KEightVsMis..., PTwoVsMis..., VsRh..., VsBase...,
+    TaskVsMis..., TaskVsCot..., ValidMin / ValidMax (valid-answer rate over the three seeds, in %).
+  \NIcMcd<arm><field>     DT-013; arms ArmOneA (CoT-KD + MCD - CoT-KD), ArmOneB (MISTILL - CoT-KD + MCD), LenMatched..., ArmTwo...,
+    ArmThree... (MISTILL + MCD - MISTILL), ArmThreeVsMcd...; task rows Task...; guards.
+  \NIcPsi<P|S|I>...       DT-012 Parts P / S / I.
+Tables: tab_partt.tex (Table tab:app-partt), tab_mcd.tex (Table tab:app-mcd).
+
+Checks (the run fails rather than print numbers beside a sentence they contradict):
+  - every reading is re-derived here from the stored fields by the plan's rule and must equal the reader's stored label AND the label
+    the paper's prose was written for (EXPECT_* below): Part T per PLAN/DT-012-T.md §3 (supported = share <= 0.30 on all three seeds and
+    below on all nine pairs; not needed = pooled share >= 0.80 and below on none; partial otherwise); DT-013 per PLAN/DT-013-MCD.md §5;
+    DT-011 per PLAN/DT-011-USE.md (primary detected = interval above 0; meaningful as use_read.py sets it);
+  - every Part T contrast is on 150 notes; every DT-011 Part A cell on the input count of its batch;
+  - DT-013's guards (mcd_none = 0 in every MCD run; stage-1 losses fall) all OK.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+N_T = 150
+STOK = {"SmolLM3-3B": "Smol", "Qwen3-4B": "Qwen"}
+VTOK = {"T-even": "TEven", "T-const": "TConst", "T-shuffle": "TShuffle", "T-attn": "TAttn", "T-equal": "TEqual",
+        "RandHeads-L": "RandHeadsL"}
+VTEX = {"T-even": "T-even (even region mass)", "T-const": "T-const (constant interaction)", "T-shuffle": "T-shuffle (targets shuffled)",
+        "T-attn": "T-attn (heads chosen by attention)", "T-equal": "T-equal (equal head weights)",
+        "RandHeads-L": r"\randheads{}, layer-matched"}
+# The readings the paper's prose states (PLAN/DT-012-T.md §3 applied by read_t.py, read 2026-12-18; checked, never assumed)
+EXPECT_T = {"SmolLM3-3B": {"T-even": "supported", "T-const": "supported", "T-shuffle": "supported", "T-attn": "not needed",
+                           "T-equal": "supported", "RandHeads-L": "partial"},
+            "Qwen3-4B": {"T-even": "supported", "T-const": "supported", "T-shuffle": "not needed", "T-attn": "supported",
+                         "T-equal": "supported", "RandHeads-L": "supported"}}
+SHARE_SUP, SHARE_NN = 0.30, 0.80          # PLAN/DT-012-T.md §3
+NONINF = -0.02                            # PLAN/DT-013-MCD.md §5 (the MuSiQue-Ans margin)
+EXPECT_MCD = dict(mcd_installs=False, mistill_ahead=True, arm1_task_noninf=True, arm2_detected=False, arm3_adds=False,
+                  arm3_does_not_interfere=False)
+SEED_TOK = ("SZero", "SOne", "STwo")
+
+
+def run(pn, A: Path, out: Path, T: dict, F: dict):
+    R, LOG = pn.R, pn.LOG
+    fnum, fsgn, fp, fint, jload = pn.fnum, pn.fsgn, pn.fp, pn.fint, pn.jload
+
+    def fail(msg):
+        raise RuntimeError("ICML numbers: " + msg)
+
+    def load(rel):
+        p = A / rel
+        j = jload(p)
+        if j is None:
+            fail(f"{p} absent or unreadable")
+        return j
+
+    def interval(toks, d, sec, src, stat, signed=True, dec=3):
+        """Mean, Lo, Hi of a stored {mean|delta|contrast, ci95} record."""
+        v = d.get("mean", d.get("delta", d.get("contrast")))
+        lo, hi = d["ci95"]
+        f = fsgn if signed else fnum
+        R.add(toks + ("Mean",), v, f(v, dec), stat=stat, src=src, section=sec)
+        R.add(toks + ("Lo",), lo, f(lo, dec), stat=stat + " (95% lower)", src=src, section=sec)
+        R.add(toks + ("Hi",), hi, f(hi, dec), stat=stat + " (95% upper)", src=src, section=sec)
+        return v, lo, hi
+
+    def ci_txt(v, lo, hi, dec=3):
+        return f"{fsgn(v, dec)} [{fsgn(lo, dec)}, {fsgn(hi, dec)}]"
+
+    # ================================================================ DT-011-USE
+    sec = ("ICML: DT-011-USE -- what the student's decision heads are good for (Part A evidence localization on MDACE and CodiEsp; "
+           "Part B error flagging; amendments 1, 3, 4, 5); artifacts/DT-011/USE_RESULT*.json")
+    a = load("DT-011/USE_RESULT_A_mdace.json")
+    cx = load("DT-011/USE_RESULT_A_test250.json")
+    b = load("DT-011/USE_RESULT_B.json")
+    am1 = load("DT-011/USE_RESULT_AMEND.json")
+    am4 = load("DT-011/USE_RESULT_AMEND4.json")
+    am5 = load("DT-011/USE_RESULT_AMEND5.json")
+
+    def use_cell(toks, d, src, n_expect, what):
+        if d.get("n_inputs") != n_expect:
+            fail(f"{what}: {d.get('n_inputs')} inputs, expected {n_expect}")
+        interval(toks, d, sec, src, what + ", mean over inputs, input bootstrap")
+        if "median" in d:
+            R.add(toks + ("Med",), d["median"], fsgn(d["median"]), stat=what + ", median", src=src, section=sec)
+        if "sign" in d:
+            s = d["sign"]
+            for k, t in (("pos", "Pos"), ("neg", "Neg"), ("zero", "Zero")):
+                R.add(toks + (t,), s[k], fint(s[k]), stat=what + f", inputs with a {k} difference", src=src, section=sec)
+            R.add(toks + ("SignP",), s["p_two_sided"], fp(s["p_two_sided"]), stat=what + ", two-sided sign test", src=src, section=sec)
+        R.add(toks + ("N",), d["n_inputs"], fint(d["n_inputs"]), stat=what + ", inputs", src=src, section=sec)
+
+    for tag, j, src in (("A", a, "DT-011/USE_RESULT_A_mdace.json"), ("Cx", cx, "DT-011/USE_RESULT_A_test250.json")):
+        n = j["primary"]["n_inputs"]
+        v = j["validity"]
+        if not v["met"]:
+            fail(f"Part A {tag}: validity not met")
+        for k, t in (("teacher_MAP", "TeacherMAP"), ("random_expected_AP", "RandExpAP")):
+            R.add(("IcUse", tag, t), v[k]["mean"], fnum(v[k]["mean"]), stat=f"{k} mean over inputs", src=src, section=sec)
+        use_cell(("IcUse", tag, "TeacherMinusRand"), v["teacher_minus_random"], src, n, "teacher MAP - random-expected AP")
+        p = j["primary"]
+        use_cell(("IcUse", tag, "Prim"), p, src, n, p["cell"])
+        det = p["ci95"][0] > 0
+        if det != p["detected"]:
+            fail(f"Part A {tag}: detected flag disagrees with the interval")
+        for s, t in zip(("0", "1", "2"), SEED_TOK):
+            m = p["per_seed_pair_median"][s]
+            R.add(("IcUse", tag, "Prim", t, "Med"), m, fsgn(m), stat=f"seed pair {s} median", src=src, section=sec)
+        R.add(("IcUse", tag, "Prim", "Wilcoxon"), p["wilcoxon_p"], fp(p["wilcoxon_p"]), stat="Wilcoxon p", src=src, section=sec)
+        c = j["competitiveness"]
+        R.add(("IcUse", tag, "MistillMAP"), c["bf16_mistill_MAP"], fnum(c["bf16_mistill_MAP"]), stat="bf16 MISTILL MAP (3 seeds)", src=src, section=sec)
+        R.add(("IcUse", tag, "BmMAP"), c["bm25_MAP"], fnum(c["bm25_MAP"]), stat="BM25 MAP", src=src, section=sec)
+        if c["not_competitive"]:
+            fail(f"Part A {tag}: not competitive with BM25")
+    # the expected readings
+    if not (a["primary"]["detected"] and a["primary"]["meaningful"]):
+        fail("Part A MDACE: the primary is no longer detected-and-meaningful")
+    if not (cx["primary"]["detected"] and not cx["primary"]["meaningful"]):
+        fail("Part A CodiEsp: expected detected, not meaningful")
+    src = "DT-011/USE_RESULT_A_mdace.json"
+    use_cell(("IcUse", "A", "RhBf"), a["primary"]["randheads_bf16"], src, 264,
+             "bf16 MISTILL (3 seeds) - bf16 RandHeads (4 runs, lambda 0.1) | own | window | MAP")
+    SECA = {"bf16|own|window|R@3": "RThree", "bf16|own|P1|AP": "POne", "bf16|own|P2C|AP": "PTwoC", "bf16|sup|window|AP": "Sup",
+            "bf16|random|window|AP": "Random", "bf16|own_cx|window|AP": "OwnCx",
+            "fp32|own|window|AP": "FpWin", "fp32|own|window|R@3": "FpRThree", "fp32|own|P1|AP": "FpPOne", "fp32|own|P2C|AP": "FpPTwoC",
+            "rand_fp32_matched|own|window|AP": "RhPtThreeWin", "rand_fp32_matched|own|window|R@3": "RhPtThreeRThree",
+            "rand_fp32_matched|own|P1|AP": "RhPtThreePOne", "rand_fp32_matched|own|P2C|AP": "RhPtThreePTwoC"}
+    for k, t in SECA.items():
+        d = a["secondary"][k]
+        what = k.replace("rand_fp32_matched", "bf16 MISTILL l0.1 - bf16 RandHeads l0.3 (amendment 4: not fp32)")
+        use_cell(("IcUse", "A", t), d, src, d["n_inputs"], what + " (MDACE)")
+    L = a["levels"]
+    for run_, t in (("Qwen3-4B__mech__s0", "MisSZero"), ("Qwen3-4B__vanilla_bf16__s0", "CotSZero"), ("base-Qwen3-4B", "Base")):
+        g = L[run_]
+        R.add(("IcUse", "A", "Lvl", t, "Own"), g["own"]["mean"], fnum(g["own"]["mean"]), stat=f"{run_} own-heads window MAP", src=src, section=sec)
+        R.add(("IcUse", "A", "Lvl", t, "Grad"), g["grad_x_input_first_P1"]["mean"], fnum(g["grad_x_input_first_P1"]["mean"]),
+              stat=f"{run_} gradient x input MAP", src=src, section=sec)
+        use_cell(("IcUse", "A", "Lvl", t, "OwnMinusGrad"), g["own_minus_grad"], src, 264, f"{run_} own heads - gradient x input")
+    R.add(("IcUse", "A", "Lvl", "Teacher"), L["teacher"]["teacher"]["mean"], fnum(L["teacher"]["teacher"]["mean"]),
+          stat="teacher's decision heads, window MAP", src=src, section=sec)
+    # Part B
+    src = "DT-011/USE_RESULT_B.json"
+    p = b["primary"]
+    if p["detected"] or p["meaningful"]:
+        fail("Part B: the primary is no longer 'not detected'")
+    if (p["ci95"][0] > 0) != p["detected"]:
+        fail("Part B: detected flag disagrees with the interval")
+    interval(("IcUse", "B", "Prim"), p, sec, src, p["cell"] + ", note bootstrap")
+    R.add(("IcUse", "B", "Prim", "DeltaMis"), p["delta_mistill"], fsgn(p["delta_mistill"]), stat="AUC gain of the head features for MISTILL",
+          src=src, section=sec)
+    R.add(("IcUse", "B", "Prim", "N"), p["n_notes"], fint(p["n_notes"]), stat="notes", src=src, section=sec)
+    interval(("IcUse", "B", "Fp"), b["secondary_fp32"], sec, src, "fp32 MISTILL (l0.01) - fp32 CoT-KD, Part B")
+    # amendments 1 / 3 (descriptive)
+    src = "DT-011/USE_RESULT_AMEND.json"
+    EX1 = {("A_mdace", "uniform_attention_s0"): "above", ("A_mdace", "feature_kd_3seed_avg"): "above",
+           ("B", "uniform_attention_s0"): "not distinguished", ("B", "feature_kd_3seed_avg"): "not distinguished"}
+    for (part, arm), lab in EX1.items():
+        d = am1[part][arm]
+        if d["label"] != lab:
+            fail(f"amendment 1/3 {part} {arm}: label {d['label']!r}, expected {lab!r}")
+        t = ("IcUse", "AmOne", "A" if part == "A_mdace" else "B", "Uniform" if arm.startswith("uniform") else "FeatKD")
+        if part == "A_mdace":
+            use_cell(t, d, src, 264, d["cell"] + f" ({arm})")
+        else:
+            interval(t, d, sec, src, d["cell"] + f" ({arm})")
+    # amendment 4 (each arm at its own selected lambda)
+    src = "DT-011/USE_RESULT_AMEND4.json"
+    EX4 = {"sel_matched|own|window|AP": ("Win", "below"), "sel_matched|own|window|R@3": ("RThree", "not distinguished"),
+           "sel_matched|own|P1|AP": ("POne", "below"), "sel_matched|own|P2C|AP": ("PTwoC", "not distinguished"),
+           "sel_matched|sup|window|AP": ("Sup", "below"), "sel_matched|random|window|AP": ("Random", "below"),
+           "sel_mistill_minus_cotkd_bf16|own|window|AP": ("MisVsCot", "above")}
+    for k, (t, lab) in EX4.items():
+        d = am4["A_mdace"][k]
+        if d["label"] != lab:
+            fail(f"amendment 4 {k}: label {d['label']!r}, expected {lab!r}")
+        use_cell(("IcUse", "AmFour", t), d, src, d["n_inputs"], "MISTILL l0.03 - RandHeads l0.3 (selected lambdas) " + k)
+    d = am4["B"]["sel_matched"]
+    if d["label"] != "not distinguished":
+        fail("amendment 4 Part B: label changed")
+    interval(("IcUse", "AmFour", "B"), d, sec, src, d["cell"])
+    # amendment 5 (equal lambda)
+    src = "DT-011/USE_RESULT_AMEND5.json"
+    LTOK = {"eq_l0.1": "LPtOne", "eq_l0.3": "LPtThree", "eq_l0.03": "LPtZeroThree", "eq_l0.03_mis3": "LPtZeroThreeMisThree"}
+    MTOK = {"own|window|AP": "Win", "own|window|R@3": "RThree", "own|P1|AP": "POne", "own|P2C|AP": "PTwoC"}
+    labs = []
+    for k, d in am5["A_mdace"].items():
+        l_, m_ = k.split("|", 1)
+        use_cell(("IcUse", "AmFive", LTOK[l_], MTOK[m_]), d, src, d["n_inputs"], f"MISTILL - RandHeads at equal lambda {k}")
+        labs.append((k, d["label"]))
+    if any(l_ == "below" for _, l_ in labs):
+        fail("amendment 5: a 'below' cell appeared")
+    lt = [l_ for k, l_ in labs if not k.startswith("eq_l0.03_mis3")]
+    R.add(("IcUse", "AmFive", "CellsAbove"), sum(l_ == "above" for l_ in lt), str(sum(l_ == "above" for l_ in lt)),
+          stat="seed-matched equal-lambda cells labelled above (3 lambdas x 4 metrics)", src=src, section=sec)
+    R.add(("IcUse", "AmFive", "Cells"), len(lt), str(len(lt)), stat="seed-matched equal-lambda cells", src=src, section=sec)
+    R.add(("IcUse", "AmFive", "CellsAboveAll"), sum(l_ == "above" for _, l_ in labs), str(sum(l_ == "above" for _, l_ in labs)),
+          stat="all equal-lambda cells labelled above, incl. MISTILL three seeds vs RandHeads s0 at lambda 0.03", src=src, section=sec)
+    R.add(("IcUse", "AmFive", "CellsAll"), len(labs), str(len(labs)), stat="all equal-lambda cells", src=src, section=sec)
+    R.add(("IcUse", "AmFive", "CellsBelow"), sum(l_ == "below" for l_ in lt), str(sum(l_ == "below" for l_ in lt)),
+          stat="cells labelled below", src=src, section=sec)
+    nuse = sum(1 for k in R.items if k.startswith("IcUse."))
+
+    # ================================================================ DT-012 Part T
+    sec = ("ICML: DT-012 Part T -- targets that need no characterization (both students, bf16, lambda 0.1, three seeds); "
+           "artifacts/DT-012/T_RESULT.json (scripts/dt012/read_t.py)")
+    src = "DT-012/T_RESULT.json"
+    tj = load("DT-012/T_RESULT.json")
+    rows = []
+    for S in ("SmolLM3-3B", "Qwen3-4B"):
+        st = STOK[S]
+        J = tj["students"][S]
+        pre = J["precondition"]
+        if not pre["met"] or pre["ci95"][0] <= 0 or pre["n"] != N_T:
+            fail(f"Part T {S}: precondition not met / wrong n")
+        interval(("IcT", st, "Pre"), pre, sec, src, "MISTILL - CoT-KD, P2C k40, note-clustered")
+        for s, t in zip(pre["per_seed"], SEED_TOK):
+            R.add(("IcT", st, "Pre", t), s["mean_delta"], fsgn(s["mean_delta"]), stat="seed pair mean", src=src, section=sec)
+        interval(("IcT", st, "TaskMisVsCot"), J["task_f1_mistill_minus_cotkd"], sec, src, "micro-F1 MISTILL - CoT-KD, paired bootstrap")
+        rows.append(("panel", r"\emph{%s}: \mistill{} $-$ \vanillakd{} %s" % (
+            r"\smol" if S == "SmolLM3-3B" else r"\qwenfour", ci_txt(pre["mean"], *pre["ci95"])), 5))
+        for V, d in J["variants"].items():
+            vt = VTOK[V]
+            pre_t = ("IcT", st, vt)
+            sh = d["share_per_seed"]
+            pairs = d["variant_minus_mistill"]["all_9_pairs"]
+            if len(pairs) != 9 or any(p_["notes"] != N_T for p_ in pairs):
+                fail(f"Part T {S} {V}: expected nine pairs on {N_T} notes")
+            nb, na = sum(p_["below"] for p_ in pairs), sum(p_["above"] for p_ in pairs)
+            below_every, below_any = nb == 9, nb > 0
+            if (below_every, below_any) != (d["below_every_mistill_seed"], d["below_any_mistill_seed"]):
+                fail(f"Part T {S} {V}: pair counts disagree with the stored flags")
+            if all(x is not None and x <= SHARE_SUP for x in sh) and below_every:
+                lab = "supported"
+            elif d["share_pooled"] is not None and d["share_pooled"] >= SHARE_NN and not below_any:
+                lab = "not needed"
+            else:
+                lab = "partial"
+            if not (lab == d["reading"] == EXPECT_T[S][V]):
+                fail(f"Part T {S} {V}: re-derived {lab!r}, stored {d['reading']!r}, prose expects {EXPECT_T[S][V]!r}")
+            R.add(pre_t + ("SharePooled",), d["share_pooled"], fnum(d["share_pooled"], 2), stat="pooled share of MISTILL's gain", src=src, section=sec)
+            for x, t in zip(sh, SEED_TOK):
+                R.add(pre_t + ("Share", t), x, fnum(x, 2), stat="seed share", src=src, section=sec)
+            R.add(pre_t + ("ShareMin",), min(sh), fnum(min(sh), 2), stat="smallest seed share", src=src, section=sec)
+            R.add(pre_t + ("ShareMax",), max(sh), fnum(max(sh), 2), stat="largest seed share", src=src, section=sec)
+            interval(pre_t + ("VsCot",), d["variant_minus_cotkd"]["clustered"], sec, src, "variant - CoT-KD, P2C k40, note-clustered")
+            vm = d["variant_minus_mistill"]["clustered"]
+            interval(pre_t + ("VsMis",), vm, sec, src, "variant - MISTILL, P2C k40, note-clustered")
+            R.add(pre_t + ("VsMis", "Higher"), vm["higher"], fint(vm["higher"]), stat="notes higher than MISTILL", src=src, section=sec)
+            R.add(pre_t + ("VsMis", "Lower"), vm["lower"], fint(vm["lower"]), stat="notes lower than MISTILL", src=src, section=sec)
+            R.add(pre_t + ("VsMis", "SignP"), vm["sign_p"], fp(vm["sign_p"]), stat="sign test", src=src, section=sec)
+            R.add(pre_t + ("PairsBelow",), nb, str(nb), stat="of 9 variant-seed x MISTILL-seed pairs, below", src=src, section=sec)
+            R.add(pre_t + ("PairsAbove",), na, str(na), stat="of 9 pairs, above", src=src, section=sec)
+            R.add(pre_t + ("Reading",), lab, lab, stat="PLAN/DT-012-T.md §3 reading", src=src, section=sec)
+            bs = d["beside"]
+            for k, t in (("k8_variant_minus_mistill", "KEightVsMis"), ("k8_variant_minus_cotkd", "KEightVsCot"),
+                         ("P2_k40_variant_minus_mistill", "PTwoVsMis"), ("P2_k40_variant_minus_cotkd", "PTwoVsCot"),
+                         ("vs_untrained", "VsBase"), ("task_f1_variant_minus_mistill", "TaskVsMis"),
+                         ("task_f1_variant_minus_cotkd", "TaskVsCot")):
+                interval(pre_t + (t,), bs[k], sec, src, k + " (beside; decides nothing)")
+            interval(pre_t + ("VsRh",), bs["vs_randheads_l0.1"]["clustered"], sec, src, "variant - RandHeads (lambda 0.1), P2C k40 (beside)")
+            va = list(bs["valid_answer_rate"].values())
+            R.add(pre_t + ("ValidMin",), min(va), pn.fpct(min(va)), stat="lowest valid-answer rate over seeds", src=src, section=sec)
+            R.add(pre_t + ("ValidMax",), max(va), pn.fpct(max(va)), stat="highest valid-answer rate over seeds", src=src, section=sec)
+            shtxt = f"{fnum(d['share_pooled'], 2)} ({fnum(min(sh), 2)} to {fnum(max(sh), 2)})"
+            rows.append([VTEX[V], shtxt, ci_txt(vm["mean"], *vm["ci95"]), f"{nb} / {na}", lab])
+        rows.append("mid")
+    T["tab_partt.tex"] = pn.tabular(
+        "@{}l c c c l@{}",
+        [r" & share of \mistill's gain & $-$ \mistill{} & pairs & \\",
+         r"Target & pooled (seed range) & \Ptwoc{} $k{=}40$ [95\%] & below / above & reading \\"],
+        pn.strip_trailing_mid(rows), pre=r"\setlength{\tabcolsep}{4pt}", wrap=True,
+        note="DT-012 Part T (scripts/dt012/read_t.py; PLAN/DT-012-T.md §3). Share = mean(variant - CoT-KD) / mean(MISTILL - CoT-KD), own-heads\n"
+             "P2C recovery at k = 40; pooled = ratio of the note-clustered means. '- MISTILL' = note-clustered contrast over the three seed pairs.\n"
+             "Pairs: of the nine variant-seed x MISTILL-seed pairs, how many are below / above (sign test p < 0.05, more notes lower / higher).")
+    nT = sum(1 for k in R.items if k.startswith("IcT."))
+
+    # ================================================================ DT-013
+    sec = ("ICML: DT-013 -- circuit distillation (MCD) as a baseline on Qwen3-4B (official code); artifacts/DT-013/RESULT.json "
+           "(scripts/dt013/read_dt013.py)")
+    src = "DT-013/RESULT.json"
+    mj = load("DT-013/RESULT.json")
+    a1, a2, a3, g = mj["arm1"], mj["arm2"], mj["arm3"], mj["guards"]
+    got = dict(mcd_installs=a1["mcd_installs"], mistill_ahead=a1["mistill_ahead"],
+               arm1_task_noninf=a1["task_cotkd_mcd_minus_cotkd"]["non_inferior_at_-0.02"], arm2_detected=a2["detected"],
+               arm3_adds=a3["adds_to_mistill"], arm3_does_not_interfere=a3["does_not_interfere"])
+    rederived = dict(mcd_installs=a1["a_cotkd_mcd_minus_cotkd"]["ci95"][0] > 0,
+                     mistill_ahead=a1["b_mistill_minus_cotkd_mcd"]["ci95"][0] > 0,
+                     arm1_task_noninf=a1["task_cotkd_mcd_minus_cotkd"]["ci95"][0] > NONINF,
+                     arm2_detected=a2["events_minus_cotkd"]["ci95"][0] > 0,
+                     arm3_adds=a3["mech_mcd_minus_mistill"]["ci95"][0] > 0,
+                     arm3_does_not_interfere=a3["mech_mcd_minus_mistill"]["mean"] >= NONINF)
+    for k in EXPECT_MCD:
+        if not (got[k] == rederived[k] == EXPECT_MCD[k]):
+            fail(f"DT-013 {k}: stored {got[k]}, re-derived {rederived[k]}, prose expects {EXPECT_MCD[k]}")
+    if not g["all_ok"] or not all(v["ok"] for v in g["mcd_none"].values()) or not all(v["ok"] for v in g["stage1"].values()):
+        fail("DT-013: a guard failed")
+    ARMS = (("ArmOneA", a1["a_cotkd_mcd_minus_cotkd"], r"\vanillakd{} + MCD $-$ \vanillakd", "3"),
+            ("ArmOneB", a1["b_mistill_minus_cotkd_mcd"], r"\mistill{} $-$ (\vanillakd{} + MCD)", "3"),
+            ("LenMatched", a1["lenmatched_sensitivity"]["lenmatched_minus_cotkd"], r"\vanillakd{} + MCD, length-matched $-$ \vanillakd", "1"),
+            ("MisVsLenMatched", a1["lenmatched_sensitivity"]["mistill_minus_lenmatched"], r"\mistill{} $-$ length-matched MCD", "1"),
+            ("ArmTwo", a2["events_minus_cotkd"], r"MCD at our events $-$ \vanillakd", "1"),
+            ("ArmThree", a3["mech_mcd_minus_mistill"], r"\mistill{} + MCD $-$ \mistill", "1"),
+            ("ArmThreeVsMcd", a3["mech_mcd_minus_cotkd_mcd"], r"\mistill{} + MCD $-$ (\vanillakd{} + MCD)", "1"))
+    TASKS = {"ArmOneA": a1["task_cotkd_mcd_minus_cotkd"], "LenMatched": a1["lenmatched_sensitivity"]["task_lenmatched_minus_cotkd"],
+             "ArmTwo": a2["task_events_minus_cotkd"], "ArmThree": a3["task_mech_mcd_minus_mistill"]}
+    mrows = []
+    for t, d, tex, nseed in ARMS:
+        if d["n"] != N_T:
+            fail(f"DT-013 {t}: {d['n']} notes")
+        v, lo, hi = interval(("IcMcd", t), d, sec, src, tex.replace("\\", "") + ", P2C k40, note-clustered")
+        for i, p_ in enumerate(d["per_pair"]):
+            R.add(("IcMcd", t, SEED_TOK[i]), p_["mean_delta"], fsgn(p_["mean_delta"]), stat=f"pair {p_['a']} - {p_['b']}", src=src, section=sec)
+        R.add(("IcMcd", t, "PairsPositive"), sum(p_["mean_delta"] > 0 for p_ in d["per_pair"]),
+              str(sum(p_["mean_delta"] > 0 for p_ in d["per_pair"])), stat="seed pairs with a positive mean", src=src, section=sec)
+        if t in TASKS:
+            tv, tlo, thi = interval(("IcMcd", t, "Task"), TASKS[t], sec, src, "micro-F1, paired bootstrap")
+            task = ci_txt(tv, tlo, thi)
+        else:
+            task = "---"
+        mrows.append([tex, nseed, ci_txt(v, lo, hi), task])
+    for k, t in (("k8_a", "ArmOneAKEight"), ("k8_b", "ArmOneBKEight"), ("P2_k40_a", "ArmOneAPTwo"), ("P2_k40_b", "ArmOneBPTwo")):
+        interval(("IcMcd", t), a1["secondary"][k], sec, src, k + " (secondary)")
+    va = a1["valid_answer_rate"]
+    for arm, t in (("cotkd_mcd", "Mcd"), ("vanilla_bf16", "Cot")):
+        xs = [v for k, v in va.items() if k.startswith(arm + "__")]
+        R.add(("IcMcd", "Valid", t, "Min"), min(xs), pn.fpct(min(xs)), stat="lowest valid-answer rate", src=src, section=sec)
+        R.add(("IcMcd", "Valid", t, "Max"), max(xs), pn.fpct(max(xs)), stat="highest valid-answer rate", src=src, section=sec)
+    T["tab_mcd.tex"] = pn.tabular(
+        "@{}l c c c@{}",
+        [r" & seed & own-heads \Ptwoc{} $k{=}40$ & \microf{} \\", r"Contrast (\qwenfour, bf16) & pairs & [95\%] & [95\%] \\"],
+        mrows, pre=r"\setlength{\tabcolsep}{4pt}", wrap=True,
+        note="DT-013 (scripts/dt013/read_dt013.py; PLAN/DT-013-MCD.md §5): MCD from its official code, alpha 1e5, bf16, MISTILL at lambda 0.1.\n"
+             "P2C: note-clustered mean over the seed pairs, 10,000-draw note bootstrap. micro-F1: per-note paired bootstrap (1,000 draws).")
+    nM = sum(1 for k in R.items if k.startswith("IcMcd."))
+
+    # ================================================================ DT-012 Parts P / S / I
+    sec = ("ICML: DT-012 Parts P / S / I -- fp32 SmolLM3-3B, the bf16 CoT-KD seeds on SmolLM3-3B, interaction-only MISTILL; "
+           "artifacts/DT-012/PSI_RESULT.json")
+    psi = jload(A / "DT-012/PSI_RESULT.json")
+    PSI_FIELDS = [("P", "Prim"), ("P", "Task"), ("S", "KForty"), ("S", "KEight"),
+                  ("I", "SmolVsCot"), ("I", "SmolVsMis"), ("I", "SmolTaskVsMis"),
+                  ("I", "QwenVsCot"), ("I", "QwenVsMis"), ("I", "QwenTaskVsMis")]
+    if psi is None:
+        for part, f in PSI_FIELDS:
+            for x in ("Mean", "Lo", "Hi"):
+                R.add(("IcPsi", part, f, x), None, desc=f"DT-012 Part {part} {f} {x}", section=sec)
+        LOG("ICML: DT-012/PSI_RESULT.json absent -> P / S / I macros pending")
+    else:
+        run_psi(pn, psi, sec, interval, fail)
+    LOG(f"ICML: {nuse} DT-011-USE, {nT} Part T, {nM} DT-013 numbers; tables tab_partt.tex, tab_mcd.tex")
+
+
+def run_psi(pn, psi, sec, interval, fail):
+    """Filled in once the Part P / S / I reader's output schema is fixed (it is written by a separate reader)."""
+    fail("PSI_RESULT.json present: map its fields in paper_numbers_icml.run_psi before regenerating")

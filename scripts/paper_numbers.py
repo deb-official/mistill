@@ -69,6 +69,8 @@ The discussion revision adds paper_numbers_dt005.py (\NXT..., the cross-task scr
 (\NZs..., the zero-shot transfer) and paper_numbers_dt007.py (\NEa / \NEb / \NEd / \NEs / \NEm..., the evidence attention reads and
 the deletion test) and paper_numbers_dt009.py (\NTp..., the later controls on SmolLM3-3B: DT-008 RandBoth, DT-009 the teacher's pools
 replaced, DT-010 the positive control; tab_teacherpool); each lists its macro families, checks and tables in its header.
+The ICML version adds paper_numbers_icml.py (\NIc..., DT-011-USE, DT-012 Parts T / P / S / I, DT-013 MCD; tab_partt, tab_mcd), which
+reads only the stored outputs of the locked readers.
 """
 from __future__ import annotations
 
@@ -98,6 +100,7 @@ import paper_numbers_dt005 as PD  # noqa: E402  (the discussion revision's cross
 import paper_numbers_dt006 as PZ  # noqa: E402  (DT-006: the zero-shot transfer of the installed mechanism, positive reads only)
 import paper_numbers_dt007 as PE  # noqa: E402  (DT-007: evidence attention on the students' own decision heads, and the deletion test)
 import paper_numbers_dt009 as PT  # noqa: E402  (DT-008 / DT-009 / DT-010: the later controls on SmolLM3-3B -- RandBoth, the teacher's pools, the positive control)
+import paper_numbers_icml as PI  # noqa: E402  (the ICML version: DT-011-USE, DT-012 Parts T / P / S / I, DT-013 MCD; stored locked reads)
 
 STUDENTS = ("Qwen3-4B", "SmolLM3-3B")
 STOK = {"Qwen3-4B": "Qwen", "SmolLM3-3B": "Smol"}
@@ -1845,6 +1848,7 @@ def main() -> int:
     PZ.run(sys.modules[__name__], A, out, T, F)                       # DT-006: the zero-shot transfer (CodiEsp-D, English, SmolLM3, MuSiQue)
     PE.run(sys.modules[__name__], A, out, T, F)                       # DT-007: evidence attention (CodiEsp-X, MDACE) and the deletion test
     PT.run(sys.modules[__name__], A, out, T, F, evals, dt, own)      # DT-008 / DT-009 / DT-010: the later controls on SmolLM3-3B (Appendix V)
+    PI.run(sys.modules[__name__], A, out, T, F)                       # ICML: DT-011-USE, DT-012 Part T / P / S / I, DT-013 (stored reads)
     meta = dict(generated=time.strftime("%Y-%m-%d %H:%M:%S %Z"), repo_commit=git_commit(), artifacts=str(A),
                 n_eval_runs=len(evals.runs), eval_runs=sorted(evals.runs), eval_meta=evals.meta, skipped=evals.skipped)
     for name, txt in T.items():
