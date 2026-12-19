@@ -47,16 +47,28 @@ EIGHT = [("Qwen3-8B", "mech_l0.1", "vanilla_bf16", (0, 1), ("bf16", 0.1), ("bf16
 PARTT = ("tteven", "ttconst", "ttshuf", "ttattn", "ttequal", "randl_lm0")
 
 
+def staged_commit():
+    """(dirty listing, commit): a git checkout reports its status; a `git archive` staging copy (AICR) carries the
+    commit it was archived from in COMMIT and cannot be dirty by construction."""
+    if (ROOT / ".git").exists():
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "scripts/icml_r2", "PLAN/ICML-R2-ZERO-GPU-READS.md"],
+                               cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return dirty, head
+    c = ROOT / "COMMIT"
+    if not c.is_file():
+        raise SystemExit("neither a git checkout nor a staged archive with COMMIT")
+    return "", c.read_text().strip()
+
+
 def sha(p: Path):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def lock(out: Path):
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "scripts/icml_r2", "PLAN/ICML-R2-ZERO-GPU-READS.md"],
-                           cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty, head = staged_commit()
     if dirty:
         raise SystemExit(f"dirty tree, refusing to read:\n{dirty}")
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     out.mkdir(parents=True, exist_ok=True)
     lk = {"commit": head, "reader_sha256": sha(Path(__file__)), "plan_sha256": sha(PLAN)}
     (out / "R2_LOCK.json").write_text(json.dumps(lk, indent=1))

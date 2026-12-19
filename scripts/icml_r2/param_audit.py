@@ -34,6 +34,20 @@ EXPECT = {"cot_bf16": (True, None), "mistill_bf16": (True, 0.1), "cot_fp32": (Fa
 EXPECT_FP = {"SmolLM3-3B": 0.001, "Qwen3-4B": 0.01}
 
 
+def staged_commit():
+    """(dirty listing, commit): a git checkout reports its status; a `git archive` staging copy (AICR) carries the
+    commit it was archived from in COMMIT and cannot be dirty by construction."""
+    if (ROOT / ".git").exists():
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "scripts/icml_r2", "PLAN/ICML-R2-ZERO-GPU-READS.md"],
+                               cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return dirty, head
+    c = ROOT / "COMMIT"
+    if not c.is_file():
+        raise SystemExit("neither a git checkout nor a staged archive with COMMIT")
+    return "", c.read_text().strip()
+
+
 def group(name):
     if "embed_tokens" in name or "lm_head" in name:
         return "embed"
@@ -70,12 +84,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "scripts/icml_r2", "PLAN/ICML-R2-ZERO-GPU-READS.md"],
-                           cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty, head = staged_commit()
     if dirty:
         raise SystemExit("dirty tree")
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     (out / "PARAM_AUDIT_LOCK.json").write_text(json.dumps({"commit": head, "reader_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}))
     res = {}
     for S, runs in RUNS.items():
