@@ -49,3 +49,11 @@
   ends; c3–c5 wait for the hub (gather, check, match on c3's CPU), so they are idle while it runs (the set does not
   exist before then). AICR pull-back job 2276257 (cpu, tree repo_3d9a3ab) polls every 10 min; each box is terminated
   after its PULLED_OK, c3 only after the placebo set and its JSONs are copied to /work.
+
+- 2026-12-19 19:36 EST (lead): the laptop orchestrator's `cell()` guard (`pgrep -f box_cell_c.sh` inside the remote command)
+  matched its own command line, printed RUNNING and never started any cell, while recording each as started
+  (orch.log CELL_STARTED 18:48–19:05). No C cell had run; all six boxes sat idle ~32–48 min (≈ $17). Found by the lead's
+  stall watcher; all six cells started by hand at 00:37:33 UTC (19:37 EST) with the same command line as `box_cell_c.sh`
+  expects (ARM_C/SEED/GPUS=0/EVAL/CHAIN=1; c6 EVAL=none), logs `cell_<run>.log`, LOCK_C unchanged. The same self-match
+  disabled term.sh's failed-cell detection; fixed (bracketed `ps | grep`) and restarted. Hub verdicts (19:05) unaffected:
+  CHECK PASS, MATCH PASS (pairs equal per pool, 0 bad notes on seeds 0–2), manifest 557d99d0f6779700, 494 files.
