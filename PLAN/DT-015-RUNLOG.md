@@ -58,7 +58,7 @@
   disabled term.sh's failed-cell detection; fixed (bracketed `ps | grep`) and restarted. Hub verdicts (19:05) unaffected:
   CHECK PASS, MATCH PASS (pairs equal per pool, 0 bad notes on seeds 0–2), manifest 557d99d0f6779700, 494 files.
 
-## 2026-12-20 ~02:10 EST — run E read (lead)
+## 2026-12-20 ~01:30 EST — run E read (lead)
 
 E jobs 2275807–2275823 all COMPLETED 2026-12-19 (20:10–22:59 EST). LOCK_E checked OK; read lock
 `artifacts/DT-015/READLOCK_E.json` (sha256 58749dfe…) written before the read (reader read_e.py, lock.py, plan; inputs
