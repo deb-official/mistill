@@ -81,3 +81,23 @@ Pre-registered readings (§3.4):
 - (iv) floor: not robust (floored vs raw global k8: P1 0.49/0.61, P2 0.49/0.76, P2C 0.50/0.63) → floored values replace
   the printed ones; "top-40 flips" does NOT stand (median flip share 0.24/0.22/0.23 < 0.5).
 Paper consequences go to the round-3 panel before any paper edit.
+
+## 2026-12-20 ~10:45 EST — run C complete and read (lead)
+
+Terminations (term.sh, each after PULLED_OK in AICR pull job 2276257): c6 03:09, c5 09:56, c3 10:08 (after the placebo set
++ placebo_meta copied to /work), c4 10:18, c1 10:28, c2 10:29 EST; ALL_PULLED 10:25. No dt015 box remains; term.sh stopped.
+Box-hours ≈ 92.1 (launched 17:42–17:46 EST Dec 19) ≈ $349 at $3.79/hr, including ≈ $17 idle from the orchestrator bug.
+LOCK_C and placebo_match.json landed in `artifacts/DT-015/placebo_meta/` (not DT-015/): LOCK_C sha256 f2fdd8d4… = the
+recorded one; its 110 code hashes match repo_3d9a3ab (its inputs are box paths, so `lock.py check` cannot run on AICR).
+Read lock `DT-015/READLOCK_C.json` (sha256 523410a8…) before the read; `read_c.py --match placebo_meta/placebo_match.json`
+→ `DT-015/C_RESULT.{json,md}`. Validity met (configs equal across arms; 124 steps each; match PASS).
+
+Preconditions: MIS − REF +0.283 [0.245, 0.322]; ATT − REF +0.316 [0.276, 0.356] (134/150 higher).
+PRIMARY (pre-registered): PLA − REF −0.005 [−0.022, +0.011]; share per seed −0.01 / −0.00 / −0.03, pooled −0.02; PLA below
+every ATT seed (9/9 pairs, each p < 1e-18) → **DECISION TOKENS MATTER**. Seeds 1–2 only (same code): same reading.
+Secondary: PLA as a MISTILL variant "supported" (below); ATT in MIS pooled share 1.12, not below any → the interaction
+term is not needed for the gain (bf16 SmolLM3, λ 0.1).
+Beside (deciding nothing): P2C k8 all ≈ 0 (PLA − REF +0.007, ATT − REF −0.003); P2 k40 PLA − REF +0.013 [0.007, 0.019];
+task F1 ATT − REF [−0.021, −0.0001] (a small detected cost for attention-only, lower end just past −0.02),
+PLA − REF [−0.011, +0.010].
+Paper consequences go to the round-3 panel.
