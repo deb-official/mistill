@@ -57,3 +57,27 @@
   expects (ARM_C/SEED/GPUS=0/EVAL/CHAIN=1; c6 EVAL=none), logs `cell_<run>.log`, LOCK_C unchanged. The same self-match
   disabled term.sh's failed-cell detection; fixed (bracketed `ps | grep`) and restarted. Hub verdicts (19:05) unaffected:
   CHECK PASS, MATCH PASS (pairs equal per pool, 0 bad notes on seeds 0–2), manifest 557d99d0f6779700, 494 files.
+
+## 2026-12-20 ~02:10 EST — run E read (lead)
+
+E jobs 2275807–2275823 all COMPLETED 2026-12-19 (20:10–22:59 EST). LOCK_E checked OK; read lock
+`artifacts/DT-015/READLOCK_E.json` (sha256 58749dfe…) written before the read (reader read_e.py, lock.py, plan; inputs
+LOCK_E, HD-001/HD-002 head_sets_contrast). Read on AICR cpu from repo_3d9a3ab (= LOCK_E code; HEAD differs by this log only)
+→ `artifacts/DT-015/E_RESULT.{json,md}`.
+
+Validity (§3.3): STRICT met (clean |Δ| median 0.00 over 8,610 events; sets |Δ| median 0.00, p90 0.18 over 103,320).
+Agreement with P0-REC's stored-record floored necessity (reference all): P1/P2/P2C global k8 0.49/0.49/0.50 both; P1 k3
+0.21 both; P1 bottom k40 0.37 vs 0.36 → agree.
+
+Pre-registered readings (§3.4):
+- (i) reference: bottom-40 anomaly reproduces at P1 and P2, and stays under trace and resample references →
+  "large-set ablation not selective": Table 1's necessity column is not head-specific at k = 40. Global k = 8
+  necessity "stands" for P1, P2, P2C.
+- (ii) layer-matched random: "special beyond their layers" for P1, P2, P2C (knock-in of layer-matched random ≈ 0).
+- (iii) NULL with the top-letter target: P1 "sets stable" (6/8, 32/40; pools stand, 31/40) BUT set-level effect not
+  robust (K(global_tn, 8) 0.31 vs K(global, 8) 0.67) → by the rule Table 1 is re-ranked at P1 and the change disclosed;
+  P2 "partial" (5/8, 25/40), set-level robust, "pool caveat" (24/40); P2C "sets change" (3/8, 13/40), set-level robust
+  (0.72 vs 0.70), "pool caveat" (11/40). Pool caveat = disclosure in the method; no retraining from E alone.
+- (iv) floor: not robust (floored vs raw global k8: P1 0.49/0.61, P2 0.49/0.76, P2C 0.50/0.63) → floored values replace
+  the printed ones; "top-40 flips" does NOT stand (median flip share 0.24/0.22/0.23 < 0.5).
+Paper consequences go to the round-3 panel before any paper edit.
