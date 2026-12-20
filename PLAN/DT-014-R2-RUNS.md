@@ -448,3 +448,7 @@ all its cells, at once; no idle burn.
   **Reading: NONE for both arms** (X − CoT-KD at P2C k 40 not above 0). Secondary results that the reading does not
   decide but that must travel with it (round 3): at P2 k 40 both baselines sit above their MISTILL references, and at
   P2C k 8 DistiLLM-2 sits above fp32 MISTILL (λ 0.01); numbers in D_RESULT.json.
+- 2026-12-20 18:41 UTC, B selection. Box S finished hds (λ 0.01 / 0.03 / 0.1), v1 + v2 (six arms) and CoT-KD s0's validation
+  evaluation (B_SEL_DONE). `select_b.py` under LOCK_B_SEL on box S → `B_SELECTION.json` (sha256 517a456d…, identical on the
+  box, the laptop and AICR; copy in `PLAN/locks/DT-014/`): all five λ eligible; **pick λ = 0.1, the grid's upper edge
+  (outcome EDGE, §B.3)**. LOCK_B_READ written on AICR (13:41 EST) naming it; B's test step starts only after this commit.

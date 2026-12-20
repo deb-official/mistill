@@ -1,0 +1,35 @@
+{
+ "rule": "PLAN/DT-014-R2-RUNS.md \u00a7B.3: the read of the pick named in B_SELECTION.json; written before B's test step",
+ "created": "2026-12-20T13:41:40",
+ "code_commit": "",
+ "code_sha256": {
+  "scripts/dt014/read_a.py": "c25bb1cab1cc760bf5ea03fe80569a405870bc05fa8a918d91f7996af67e4706",
+  "scripts/dt014/read_b.py": "384d3ea5273dd2c66aed444ea641e33135c1dd395264a4cfedf430d45e6887f6",
+  "scripts/dt014/read_d.py": "d69003b6fd72d22ce110870a54ea36640cf34e27f12166cd2f93332728a74fa2",
+  "scripts/dt014/select_b.py": "43ae2a62d3fba6e1f69e987014cc5ed7898c54ac6963101553e01b06cf515c64",
+  "scripts/dt012/read_psi.py": "639f369903e1c32ab53583bdd883bf1e5ad163501e1518ce0d68f23b8a8df01b",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "scripts/read_mech.py": "d9b2035a58c73431a3c0552562baad6af45b012d9416b17ca01a1b047fe5f106",
+  "scripts/boot_corpus_f1.py": "99c5207b630aeb1b8c35aad91241078d18abc29dce537f5ae45399e151a365f5",
+  "scripts/dt007/lock.py": "30084e54ff45bfe22887bf3dfd2a651a97f3f01120630920cc35a8d3520c8169",
+  "src/mistill/__init__.py": "d023676eaee4212e5979df34b7b35a89b26be71da99433a031ae38dbceb92996",
+  "src/mistill/attn_capture.py": "39cf362a9472fc39f2c6889f5c038f886e2c1d0db60741907f7e07102b8cd87f",
+  "src/mistill/buckets.py": "2e9b7e67cad588ced44ac234a8f32b17f12a747b75c8a77c4971b973bac546b1",
+  "src/mistill/distillm2.py": "f83ad3b099bb979a02264df906654506477ac9f34bd83c77262aa3112bc85ca8",
+  "src/mistill/events.py": "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a",
+  "src/mistill/gqa_attn.py": "374891b7f97ac9577201e82cc1f7a208fabb173eb08ad37925316117b2d1c446",
+  "src/mistill/hfgen.py": "05da5de74832acdf91a876a54efa28ee3ddd444062af21c23a27ce5b58636b10",
+  "src/mistill/intervene.py": "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665",
+  "src/mistill/keymask.py": "13aee14c32e32bb90e67feb405436119b4bbef8c94bb93ec5feda87b6ef84600",
+  "src/mistill/losses.py": "3133dd7abaf8a779c104f6922b6748926600dc2d49244c59507ee84958d2c8b0",
+  "src/mistill/mech.py": "fcefe2508d75d32c3f045abb5236739f23c0af2dce4e0f2445ad1f215c812cbe",
+  "src/mistill/metrics.py": "0bd29047033fc2a65c80016c3e60c23b260834d5e54a77e5b228eb27821a56e0",
+  "src/mistill/prompts.py": "b4189cac14bbdea6e8e0c32cd5293c109fdb5e4ffba6c4a0e12fedfbe3ef8219",
+  "src/mistill/resid.py": "c95bf7fdfb475c378c41e77daef6882d35e8a750282c417810b68bb2fafde2cd",
+  "src/mistill/rope.py": "11246b8fb7ed717405f94c6e0f966c4abd848d0877b3cde26c05f9ccc12ffa02",
+  "src/mistill/targets.py": "e31d42f2a2e58aff999868576245a136730c7022add3bd1960148e0880144808"
+ },
+ "input_sha256": {
+  "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/B_SELECTION.json": "517a456d1c07b3c8943808ea8b4ac5598218d341e19d04214ab5933d2293bc1f"
+ }
+}
