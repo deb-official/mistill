@@ -442,3 +442,9 @@ all its cells, at once; no idle burn.
   and `stop_after` 0 (no wall on a box; the original resumed under a 27,000 s wall). This is the code drift the control
   cell absorbs. Pace on the H100 PCIe: ≈ 290 s/step (step 10 at 2,908 s; loss 1.09 → 0.95, P2 1.44 → 1.20, peak 50.5 GiB);
   training ≈ 10 h. Box S: HD-S on λ 0.01 at ≈ 20 notes/h. Estimated box ends: Q ≈ 36 h (A + control), S ≈ 40–46 h.
+- 2026-12-20, D done. Explorer 12732463 (OPD, 7 h 11 min) and 12732464 (DistiLLM-2, 7 h 10 min): HD-S then M4, 150 / 150
+  notes each, ARM_DONE. `read_d.py dump` (Explorer srun 12743407; `d_dump.json` sha256 91a5bb3d…, identical on AICR) →
+  `read_d.py read` under LOCK_D_READ (AICR cpu srun) → `/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/D_RESULT.json`.
+  **Reading: NONE for both arms** (X − CoT-KD at P2C k 40 not above 0). Secondary results that the reading does not
+  decide but that must travel with it (round 3): at P2 k 40 both baselines sit above their MISTILL references, and at
+  P2C k 8 DistiLLM-2 sits above fp32 MISTILL (λ 0.01); numbers in D_RESULT.json.
