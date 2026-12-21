@@ -371,6 +371,8 @@ def run(pn, A: Path, out: Path, T: dict, F: dict, own=None):
     run_sel_smol(pn, A, out, fail)
     nr2 = run_r2(pn, A, T, fail)
     LOG(f"ICML R2: {nr2} numbers from the zero-GPU reads")
+    import paper_numbers_icml_r3 as R3   # ICML round 3: the Phase-1 runs A-E (DT-014, DT-015)
+    R3.run_r3(pn, A, T, fail)
     LOG(f"ICML: {nuse} DT-011-USE, {nT} Part T, {nM} DT-013, {n8} 7-8B numbers; tables tab_partt.tex, tab_mcd.tex, tab_8b.tex")
 
 
