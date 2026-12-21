@@ -1,0 +1,202 @@
+{
+ "rule": "PLAN/DT-014-R2-RUNS.md \u00a7B.3",
+ "lock": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/LOCK_B_READ.json",
+ "selection": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/B_SELECTION.json",
+ "pick": "0.1",
+ "outcome": "EDGE",
+ "recommend_seeds_1_2": false,
+ "curve_seed0_test": {
+  "0.001": {
+   "lambda": "0.001",
+   "P2C_k40": {
+    "a": "SmolLM3-3B__mech_fp32_l0.001__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": 0.04503895535886946,
+    "lo": 0.022237020093568743,
+    "hi": 0.06775828716254013,
+    "notes": 150,
+    "higher": 109,
+    "lower": 41,
+    "sign_p": 2.6138463982982553e-08
+   },
+   "P2C_k8": {
+    "a": "SmolLM3-3B__mech_fp32_l0.001__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 8,
+    "point": 0.16409978060701438,
+    "lo": 0.14321266432067822,
+    "hi": 0.18547015695414296,
+    "notes": 150,
+    "higher": 141,
+    "lower": 9,
+    "sign_p": 1.2403361289530762e-31
+   },
+   "task": {
+    "a": "mech_fp32_l0.001__s0",
+    "b": "vanilla__s0",
+    "point": -0.011093884277943217,
+    "lo": -0.038830564686272474,
+    "hi": 0.0172088479607631,
+    "noninferior_m0.02": false
+   },
+   "valid_answer_rate": 0.5666666666666667
+  },
+  "0.003": {
+   "lambda": "0.003",
+   "P2C_k40": {
+    "a": "SmolLM3-3B__mech_fp32_l0.003__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": 0.05944951304254867,
+    "lo": 0.03156635567728428,
+    "hi": 0.0875459481401295,
+    "notes": 150,
+    "higher": 106,
+    "lower": 44,
+    "sign_p": 4.3994527618805686e-07
+   },
+   "P2C_k8": {
+    "a": "SmolLM3-3B__mech_fp32_l0.003__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 8,
+    "point": 0.1854123543802993,
+    "lo": 0.1644719421392924,
+    "hi": 0.20713742168517887,
+    "notes": 150,
+    "higher": 139,
+    "lower": 11,
+    "sign_p": 2.2621587335491238e-29
+   },
+   "task": {
+    "a": "mech_fp32_l0.003__s0",
+    "b": "vanilla__s0",
+    "point": -0.003749700934054214,
+    "lo": -0.028235349643702178,
+    "hi": 0.01952218099468934,
+    "noninferior_m0.02": false
+   },
+   "valid_answer_rate": 0.5933333333333334
+  },
+  "0.01": {
+   "lambda": "0.01",
+   "P2C_k40": {
+    "a": "SmolLM3-3B__mech_fp32_l0.01__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": 0.15763304645451806,
+    "lo": 0.12871219872778822,
+    "hi": 0.18672771222412132,
+    "notes": 150,
+    "higher": 123,
+    "lower": 27,
+    "sign_p": 7.712497975755227e-16
+   },
+   "P2C_k8": {
+    "a": "SmolLM3-3B__mech_fp32_l0.01__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 8,
+    "point": 0.1923545478387084,
+    "lo": 0.17022323334740141,
+    "hi": 0.2155100206588908,
+    "notes": 150,
+    "higher": 140,
+    "lower": 10,
+    "sign_p": 1.7629282549387198e-30
+   },
+   "task": {
+    "a": "mech_fp32_l0.01__s0",
+    "b": "vanilla__s0",
+    "point": -0.020542890218304122,
+    "lo": -0.051671807008805845,
+    "hi": 0.01014723160272598,
+    "noninferior_m0.02": false
+   },
+   "valid_answer_rate": 0.5333333333333333
+  },
+  "0.03": {
+   "lambda": "0.03",
+   "P2C_k40": {
+    "a": "SmolLM3-3B__mech_fp32_l0.03__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": 0.13629772429965692,
+    "lo": 0.10393695220694185,
+    "hi": 0.16823877079963873,
+    "notes": 150,
+    "higher": 119,
+    "lower": 31,
+    "sign_p": 2.3439580458997396e-13
+   },
+   "P2C_k8": {
+    "a": "SmolLM3-3B__mech_fp32_l0.03__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 8,
+    "point": 0.203573252504524,
+    "lo": 0.18060819809665904,
+    "hi": 0.22852386031063082,
+    "notes": 150,
+    "higher": 141,
+    "lower": 9,
+    "sign_p": 1.2403361289530762e-31
+   },
+   "task": {
+    "a": "mech_fp32_l0.03__s0",
+    "b": "vanilla__s0",
+    "point": -0.009419325496557747,
+    "lo": -0.034213806992969525,
+    "hi": 0.018237632282474527,
+    "noninferior_m0.02": false
+   },
+   "valid_answer_rate": 0.56
+  },
+  "0.1": {
+   "lambda": "0.1",
+   "P2C_k40": {
+    "a": "SmolLM3-3B__mech_fp32_l0.1__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": 0.3298915431596283,
+    "lo": 0.2868295161641657,
+    "hi": 0.3726057265470325,
+    "notes": 150,
+    "higher": 133,
+    "lower": 17,
+    "sign_p": 1.7309935519822622e-23
+   },
+   "P2C_k8": {
+    "a": "SmolLM3-3B__mech_fp32_l0.1__s0",
+    "b": "SmolLM3-3B__vanilla__s0",
+    "kind": "P2C",
+    "k": 8,
+    "point": 0.16634047871597352,
+    "lo": 0.13692791688788877,
+    "hi": 0.1962957615586505,
+    "notes": 150,
+    "higher": 133,
+    "lower": 17,
+    "sign_p": 1.7309935519822622e-23
+   },
+   "task": {
+    "a": "mech_fp32_l0.1__s0",
+    "b": "vanilla__s0",
+    "point": -0.04391468723853097,
+    "lo": -0.07053057535763184,
+    "hi": -0.01667410482501796,
+    "noninferior_m0.02": false
+   },
+   "valid_answer_rate": 0.47333333333333333,
+   "edge_meets_favourable_numbers": false
+  }
+ },
+ "note": "lambda 0.001 / 0.003 test contrasts were read before this rule (DT-012 PSI, 2026-12-19); 0.01 / 0.03 / 0.1 are fresh reads"
+}

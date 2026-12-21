@@ -1,0 +1,68 @@
+{
+ "rule": "PLAN/DT-014-R2-RUNS.md \u00a7B.2",
+ "lock": "/home/ubuntu/mistill/artifacts/DT-014/LOCK_B_SEL.json",
+ "reference": "SmolLM3-3B__vanilla__s0",
+ "reference_val_micro_f1": 0.1142546245919478,
+ "reference_val_answer_valid_rate": 0.61,
+ "reference_level_P2C_k40": 0.5966277518100919,
+ "rows": [
+  {
+   "lambda": "0.001",
+   "arm": "SmolLM3-3B__mech_fp32_l0.001__s0",
+   "val_gain_P2C_k40": 0.014169644285385198,
+   "n_examples": 50,
+   "level_P2C_k40": 0.6107973960954771,
+   "val_gain_P2C_k8": 0.03196749241164939,
+   "val_micro_f1": 0.12555066079295155,
+   "val_answer_valid_rate": 0.62,
+   "eligible": true
+  },
+  {
+   "lambda": "0.003",
+   "arm": "SmolLM3-3B__mech_fp32_l0.003__s0",
+   "val_gain_P2C_k40": 0.03304441288298864,
+   "n_examples": 50,
+   "level_P2C_k40": 0.6296721646930805,
+   "val_gain_P2C_k8": 0.042296674584541866,
+   "val_micro_f1": 0.1236323851203501,
+   "val_answer_valid_rate": 0.65,
+   "eligible": true
+  },
+  {
+   "lambda": "0.01",
+   "arm": "SmolLM3-3B__mech_fp32_l0.01__s0",
+   "val_gain_P2C_k40": 0.15714943710043416,
+   "n_examples": 50,
+   "level_P2C_k40": 0.7537771889105259,
+   "val_gain_P2C_k8": 0.021431389690062655,
+   "val_micro_f1": 0.12040133779264214,
+   "val_answer_valid_rate": 0.57,
+   "eligible": true
+  },
+  {
+   "lambda": "0.03",
+   "arm": "SmolLM3-3B__mech_fp32_l0.03__s0",
+   "val_gain_P2C_k40": 0.13572826595434764,
+   "n_examples": 50,
+   "level_P2C_k40": 0.7323560177644395,
+   "val_gain_P2C_k8": 0.005044853913490076,
+   "val_micro_f1": 0.12304371289800324,
+   "val_answer_valid_rate": 0.69,
+   "eligible": true
+  },
+  {
+   "lambda": "0.1",
+   "arm": "SmolLM3-3B__mech_fp32_l0.1__s0",
+   "val_gain_P2C_k40": 0.2788480753928794,
+   "n_examples": 50,
+   "level_P2C_k40": 0.8754758272029712,
+   "val_gain_P2C_k8": 0.006353386542549412,
+   "val_micro_f1": 0.10376282782212087,
+   "val_answer_valid_rate": 0.59,
+   "eligible": true
+  }
+ ],
+ "pick": "0.1",
+ "why": "5 eligible; 1 within 0.01 of the best gain; 1 within 0.004 F1 -> smallest lambda",
+ "pick_position": "edge"
+}

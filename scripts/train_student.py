@@ -347,6 +347,7 @@ class MechArm:
         self.positions_mode = args.positions
         self.row_chunk = args.row_chunk
         self.write_norm = getattr(args, "write_norm", "none")
+        self.target_key = getattr(args, "target_key", "legacy")       # DT-014 run A: see mistill.targets.KEY_MODES
         self.mem_debug = getattr(args, "mem_debug", False)
         self.seed = args.seed
         # rebuttal W2.2: the random head pool is drawn from --pool-seed (default: the training seed), so a
@@ -408,11 +409,14 @@ class MechArm:
             return events
         ev, summ = self.task.extract_events(trace, tok, self.task.example_context(inv, self.example_id), gold=[], seed=self.seed, example_id=self.example_id)
         t_off = [tuple(o) for o in tok(trace, add_special_tokens=False, return_offsets_mapping=True)["offset_mapping"]]
-        own = {(e.kind, e.code, e.mention_index, e.anchor): e
-               for e in self.task.teacher_events(ev, t_off, self.prompt_len, self.buckets, self.full, ctx=summ)}
+        own = {}                                             # legacy key -> own events, in extraction order
+        for e in self.task.teacher_events(ev, t_off, self.prompt_len, self.buckets, self.full, ctx=summ):
+            own.setdefault((e.kind, e.code, e.mention_index, e.anchor), []).append(e)
         out = []
         for e in events:
-            o = own.get((e.kind, e.code, e.mention_index, e.anchor))
+            # legacy: the last own event of the key (what the pre-DT-014 dict returned); nearmiss: the own event with
+            # the same near-miss (TG.match_own_event)
+            o = TG.match_own_event(e, own.get((e.kind, e.code, e.mention_index, e.anchor), []), self.target_key, self.full)
             if o is None:
                 continue                                     # this tokenizer has no such decision
             out.append(replace(e, target_id=o.target_id, competitor_ids=list(o.competitor_ids)))
@@ -499,12 +503,14 @@ class MechArm:
                                     terms=self.terms, z_fn=z_fn, W_by_layer=self.W, U=U,
                                     logits_fn=logits_fn, n_heads=self.n_heads, chunk=self.row_chunk,
                                     mem=(self.mem if self.mem_debug else None))
-            keys_t, keys_s = [tuple(k) for k in st["keys"]], TG.row_keys(plan, phase)
+            keys_t = TG.stored_row_keys(st, rec["events"], self.target_key)
+            keys_s = TG.row_keys(plan, phase, self.target_key)
             rows_t = [TG.Row(*r) for r in st["rows"]]
-            it, is_ = TG.align(keys_t, keys_s)
+            strict = self.target_key != "legacy"                # one-to-one: every teacher row its own student row
+            it, is_ = TG.align(keys_t, keys_s, strict)
             if not it:
                 continue
-            et, es = TG.align(TG.event_keys(keys_t, rows_t), TG.event_keys(keys_s, plan.rows[phase]))
+            et, es = TG.align(TG.event_keys(keys_t, rows_t), TG.event_keys(keys_s, plan.rows[phase]), strict)
             dev = s_pt.p.device
             t_pt = M.PhaseTargets(p=st["p"].float().to(dev), m=st["m"].to(dev), c=st["c"].to(dev))
             pairs[phase] = (TG.restrict(t_pt, it, et), TG.restrict(s_pt, is_, es))
@@ -581,6 +587,11 @@ def main() -> int:
                     help="znote: standardise the write scalars over the note's events before the squared error. "
                          "The raw form has a degenerate minimum -- c^S collapses to a constant and the arm lands below "
                          "the untrained student (LOGBOOK 2026-09-20); znote is the design from 2026-09-21 on")
+    ap.add_argument("--target-key", choices=list(TG.KEY_MODES), default="legacy",
+                    help="DT-014 run A: how stored teacher rows are matched to the student's rows. legacy = (kind, code, "
+                         "mention_index, anchor, w), the key of every earlier run (a repeated key keeps the teacher's last row: "
+                         "P2C events against several near-misses diverging at one character share one target); nearmiss = the "
+                         "same plus the near-miss's canonical spans, a strict one-to-one alignment (mistill.targets.KEY_MODES)")
     ap.add_argument("--event-mode", choices=["char", "token", "auto"], default="auto", help="event extraction for a cross-tokenizer student; auto = token mode when the student's tokenizer is not the teacher's")
     ap.add_argument("--thinking", action="store_true", help="enable_thinking in the chat template (Qwen3 students)")
     ap.add_argument("--yarn-factor", type=float, default=1.0, help="static YaRN on the student (Qwen3-4B: 2, see mistill.rope); <= 1 = none")
