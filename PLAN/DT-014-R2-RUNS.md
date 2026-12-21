@@ -456,3 +456,21 @@ all its cells, at once; no idle burn.
   control Qwen3-4B__mech_pctrain_t1__s0 (CELL_DONE 17:35). Final pull-back AICR cpu job 2302130: 2,542 files, 16 GB, sha256
   identical to the box, linked into the tree; BACKED_UP_OK Q 17:45 → box Q terminated 17:46 UTC (≈ 44 h × $3.79 ≈ $167).
   (A mid-run snapshot, job 2289282, had pulled the corrected cell at 20:19 Dec 20.)
+- 2026-12-21 21:12 UTC, box S BOX_DONE (B test step for λ 0.01 / 0.03 / 0.1 after GO_B_TEST). Final pull-back AICR cpu job
+  2304883: 7,884 files, 7.1 GB, sha256 identical, linked; BACKED_UP_OK S 21:21 → box S terminated 21:23 UTC (≈ 49.5 h ×
+  $3.79 ≈ $188). No DT-014 box remains.
+- Config audits before the reads: SmolLM3-3B__mech_keyfix__s0 and the Qwen3-4B control against their s0 references differ
+  only in `target_key` (nearmiss / legacy), the default-valued keys listed for the Qwen corrected cell above, `stop_after`,
+  paths and `started`.
+- **A read** (`read_a.py` under LOCK_A_READ, AICR cpu srun; `/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/A_RESULT.json`,
+  copy in `PLAN/results/DT-014/`): **A_MOVES = false.** SmolLM3-3B: D_own −0.0060 [−0.0151, +0.0037], D_task +0.0030
+  [−0.0180, +0.0249], NOT_MOVED both; corrected − PC-T −0.0020 [−0.0117, +0.0082]. Qwen3-4B: D_own −0.0018 [−0.0053, +0.0018],
+  D_task +0.0067 [−0.0130, +0.0278], NOT_MOVED both, and against the control (amendment 1) NOT_MOVED both; control − original
+  +0.0008 [−0.0034, +0.0055] own-heads, +0.0061 [−0.0149, +0.0253] task. Secondary, deciding nothing: Qwen3-4B at P2C k 8 the
+  corrected cell is below the original, −0.0170 [−0.0219, −0.0118], beyond the k-8 seed spread (0.0025); at P2 k 40 −0.0051
+  [−0.0078, −0.0025]. By §A.3: disclose the collision and the fix; no retraining; existing readings stand.
+- **B read** (`read_b.py` under LOCK_B_READ; `B_RESULT.json`): pick λ 0.1 → **EDGE**, no seeds recommended. Its seed-0 test
+  contrast against fp32 CoT-KD s0: P2C k 40 +0.330 [+0.287, +0.373], k 8 +0.166, but task −0.044 [−0.071, −0.017] (not
+  non-inferior at −0.02) and valid-answer rate 0.473; the validation margin did not hold on test. The interior λ 0.01 and
+  0.03: k 40 +0.158 [+0.129, +0.187] and +0.136 [+0.104, +0.168], task −0.021 [−0.052, +0.010] and −0.009 [−0.034, +0.018]. The
+  pre-registered λ* = 0.001 stays the primary fp32 number.

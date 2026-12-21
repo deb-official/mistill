@@ -1,0 +1,277 @@
+{
+ "rule": "PLAN/DT-014-R2-RUNS.md \u00a7A.3",
+ "preview": false,
+ "lock": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/LOCK_A_READ.json",
+ "students": {
+  "SmolLM3-3B": {
+   "eps_own_P2C_k40": {
+    "pairs": {
+     "s0-s1": -0.001276964796522119,
+     "s0-s2": 0.013339391259968946,
+     "s1-s2": 0.014616356056491066
+    },
+    "eps": 0.014616356056491066
+   },
+   "eps_own_P2C_k8": {
+    "pairs": {
+     "s0-s1": 0.003974648699788867,
+     "s0-s2": 0.007978092146779409,
+     "s1-s2": 0.004003443446990538
+    },
+    "eps": 0.007978092146779409
+   },
+   "eps_task": {
+    "pairs": {
+     "s0-s1": 0.014634525298751783,
+     "s0-s2": 0.01781662345009557,
+     "s1-s2": 0.003182098151343786
+    },
+    "eps": 0.01781662345009557
+   },
+   "existing_gains_P2C_k40": {
+    "s0": 0.2880650717225893,
+    "s1": 0.2859229473428543,
+    "s2": 0.27437288316625824
+   },
+   "original_noninferior": {
+    "a": "mech__s0",
+    "b": "vanilla_bf16__s0",
+    "point": 0.0049526281056654405,
+    "lo": -0.014685426620177619,
+    "hi": 0.025709730218904256
+   },
+   "pct_minus_original_P2C_k40": {
+    "a": "SmolLM3-3B__mech_pctrain_t1__s0",
+    "b": "SmolLM3-3B__mech__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": -0.00398552607982648,
+    "lo": -0.011270996564512473,
+    "hi": 0.0034330434932257382,
+    "notes": 150,
+    "higher": 67,
+    "lower": 83,
+    "sign_p": 0.22054483769441574
+   },
+   "D_own_P2C_k40": {
+    "a": "SmolLM3-3B__mech_keyfix__s0",
+    "b": "SmolLM3-3B__mech__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": -0.006027174543045678,
+    "lo": -0.015074177501545794,
+    "hi": 0.003707330138968288,
+    "notes": 150,
+    "higher": 55,
+    "lower": 95,
+    "sign_p": 0.0013699461049548254
+   },
+   "D_task": {
+    "a": "mech_keyfix__s0",
+    "b": "mech__s0",
+    "point": 0.0029749088439010524,
+    "lo": -0.018006541309098956,
+    "hi": 0.024876626912754673
+   },
+   "outcome_own": "NOT_MOVED",
+   "outcome_task": "NOT_MOVED",
+   "secondary": {
+    "D_own_P2C_k8": {
+     "a": "SmolLM3-3B__mech_keyfix__s0",
+     "b": "SmolLM3-3B__mech__s0",
+     "kind": "P2C",
+     "k": 8,
+     "point": -0.0020504746362961465,
+     "lo": -0.007704690730946863,
+     "hi": 0.003572160464880222,
+     "notes": 150,
+     "higher": 65,
+     "lower": 85,
+     "sign_p": 0.12052916970948838
+    },
+    "outcome_k8": "NOT_MOVED",
+    "D_own_P2_k40": {
+     "a": "SmolLM3-3B__mech_keyfix__s0",
+     "b": "SmolLM3-3B__mech__s0",
+     "kind": "P2",
+     "k": 40,
+     "point": -0.001720083519013799,
+     "lo": -0.005897712701901179,
+     "hi": 0.002471985518160393,
+     "notes": 150,
+     "higher": 70,
+     "lower": 80,
+     "sign_p": 0.4625495178668303
+    },
+    "corrected_gain_P2C_k40": 0.2820378971795437,
+    "corrected_noninferior": {
+     "a": "mech_keyfix__s0",
+     "b": "vanilla_bf16__s0",
+     "point": 0.007927536949566492,
+     "lo": -0.012669596109769587,
+     "hi": 0.02800284002665447,
+     "noninferior_m0.02": true
+    },
+    "corrected_minus_pct_P2C_k40": {
+     "a": "SmolLM3-3B__mech_keyfix__s0",
+     "b": "SmolLM3-3B__mech_pctrain_t1__s0",
+     "kind": "P2C",
+     "k": 40,
+     "point": -0.002041648463219197,
+     "lo": -0.01167191677620879,
+     "hi": 0.008160273070026232,
+     "notes": 150,
+     "higher": 61,
+     "lower": 89,
+     "sign_p": 0.02715259073764606
+    }
+   }
+  },
+  "Qwen3-4B": {
+   "eps_own_P2C_k40": {
+    "pairs": {
+     "s0-s1": 0.0007638518154983724,
+     "s0-s2": -0.0036618813804742273,
+     "s1-s2": -0.0044257331959725995
+    },
+    "eps": 0.0044257331959725995
+   },
+   "eps_own_P2C_k8": {
+    "pairs": {
+     "s0-s1": 0.0025147770429415598,
+     "s0-s2": 0.00014027288659504902,
+     "s1-s2": -0.0023745041563465108
+    },
+    "eps": 0.0025147770429415598
+   },
+   "eps_task": {
+    "pairs": {
+     "s0-s1": 0.007843197196280738,
+     "s0-s2": 0.00753167812084099,
+     "s1-s2": -0.0003115190754397479
+    },
+    "eps": 0.007843197196280738
+   },
+   "existing_gains_P2C_k40": {
+    "s0": 0.03306062642724754,
+    "s1": 0.031354769757946835,
+    "s2": 0.030062723387805506
+   },
+   "original_noninferior": {
+    "a": "mech__s0",
+    "b": "vanilla_bf16__s0",
+    "point": 0.015232104526700112,
+    "lo": -0.004016745007977948,
+    "hi": 0.03461213250154892
+   },
+   "D_own_P2C_k40": {
+    "a": "Qwen3-4B__mech_keyfix__s0",
+    "b": "Qwen3-4B__mech__s0",
+    "kind": "P2C",
+    "k": 40,
+    "point": -0.0017873032959561704,
+    "lo": -0.005314361632552786,
+    "hi": 0.0018064185319066302,
+    "notes": 150,
+    "higher": 74,
+    "lower": 76,
+    "sign_p": 0.9349614855143208
+   },
+   "D_task": {
+    "a": "mech_keyfix__s0",
+    "b": "mech__s0",
+    "point": 0.006726643962976789,
+    "lo": -0.013049663953160859,
+    "hi": 0.02777223131913396
+   },
+   "outcome_own": "NOT_MOVED",
+   "outcome_task": "NOT_MOVED",
+   "secondary": {
+    "D_own_P2C_k8": {
+     "a": "Qwen3-4B__mech_keyfix__s0",
+     "b": "Qwen3-4B__mech__s0",
+     "kind": "P2C",
+     "k": 8,
+     "point": -0.016961387115450904,
+     "lo": -0.021941149002505926,
+     "hi": -0.011750257689349956,
+     "notes": 150,
+     "higher": 32,
+     "lower": 118,
+     "sign_p": 8.839070431755034e-13
+    },
+    "outcome_k8": "MOVED_DOWN",
+    "D_own_P2_k40": {
+     "a": "Qwen3-4B__mech_keyfix__s0",
+     "b": "Qwen3-4B__mech__s0",
+     "kind": "P2",
+     "k": 40,
+     "point": -0.005088938624145548,
+     "lo": -0.007825997609890037,
+     "hi": -0.0025176623389035523,
+     "notes": 150,
+     "higher": 54,
+     "lower": 96,
+     "sign_p": 0.0007595047765707677
+    },
+    "corrected_gain_P2C_k40": 0.03127332313129137,
+    "corrected_noninferior": {
+     "a": "mech_keyfix__s0",
+     "b": "vanilla_bf16__s0",
+     "point": 0.021958748489676896,
+     "lo": 0.0029801317530046218,
+     "hi": 0.043740176805115,
+     "noninferior_m0.02": true
+    }
+   },
+   "control": {
+    "D_own_vs_control": {
+     "a": "Qwen3-4B__mech_keyfix__s0",
+     "b": "Qwen3-4B__mech_pctrain_t1__s0",
+     "kind": "P2C",
+     "k": 40,
+     "point": -0.002622696109933235,
+     "lo": -0.006513816300190553,
+     "hi": 0.0010789695865967492,
+     "notes": 150,
+     "higher": 77,
+     "lower": 73,
+     "sign_p": 0.8065959963978487
+    },
+    "D_task_vs_control": {
+     "a": "mech_keyfix__s0",
+     "b": "mech_pctrain_t1__s0",
+     "point": 0.0006256694798365681,
+     "lo": -0.019670805350749315,
+     "hi": 0.022737068080486957
+    },
+    "control_minus_original_own": {
+     "a": "Qwen3-4B__mech_pctrain_t1__s0",
+     "b": "Qwen3-4B__mech__s0",
+     "kind": "P2C",
+     "k": 40,
+     "point": 0.0008353928139770646,
+     "lo": -0.0034364878908926563,
+     "hi": 0.005461159923342437,
+     "notes": 150,
+     "higher": 72,
+     "lower": 78,
+     "sign_p": 0.6832317601040963
+    },
+    "control_minus_original_task": {
+     "a": "mech_pctrain_t1__s0",
+     "b": "mech__s0",
+     "point": 0.006100974483140222,
+     "lo": -0.014941444177863528,
+     "hi": 0.02533449606963405
+    },
+    "outcome_own_vs_control": "NOT_MOVED",
+    "outcome_task_vs_control": "NOT_MOVED"
+   },
+   "outcome_own_uncontrolled": "NOT_MOVED",
+   "outcome_task_uncontrolled": "NOT_MOVED"
+  }
+ },
+ "A_MOVES": false,
+ "any_missing": false
+}
