@@ -452,3 +452,7 @@ all its cells, at once; no idle burn.
   evaluation (B_SEL_DONE). `select_b.py` under LOCK_B_SEL on box S → `B_SELECTION.json` (sha256 517a456d…, identical on the
   box, the laptop and AICR; copy in `PLAN/locks/DT-014/`): all five λ eligible; **pick λ = 0.1, the grid's upper edge
   (outcome EDGE, §B.3)**. LOCK_B_READ written on AICR (13:41 EST) naming it; B's test step starts only after this commit.
+- 2026-12-21 17:35 UTC, box Q BOX_DONE: Qwen3-4B__mech_keyfix__s0 (train 08:37 Dec 20, eval, chain CELL_DONE 20:10) and the
+  control Qwen3-4B__mech_pctrain_t1__s0 (CELL_DONE 17:35). Final pull-back AICR cpu job 2302130: 2,542 files, 16 GB, sha256
+  identical to the box, linked into the tree; BACKED_UP_OK Q 17:45 → box Q terminated 17:46 UTC (≈ 44 h × $3.79 ≈ $167).
+  (A mid-run snapshot, job 2289282, had pulled the corrected cell at 20:19 Dec 20.)
