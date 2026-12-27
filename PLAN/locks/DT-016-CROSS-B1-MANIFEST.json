@@ -1,0 +1,135 @@
+{
+ "student": "SmolLM3-3B",
+ "kind": "P2C",
+ "k": 40,
+ "new_cells": [
+  {
+   "index": 0,
+   "seed": 0,
+   "checkpoint": "SmolLM3-3B__mech__s0",
+   "ranking": "base",
+   "model": "DT-001/runs/SmolLM3-3B__mech__s0/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__mech__s0__rank-base"
+  },
+  {
+   "index": 1,
+   "seed": 0,
+   "checkpoint": "SmolLM3-3B__mech__s0",
+   "ranking": "cot",
+   "model": "DT-001/runs/SmolLM3-3B__mech__s0/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B__vanilla_bf16__s0/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__mech__s0__rank-cot"
+  },
+  {
+   "index": 2,
+   "seed": 0,
+   "checkpoint": "SmolLM3-3B__vanilla_bf16__s0",
+   "ranking": "base",
+   "model": "DT-001/runs/SmolLM3-3B__vanilla_bf16__s0/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__vanilla_bf16__s0__rank-base"
+  },
+  {
+   "index": 3,
+   "seed": 0,
+   "checkpoint": "SmolLM3-3B__vanilla_bf16__s0",
+   "ranking": "mistill",
+   "model": "DT-001/runs/SmolLM3-3B__vanilla_bf16__s0/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B__mech__s0/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__vanilla_bf16__s0__rank-mistill"
+  },
+  {
+   "index": 4,
+   "seed": 1,
+   "checkpoint": "SmolLM3-3B__mech__s1",
+   "ranking": "base",
+   "model": "DT-001/runs/SmolLM3-3B__mech__s1/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__mech__s1__rank-base"
+  },
+  {
+   "index": 5,
+   "seed": 1,
+   "checkpoint": "SmolLM3-3B__mech__s1",
+   "ranking": "cot",
+   "model": "DT-001/runs/SmolLM3-3B__mech__s1/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B__vanilla_bf16__s1/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__mech__s1__rank-cot"
+  },
+  {
+   "index": 6,
+   "seed": 1,
+   "checkpoint": "SmolLM3-3B__vanilla_bf16__s1",
+   "ranking": "base",
+   "model": "DT-001/runs/SmolLM3-3B__vanilla_bf16__s1/final",
+   "model_root": "dt012_boxB",
+   "sets": "HD-S-SmolLM3-3B/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__vanilla_bf16__s1__rank-base"
+  },
+  {
+   "index": 7,
+   "seed": 1,
+   "checkpoint": "SmolLM3-3B__vanilla_bf16__s1",
+   "ranking": "mistill",
+   "model": "DT-001/runs/SmolLM3-3B__vanilla_bf16__s1/final",
+   "model_root": "dt012_boxB",
+   "sets": "HD-S-SmolLM3-3B__mech__s1/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__vanilla_bf16__s1__rank-mistill"
+  },
+  {
+   "index": 8,
+   "seed": 2,
+   "checkpoint": "SmolLM3-3B__mech__s2",
+   "ranking": "base",
+   "model": "DT-001/runs/SmolLM3-3B__mech__s2/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__mech__s2__rank-base"
+  },
+  {
+   "index": 9,
+   "seed": 2,
+   "checkpoint": "SmolLM3-3B__mech__s2",
+   "ranking": "cot",
+   "model": "DT-001/runs/SmolLM3-3B__mech__s2/final",
+   "model_root": "shared",
+   "sets": "HD-S-SmolLM3-3B__vanilla_bf16__s2/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__mech__s2__rank-cot"
+  },
+  {
+   "index": 10,
+   "seed": 2,
+   "checkpoint": "SmolLM3-3B__vanilla_bf16__s2",
+   "ranking": "base",
+   "model": "DT-001/runs/SmolLM3-3B__vanilla_bf16__s2/final",
+   "model_root": "dt012_boxB",
+   "sets": "HD-S-SmolLM3-3B/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__vanilla_bf16__s2__rank-base"
+  },
+  {
+   "index": 11,
+   "seed": 2,
+   "checkpoint": "SmolLM3-3B__vanilla_bf16__s2",
+   "ranking": "mistill",
+   "model": "DT-001/runs/SmolLM3-3B__vanilla_bf16__s2/final",
+   "model_root": "dt012_boxB",
+   "sets": "HD-S-SmolLM3-3B__mech__s2/head_sets_contrast.json",
+   "output": "M6X-SmolLM3-3B__vanilla_bf16__s2__rank-mistill"
+  }
+ ],
+ "diagonal_reuse": [
+  "M6-SmolLM3-3B__mech__s0",
+  "M6-SmolLM3-3B__mech__s1",
+  "M6-SmolLM3-3B__mech__s2",
+  "M6-SmolLM3-3B__vanilla_bf16__s0",
+  "M6-SmolLM3-3B__vanilla_bf16__s1",
+  "M6-SmolLM3-3B__vanilla_bf16__s2"
+ ]
+}

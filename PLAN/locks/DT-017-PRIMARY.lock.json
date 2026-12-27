@@ -1,0 +1,30 @@
+{
+ "rule": "DT-017 primary cross-fit: fresh attribution and rankings, primary fold-local donors, 40-60 GPU-hours",
+ "created": "2026-12-25T15:26:39",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt017/folds.py": "721fb7464df16068b8dd883ee72d59599dd463c4fbef227076c46269f7950b39",
+  "scripts/dt017/candidates.py": "d6c19f2cfc81bec00c66ec0d7f9b8ec2907d884a2ce970fefc38c79764822824",
+  "scripts/dt017/attribute_crossfit.py": "7f58b48b119d3e65e15aa4f6e4da6cddef723ac1ed31867586e836a71615c25e",
+  "scripts/dt017/null_top_crossfit.py": "da3eab4ad75fa9a5d3f16ee4a55fa9fc5f680d4e2db3747f0315e5e83b824c0d",
+  "scripts/dt017/knockin_crossfit.py": "f931c145eaae8568ba464e21fb7a5cd4b0af91b33a24e9ed2ecb544468de1f89",
+  "scripts/dt017/attribute_aicr.sh": "bfd1fa1084785c0edd50ed45b4eeb0f0b13f8cd20b81e7c60d2df574f7527bd4",
+  "scripts/dt017/rank_aicr.sh": "8b46e39dd0203bd73ca181bc1e318f1be20ebcd757237f7d84d58c8d1d00fe08",
+  "scripts/dt017/run_crossfit_aicr.sh": "cdc3ef423dba1b657a52589088362af92ff3288d40b64d1f0f1d02ff4d2dc694",
+  "scripts/dt017/smoke_aicr.sh": "715d32277a03c66a4262198e96e6d468a1f89bdf95c3fceb99620169507bf2ba",
+  "scripts/dt017/check_smoke.py": "0a228d714562b3c45ff9bdcec78d377376637a2bc952ab07d8296103b54ab9e0",
+  "scripts/dt015/rerank_null.py": "bb54a6441222e189ee79a1f84ebe7e0f6d604d6aff3cc3e6eb737d3f72f5a936",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "src/mistill/intervene.py": "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665",
+  "src/mistill/events.py": "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a",
+  "src/mistill/tasks/icd.py": "007fdd52e035634e68fa19f3ff508619fbc85530d2357b3b3debea195d4d4183",
+  "tests/test_dt017_candidates.py": "0b7c75b976e2ddb09bcde105d868ae27ebe7041c84a55e59403549016a8406fc",
+  "tests/test_dt017_folds.py": "6f3da8e186e4ddc005e5a936ee1a858a3620283dc225cc9989eb2d403c86d9e3",
+  "tests/test_dt017_smoke.py": "b3939991c8b825820c6c79bf54f4ae2043a70f73d86576bdcfe58c74f368b488"
+ },
+ "input_sha256": {
+  "PLAN/DT-017-TEACHER-CROSSFIT.md": "6d176c97b39d736483f897862ef5c07ba72cd6bbc30d1d58577fe341ddf47971"
+ }
+}

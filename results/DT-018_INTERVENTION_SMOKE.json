@@ -1,0 +1,9 @@
+{
+ "completed_notes": {
+  "full": 1,
+  "attn_only": 1,
+  "aattn": 1,
+  "event_weight": 1
+ },
+ "PASS": true
+}

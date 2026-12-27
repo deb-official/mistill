@@ -1,0 +1,21 @@
+{
+ "rule": "DT-017 patient folds, fold-local donor smoke, fresh controls; full run only after passing smoke and cost review",
+ "created": "2026-12-25T13:12:44",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt017/folds.py": "dd836a641a6057a001960607c0993550bb4f661f60dbfffc2ad8019cbf18d1d9",
+  "scripts/dt017/knockin_crossfit.py": "f931c145eaae8568ba464e21fb7a5cd4b0af91b33a24e9ed2ecb544468de1f89",
+  "scripts/dt017/smoke_aicr.sh": "715d32277a03c66a4262198e96e6d468a1f89bdf95c3fceb99620169507bf2ba",
+  "scripts/dt017/check_smoke.py": "0a228d714562b3c45ff9bdcec78d377376637a2bc952ab07d8296103b54ab9e0",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "src/mistill/intervene.py": "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665",
+  "src/mistill/events.py": "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a",
+  "src/mistill/tasks/icd.py": "007fdd52e035634e68fa19f3ff508619fbc85530d2357b3b3debea195d4d4183",
+  "tests/test_dt017_folds.py": "35f0ec52ac963be9dc1d4c09f9faf9cd15e03543cf769943c2bec2de3ef28458",
+  "tests/test_dt017_smoke.py": "b3939991c8b825820c6c79bf54f4ae2043a70f73d86576bdcfe58c74f368b488"
+ },
+ "input_sha256": {
+  "PLAN/DT-017-TEACHER-CROSSFIT.md": "752360fc93c14b4de2f16d2db5f76faa91c7e3226b65420908616beeba8dc800"
+ }
+}

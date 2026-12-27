@@ -110,7 +110,7 @@ def control_pools(raw, mode, pool_seed, n_heads, kinds=CONTROL_KINDS):
 
 
 def mech_targets_for(model, tok, prompt, trace, gold, inv, args, pools, layers, W_by_layer, n_heads, task=None, ex=None,
-                     pools_ctl=None):
+                     pools_ctl=None, terms=("attn", "write", "inter")):
     """The teacher's PhaseTargets for one trace, plus everything the student needs to rebuild
     the identical row layout and bucket axis."""
     ids, n_prompt, off, text = encode_sequence(tok, prompt, trace, args.thinking)
@@ -133,13 +133,14 @@ def mech_targets_for(model, tok, prompt, trace, gold, inv, args, pools, layers, 
 
     x = torch.tensor([ids], device=model.device)
     cap = AttentionCapture(model, layers=layers, query_positions=pos_all)
-    tap = TG.WriteTap(model, layers).attach(pos_all)
+    tap = TG.WriteTap(model, layers).attach(pos_all) if "write" in terms or "inter" in terms else None
     inner = getattr(model, "model", model)
     try:
         with cap.capturing(), torch.no_grad():
-            h = inner(x).last_hidden_state[0]                                # (S, D), already final-normed
+            h = inner(x).last_hidden_state[0]
     finally:
-        tap.remove()
+        if tap is not None:
+            tap.remove()
     U = model.lm_head.weight
 
     def att_fn(layer, positions):
@@ -151,16 +152,16 @@ def mech_targets_for(model, tok, prompt, trace, gold, inv, args, pools, layers, 
 
     out, ctl = {}, {}
     for phase in task.spec.loss_phases:
-        pt = TG.phase_targets(plan, phase, pools, att_fn, base_tb, coff, n_base,
-                              z_fn=tap.at, W_by_layer=W_by_layer, U=U, logits_fn=logits_fn, n_heads=n_heads)
+        pt = TG.phase_targets(plan, phase, pools, att_fn, base_tb, coff, n_base, terms=terms,
+                              z_fn=tap.at if tap is not None else None, W_by_layer=W_by_layer, U=U, logits_fn=logits_fn, n_heads=n_heads)
         if pt is None:
             continue
         out[phase] = {"p": pt.p.half().cpu(), "m": pt.m.float().cpu(), "c": pt.c.float().cpu(),
                       "rows": [(r.pos, r.pool, r.ev, r.w) for r in plan.rows[phase]],
                       "keys": TG.row_keys(plan, phase)}
         if pools_ctl is not None:                                            # DT-009: the same forward pass read through the control pools
-            pc = TG.phase_targets(plan, phase, pools_ctl, att_fn, base_tb, coff, n_base,
-                                  z_fn=tap.at, W_by_layer=W_by_layer, U=U, logits_fn=logits_fn, n_heads=n_heads)
+            pc = TG.phase_targets(plan, phase, pools_ctl, att_fn, base_tb, coff, n_base, terms=terms,
+                                  z_fn=tap.at if tap is not None else None, W_by_layer=W_by_layer, U=U, logits_fn=logits_fn, n_heads=n_heads)
             ctl[phase] = {"p": pc.p.half().cpu(), "m": pc.m.float().cpu(), "c": pc.c.float().cpu()}
     del cap, h
     return {"phases": out, "_ctl": ctl if pools_ctl is not None else None,

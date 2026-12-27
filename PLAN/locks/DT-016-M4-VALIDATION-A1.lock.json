@@ -1,0 +1,13 @@
+{
+ "rule": "DT-016 amendment 1: shared note vector in seed x note bootstrap; canceled job 2371968 excluded before any result existed",
+ "created": "2026-12-24T23:46:55",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt016/m4_audit.py": "61844e63f9b6458766188849c691c86b59fc5f8e2f13777d4f691b02d45c9c97",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "tests/test_dt016_m4_audit.py": "2a96a20e1c778a3f54b60dc194e99aa71d2aab81723cc414324441d779063803"
+ },
+ "input_sha256": {
+  "PLAN/DT-016-M4-VALIDATION.md": "f3f22a6cfdcba19595515e84f8e63aa0e10bffdf3928b02e105d8678e09858b7"
+ }
+}

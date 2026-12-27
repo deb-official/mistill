@@ -1,0 +1,32 @@
+{
+ "rule": "DT-017 primary cross-fit amendment 3: full-identifier random streams and separate controls for every displayed ranking",
+ "created": "2026-12-25T15:34:41",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt017/folds.py": "721fb7464df16068b8dd883ee72d59599dd463c4fbef227076c46269f7950b39",
+  "scripts/dt017/candidates.py": "d6c19f2cfc81bec00c66ec0d7f9b8ec2907d884a2ce970fefc38c79764822824",
+  "scripts/dt017/controls.py": "84a33139dc3de839ac2111ba985641a01aa24a3b7890ed9dfb11f5fc340f20a4",
+  "scripts/dt017/attribute_crossfit.py": "7f58b48b119d3e65e15aa4f6e4da6cddef723ac1ed31867586e836a71615c25e",
+  "scripts/dt017/null_top_crossfit.py": "da3eab4ad75fa9a5d3f16ee4a55fa9fc5f680d4e2db3747f0315e5e83b824c0d",
+  "scripts/dt017/knockin_crossfit.py": "a6aa9757d28f515f969b31a19236c3477de11e546aef57c6d6ecc50941ba5319",
+  "scripts/dt017/attribute_aicr.sh": "bfd1fa1084785c0edd50ed45b4eeb0f0b13f8cd20b81e7c60d2df574f7527bd4",
+  "scripts/dt017/rank_aicr.sh": "8b46e39dd0203bd73ca181bc1e318f1be20ebcd757237f7d84d58c8d1d00fe08",
+  "scripts/dt017/run_crossfit_aicr.sh": "cdc3ef423dba1b657a52589088362af92ff3288d40b64d1f0f1d02ff4d2dc694",
+  "scripts/dt017/smoke_aicr.sh": "715d32277a03c66a4262198e96e6d468a1f89bdf95c3fceb99620169507bf2ba",
+  "scripts/dt017/check_smoke.py": "1ca5b4283c177ef4f645b449f8f954f1e9a6ebf87bb510204a63298c13cf60a7",
+  "scripts/dt015/rerank_null.py": "bb54a6441222e189ee79a1f84ebe7e0f6d604d6aff3cc3e6eb737d3f72f5a936",
+  "scripts/read_attribution.py": "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "src/mistill/intervene.py": "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665",
+  "src/mistill/events.py": "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a",
+  "src/mistill/tasks/icd.py": "007fdd52e035634e68fa19f3ff508619fbc85530d2357b3b3debea195d4d4183",
+  "tests/test_dt017_candidates.py": "0b7c75b976e2ddb09bcde105d868ae27ebe7041c84a55e59403549016a8406fc",
+  "tests/test_dt017_controls.py": "4c0293c6584c3f5a028ae28432c6356649aaa73146f0ca8d5619a9573f0bc851",
+  "tests/test_dt017_folds.py": "6f3da8e186e4ddc005e5a936ee1a858a3620283dc225cc9989eb2d403c86d9e3",
+  "tests/test_dt017_smoke.py": "40a2698836f498426b3bdb8ee35e851a567c32f9f95981e0800f789cf3272eed"
+ },
+ "input_sha256": {
+  "PLAN/DT-017-TEACHER-CROSSFIT.md": "34a934f96ae77292ca9b09751789e72a78cf247375931c72b5262c4e32e811f0"
+ }
+}

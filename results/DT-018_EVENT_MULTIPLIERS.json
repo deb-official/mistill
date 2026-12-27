@@ -1,0 +1,18 @@
+{
+ "format": "dt018_event_multipliers_v1",
+ "status": "pending_verification",
+ "rule": "1 + full_auxiliary_over_unweighted_CoT / event_extra_over_unweighted_CoT_at_w2",
+ "doses": {
+  "0.01": {
+   "target_ratio": 0.0348510641716774,
+   "ratio_at_w2": 0.0019681267352795314,
+   "multiplier": 18.707734
+  },
+  "0.03": {
+   "target_ratio": 0.10455182698582298,
+   "ratio_at_w2": 0.0019681267352795314,
+   "multiplier": 54.122507
+  }
+ },
+ "source_training_smoke_sha256": "23dfabd702ad16127e8ae72b6a62cf07a4daf95fcb5f3a311152a3b5e2585145"
+}

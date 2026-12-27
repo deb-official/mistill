@@ -144,3 +144,20 @@ The fifth run (AICR 2274974) still excluded every note in §4: besides the event
 records per-arm measured fields (`margin`, `site`; checked on 40 notes of SmolLM3-3B seed 1, where these are the only
 fields that differ). The comparison is therefore made on the event identity only: kind, code, mention index, character
 index, position q and target id. The common-event values were again NaN, and nothing was read from them.
+
+## Amendment 6 (2026-12-21, §8 statistic; a bug fix, applied before any re-read is interpreted)
+
+Round-3 reviewers (R3c A4; checked in `icml2027/reviews/round3/verify/V_R3c.md` A4 and the synthesis, fix 2) found that the
+seed × note ("two-level") bootstrap of §8 (`read_r2.py`, `two_level`) drew the notes independently inside each drawn seed pair,
+although every pair is read on the same notes. That breaks the cross-seed covariance of the per-note differences and
+understates the note variance, so the seed × note intervals were too narrow. It affects only the seed × note intervals (the
+own-heads and task "two_level" fields: Tables 50–51 and the "resampling seeds and notes" count); the note bootstrap
+(seed-averaged per note; corpus micro-F1 with one index set shared across pairs) and the seed-level t intervals are unaffected.
+Fix: each replicate draws the seed pairs with replacement and ONE note index set over the notes, shared by every drawn pair;
+the per-pair differences are aligned by note id (own heads: dicts keyed by note over the union of the pairs' notes, a pair
+missing a drawn note averaging over the drawn notes it has; task: the arrays already share one note order, which `s8_task`
+checks). Unit test: `tests/test_icml_r2_two_level.py`. Consequence for the stream: the corpus micro-F1 note bootstrap of §8
+draws from the same generator after the mean-note two-level call, so its interval moves by resampling noise only; it is
+re-reported from the re-read. The re-read is run once from the committed fix, writes to a new directory
+(`artifacts/ICML-R2-A6/`; the original output stays), and the numbers pipeline takes §8 from it (`MISTILL_R2=ICML-R2-A6`).
+No margin, threshold, run set, estimand or reading rule changes, and this fix is applied before any re-read value is looked at.

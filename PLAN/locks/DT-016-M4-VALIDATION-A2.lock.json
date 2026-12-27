@@ -1,0 +1,13 @@
+{
+ "rule": "DT-016 amendment 2: Qwen-only rejection strata; sibling, competitor, and near-miss identity guard",
+ "created": "2026-12-24T23:56:15",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt016/m4_audit.py": "3e67959031198f00762f47f6d3e9493520e408879cdba50050bfed5ea0ba23a9",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "tests/test_dt016_m4_audit.py": "1313f82bf9d4f3d207069fc1a8fe2f1b658d335cfd955e8932f69a6d8e54d6b3"
+ },
+ "input_sha256": {
+  "PLAN/DT-016-M4-VALIDATION.md": "ee4b11f56e461323a4807b360ac8e2ca40173dfafa859577b7344bca206eb6e6"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "rule": "DT-016 B1 one-note full versus restricted global-ki smoke; tolerance 1e-5 nat before any 12-cell launch",
+ "created": "2026-12-25T01:11:58",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/dt016/knockin_cross.py": "fe8ea2e63240947ab0ca3db0d7d4fb97468685c686ee60e92a51ec98309cbcf1",
+  "scripts/dt016/cross_mode.py": "0d95dd0a045de245f0db63c923b9008adfe0d1ad0e8278d5229a7f110f00c3ad",
+  "scripts/dt016/check_smoke.py": "e91bbea0e84e9ed76f1dfe0b688456bd7c79f630ca11fdd03684ee3d70ae5093",
+  "scripts/dt016/smoke_aicr.sh": "64b68c7909d42cab8eff85fd0ed764582f76714ff041c03e1b6b1780837b08b6",
+  "tests/test_dt016_cross_mode.py": "17af369172ab8fc69536871b20928aef9a3435f08f438f902bbed971b277e698",
+  "tests/test_dt016_cross_smoke.py": "eabb6d388e011163fe07ef257d1cda9c2f322aa1f54395b285242f371252b734"
+ },
+ "input_sha256": {
+  "PLAN/DT-016-M4-VALIDATION.md": "f4194bbda48c8699302f650b943bd2f3f2a0c7bcf2385ef992f6ff2eae44c048"
+ }
+}

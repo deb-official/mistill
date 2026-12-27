@@ -1,0 +1,22 @@
+{
+ "rule": "DT-016 B1 full 12-cell fixed-ranking by checkpoint crossing after exact smoke; estimated 10 GPU-hours",
+ "created": "2026-12-25T01:32:20",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt016/knockin_cross.py": "fe8ea2e63240947ab0ca3db0d7d4fb97468685c686ee60e92a51ec98309cbcf1",
+  "scripts/dt016/cross_mode.py": "0d95dd0a045de245f0db63c923b9008adfe0d1ad0e8278d5229a7f110f00c3ad",
+  "scripts/dt016/cross_manifest.py": "107e2b96801c567b79a12ece0f6ccff0ddb42eb7b99eaba7ea9dcb1cdf18f556",
+  "scripts/dt016/run_cross_aicr.sh": "721b2e41ce53e232d3af4863c5e6fa5f52220264925ec44995d338d1423fd184",
+  "scripts/dt016/submit_cross_aicr.sh": "3fb230db00d47b85518f57eaf6f53303fcc8d5df99ed352d691e6a71b590cee6",
+  "scripts/dt016/cross_read.py": "2473560a09a4c7fb5c47f0660483274f5c7cadb55df1311c6d5a8c65a65b4f76",
+  "scripts/dt016/m4_audit.py": "af4c69d4441c2b3283120c91eb90a8ca4bb06ec13dd8306e526d55c1962bef67",
+  "tests/test_dt016_cross_mode.py": "17af369172ab8fc69536871b20928aef9a3435f08f438f902bbed971b277e698",
+  "tests/test_dt016_cross_smoke.py": "eabb6d388e011163fe07ef257d1cda9c2f322aa1f54395b285242f371252b734",
+  "tests/test_dt016_cross_manifest.py": "232506d3d06684a09d231a20a7a81d8172d9197b1ff85c0429a6be5796b92ec4",
+  "tests/test_dt016_cross_read.py": "93b63ab5e8d8578dae3316a01f0e4f24b56b6e5a67a99cba7bf015d69f1e6951"
+ },
+ "input_sha256": {
+  "PLAN/DT-016-M4-VALIDATION.md": "99760289abf0ff68ed588d555c4e325283a4e39d31c598f9df1650a5d6977fc2",
+  "PLAN/locks/DT-016-CROSS-B1-MANIFEST.json": "e849bc5b52f0a37ac177646e7b57b930901f91a76bd1dae5efb8ee73c478b227"
+ }
+}

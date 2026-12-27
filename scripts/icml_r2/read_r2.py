@@ -101,19 +101,39 @@ def boot1(v, rng):
 
 
 def two_level(per_pair, rng, stat=None):
-    """per_pair: list of arrays (per-note differences of one seed pair) or of payloads for `stat`.
-    Resample seed pairs, then notes within each drawn pair; statistic = mean over drawn pairs."""
+    """Seed x note bootstrap. Each replicate draws seed pairs with replacement and ONE note index set, shared by every
+    drawn pair (amendment 6: all pairs are read on the same notes, so drawing notes independently per pair understated
+    the note variance). Statistic = mean over the drawn pairs.
+
+    per_pair: list of {note_id: per-note difference} dicts (one per seed pair; aligned here by note id over the union,
+    a pair missing a drawn note averages over the drawn notes it has), or, with `stat`, payloads that share the same
+    note order and carry "n" (the caller checks the alignment); stat(payload, idx) -> float."""
     P = len(per_pair)
     out = np.empty(B)
-    for b in range(B):
-        js = rng.integers(0, P, P)
-        acc = 0.0
-        for j in js:
-            x = per_pair[j]
-            n = len(x) if stat is None else x["n"]
+    if stat is None:
+        ids = sorted(set().union(*per_pair))
+        M = np.full((P, len(ids)), np.nan)
+        for j, d in enumerate(per_pair):
+            for i, n in enumerate(ids):
+                if n in d:
+                    M[j, i] = d[n]
+        U = len(ids)
+        for b in range(B):
+            js = rng.integers(0, P, P)
+            idx = rng.integers(0, U, U)
+            acc = 0.0
+            for j in js:
+                acc += float(np.nanmean(M[j, idx]))
+            out[b] = acc / P
+    else:
+        ns = {x["n"] for x in per_pair}
+        if len(ns) != 1:
+            raise SystemExit(f"two_level: payloads on different note counts {sorted(ns)}")
+        n = ns.pop()
+        for b in range(B):
+            js = rng.integers(0, P, P)
             idx = rng.integers(0, n, n)
-            acc += float(np.asarray(x)[idx].mean()) if stat is None else stat(x, idx)
-        out[b] = acc / P
+            out[b] = sum(stat(per_pair[j], idx) for j in js) / P
     return float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))
 
 
@@ -185,11 +205,12 @@ def evrecs(p: Path):
 
 def clustered(pairs_pn, rng):
     """pairs_pn: [(per_note_a, per_note_b)] -> note-clustered mean + note bootstrap, seed-level t, two-level."""
-    by, per_pair = {}, []
+    by, per_pair, per_pair_id = {}, [], []
     for pa, pb in pairs_pn:
         sh = sorted(set(pa) & set(pb))
         d = np.array([pa[n] - pb[n] for n in sh])
         per_pair.append(d)
+        per_pair_id.append(dict(zip(sh, d)))
         for n, x in zip(sh, d):
             by.setdefault(n, []).append(x)
     cl = np.array([float(np.mean(v)) for v in by.values()])
@@ -197,7 +218,7 @@ def clustered(pairs_pn, rng):
     res = dict(n_notes=len(cl), mean=m, lo=lo, hi=hi, higher=int((cl > 0).sum()), lower=int((cl < 0).sum()),
                seed_level=tci([x.mean() for x in per_pair]))
     if len(per_pair) > 1:
-        a, b = two_level(per_pair, rng)
+        a, b = two_level(per_pair_id, rng)
         res["two_level"] = dict(mean=float(np.mean([x.mean() for x in per_pair])), lo=a, hi=b)
     return res
 
@@ -360,7 +381,7 @@ def s8_task(evals, S, arm, ref, seeds, rng):
     m, lo, hi = boot1(da, rng)
     mn = dict(mean=m, lo=lo, hi=hi, seed_level=tci([(a["f1_note"] - b["f1_note"]).mean() for a, b in pairs]))
     if len(pairs) > 1:
-        mn["two_level"] = dict(zip(("lo", "hi"), two_level([a["f1_note"] - b["f1_note"] for a, b in pairs], rng)))
+        mn["two_level"] = dict(zip(("lo", "hi"), two_level([dict(zip(ids, a["f1_note"] - b["f1_note"])) for a, b in pairs], rng)))
     # corpus micro-F1
     point = float(np.mean([pf(a, allidx) - pf(b, allidx) for a, b in pairs]))
     bs = np.empty(B)

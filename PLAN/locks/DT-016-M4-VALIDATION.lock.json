@@ -1,0 +1,13 @@
+{
+ "rule": "DT-016 Stage A CPU audit and Stage B fixed-ranking validation; no result before this lock. Base commit; content hashes are authoritative in this archived working copy.",
+ "created": "2026-12-24T23:39:07",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt016/m4_audit.py": "49c6ead2502964a5a6170bed66e57d63334012d52346ea8609fbebd528d74598",
+  "scripts/m4_paired.py": "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794",
+  "tests/test_dt016_m4_audit.py": "17044f619d3b7bf54e2ab9bb08a4ff9928ec8273b766b9b2628bcd8d61300094"
+ },
+ "input_sha256": {
+  "PLAN/DT-016-M4-VALIDATION.md": "58ea04ec94702536ebc934c1e0dc74f2ec9978e719c0dcca5d2c66c95fcb1085"
+ }
+}

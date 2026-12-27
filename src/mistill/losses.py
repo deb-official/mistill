@@ -119,14 +119,15 @@ def ce_chunked(student_logits, tokens, head=None, weights=None):
     return chunked_sum(lambda lg, tk, w: w * F.cross_entropy(lg.float(), tk, reduction="none"), student_logits, tokens, weights.float(), head=head) / student_logits.shape[0]
 
 
-def uld_chunked(student_logits, top_lp, log_tail, head=None):
-    def f(lg, tl, lt):
+def uld_chunked(student_logits, top_lp, log_tail, head=None, weights=None):
+    def f(lg, tl, lt, w):
         k = tl.shape[-1]
         t = torch.cat([tl.exp(), lt.exp().unsqueeze(-1)], -1)
         s_top = F.log_softmax(lg.float(), dim=-1).topk(k, dim=-1).values.exp()
         s = torch.cat([s_top, (1 - s_top.sum(-1, keepdim=True)).clamp_min(0)], -1)
-        return (t.sort(-1, descending=True).values - s.sort(-1, descending=True).values).abs().sum(-1)
-    return chunked_sum(f, student_logits, top_lp, log_tail, head=head) / student_logits.shape[0]
+        return w * (t.sort(-1, descending=True).values - s.sort(-1, descending=True).values).abs().sum(-1)
+    ones = torch.ones(student_logits.shape[0], device=student_logits.device, dtype=torch.float32) if weights is None else weights.float()
+    return chunked_sum(f, student_logits, top_lp, log_tail, ones, head=head) / student_logits.shape[0]
 
 
 # ------------------------------------------------------------------ feature KD

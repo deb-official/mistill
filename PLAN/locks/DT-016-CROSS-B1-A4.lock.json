@@ -1,0 +1,24 @@
+{
+ "rule": "DT-016 B1 amendment 4: split test, boxB CoT checkpoints, invalid array 2374113 excluded",
+ "created": "2026-12-25T06:15:32",
+ "code_commit": "a40781408ecda75c7c643ad0c7ecf72ad795db77",
+ "code_sha256": {
+  "scripts/dt016/knockin_cross.py": "fe8ea2e63240947ab0ca3db0d7d4fb97468685c686ee60e92a51ec98309cbcf1",
+  "scripts/dt016/cross_mode.py": "0d95dd0a045de245f0db63c923b9008adfe0d1ad0e8278d5229a7f110f00c3ad",
+  "scripts/dt016/cross_manifest.py": "50317455bdc78de4c02307f9f699627026ac7056b673a12113e81764b518b547",
+  "scripts/dt016/run_cross_aicr.sh": "bdc604277fcd6b10130a4d41426babbef95971028466f63479aab4c3c6c1812f",
+  "scripts/dt016/submit_cross_aicr.sh": "a9b966a1fc124b0f59537353c62a2c63de5e6ce8bb4291da013190eedf28d832",
+  "scripts/dt016/smoke_aicr.sh": "532515095c4c282ac3be7be8fa6b6ac58d277a0c258a355e7c3ff88d8d0b6fdc",
+  "scripts/dt016/check_smoke.py": "e91bbea0e84e9ed76f1dfe0b688456bd7c79f630ca11fdd03684ee3d70ae5093",
+  "scripts/dt016/cross_read.py": "2473560a09a4c7fb5c47f0660483274f5c7cadb55df1311c6d5a8c65a65b4f76",
+  "scripts/dt016/m4_audit.py": "af4c69d4441c2b3283120c91eb90a8ca4bb06ec13dd8306e526d55c1962bef67",
+  "tests/test_dt016_cross_mode.py": "17af369172ab8fc69536871b20928aef9a3435f08f438f902bbed971b277e698",
+  "tests/test_dt016_cross_smoke.py": "eabb6d388e011163fe07ef257d1cda9c2f322aa1f54395b285242f371252b734",
+  "tests/test_dt016_cross_manifest.py": "2c430de05657221e8b1616f6812a9c893a5c670ec857c7fabb1e7d48fd8045de",
+  "tests/test_dt016_cross_read.py": "93b63ab5e8d8578dae3316a01f0e4f24b56b6e5a67a99cba7bf015d69f1e6951"
+ },
+ "input_sha256": {
+  "PLAN/DT-016-M4-VALIDATION.md": "e6948847a3d69287baec59915ae531365d0689ec59a2ea024391c341a57c3c8a",
+  "PLAN/locks/DT-016-CROSS-B1-MANIFEST.json": "01f18399a1216944278b15349a63d42442044b875f3d8d290f0c86bb40456148"
+ }
+}

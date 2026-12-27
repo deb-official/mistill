@@ -50,6 +50,7 @@ from mistill.intervene import out_proj_module  # noqa: E402
 from mistill.losses import attention_bucket_kl, ce_chunked, hidden_mse, l_cot, pool_attention, uld_chunked, uniform_layer_map  # noqa: E402
 from mistill import mech as M  # noqa: E402
 from mistill import targets as TG  # noqa: E402
+from mistill import aattn as AA  # noqa: E402
 from mistill.tasks import TASK_NAMES, get_task  # noqa: E402
 
 
@@ -110,6 +111,19 @@ def event_weights(args, ex, T, n_prompt, device):
     idx = torch.tensor(sorted(p for p in pos if 0 <= p < T), dtype=torch.long)
     w[idx] = float(args.event_weight)
     return w.to(device)
+
+
+def cross_event_weights(args, ex, prompt, trace, off, n_prompt, tok, inv, task, device, coverage):
+    rec = torch.load(Path(args.mech_targets) / f"{ex}.mech.pt", weights_only=False, map_location="cpu")
+    own = AA.extract_events(task, tok, inv, prompt, trace, [], args.seed, ex)
+    coff = TG.canonical_offsets(off, n_prompt, prompt + trace, prompt)
+    cfg = json.loads((Path(args.mech_targets) / "mech_config.json").read_text())
+    weights, counts = AA.aligned_event_weights(rec, own, coff, n_prompt, len(off) - n_prompt, prompt + trace,
+                                               cfg["window"], task.spec, args.event_weight)
+    for key, value in counts.items():
+        coverage[key] = coverage.get(key, 0) + value
+    coverage["notes"] = coverage.get("notes", 0) + 1
+    return weights.to(device)
 
 
 def chat_prefix(tok, prompt, thinking):
@@ -354,12 +368,20 @@ class MechArm:
         # pool can be frozen while the training seed varies; before this flag the draw also mixed in
         # hash(kind), which Python randomizes per process, so no earlier pool was reproducible from its seed.
         self.pool_seed = args.pool_seed if args.pool_seed is not None else args.seed
-        self.raw = student_pools(head_sets, locus_sets, args.k, args.tau_scale, args.heads, self.pool_seed, self.n_layers, self.n_heads, log=log, task=self.task)
+        pf = getattr(args, "pool_file", "")
+        if args.heads == "attn_mass":
+            if head_sets or locus_sets:
+                raise ValueError("A-attn forbids causal head sets and locus sets")
+            if self.terms != ("attn",) or self.target_key != "nearmiss" or args.k != 40 or not pf:
+                raise ValueError("A-attn requires --terms attn --target-key nearmiss --k 40 and --pool-file")
+            self.raw = AA.read_pool_file(pf, self.task.spec)
+        else:
+            self.raw = student_pools(head_sets, locus_sets, args.k, args.tau_scale, args.heads, self.pool_seed, self.n_layers, self.n_heads, log=log, task=self.task)
         # DT-004 E16: the pools actually used are serialised -- written to --pool-file on first use, read back and
         # ENFORCED when the file exists (a frozen pool across seeds / hosts: the file wins, a mismatch with the fresh
         # draw is logged and recorded), and copied into config.json either way.
-        self.pool_source, self.pool_matches_draw = ("hd" if args.heads == "hd" else "drawn"), None
-        pf = getattr(args, "pool_file", "")
+        self.pool_source = "attention_mass" if args.heads == "attn_mass" else ("hd" if args.heads == "hd" else "drawn")
+        self.pool_matches_draw = None
         if pf:
             pf = Path(pf)
             if pf.exists():
@@ -369,7 +391,7 @@ class MechArm:
                 if not self.pool_matches_draw:
                     log(f"WARNING: --pool-file {pf} differs from the pool this run would draw (heads={args.heads}, pool_seed={self.pool_seed}); the FILE is used")
                 self.raw = {kind: dict(w) for kind, w in pools.items()}
-                self.pool_source = f"file:{pf}"
+                self.pool_source = f"attention_mass:{pf}" if args.heads == "attn_mass" else f"file:{pf}"
                 log(f"mech: pools read from {pf} (written {stored.get('meta', {}).get('written_at', '?')}; matches a fresh draw: {self.pool_matches_draw})")
             else:
                 pf.parent.mkdir(parents=True, exist_ok=True)
@@ -409,18 +431,8 @@ class MechArm:
             return events
         ev, summ = self.task.extract_events(trace, tok, self.task.example_context(inv, self.example_id), gold=[], seed=self.seed, example_id=self.example_id)
         t_off = [tuple(o) for o in tok(trace, add_special_tokens=False, return_offsets_mapping=True)["offset_mapping"]]
-        own = {}                                             # legacy key -> own events, in extraction order
-        for e in self.task.teacher_events(ev, t_off, self.prompt_len, self.buckets, self.full, ctx=summ):
-            own.setdefault((e.kind, e.code, e.mention_index, e.anchor), []).append(e)
-        out = []
-        for e in events:
-            # legacy: the last own event of the key (what the pre-DT-014 dict returned); nearmiss: the own event with
-            # the same near-miss (TG.match_own_event)
-            o = TG.match_own_event(e, own.get((e.kind, e.code, e.mention_index, e.anchor), []), self.target_key, self.full)
-            if o is None:
-                continue                                     # this tokenizer has no such decision
-            out.append(replace(e, target_id=o.target_id, competitor_ids=list(o.competitor_ids)))
-        return out
+        own = self.task.teacher_events(ev, t_off, self.prompt_len, self.buckets, self.full, ctx=summ)
+        return [student for _, student in AA.matched_pairs(events, own, self.full, self.target_key)]
 
     def mem(self, tag):
         """Allocated / reserved GiB at a named point. The mech arm OOM'd on a 95 GiB card at
@@ -572,7 +584,7 @@ def main() -> int:
     ap.add_argument("--student-head-sets", default="", help="HD-S head_sets_contrast.json for THIS student (w^S)")
     ap.add_argument("--student-locus-sets", default="", help="HD-S head_sets_locus.json; without it the P1 window uses the emission set")
     ap.add_argument("--phases", choices=["p1", "p2", "both"], default="both", help="ablation A")
-    ap.add_argument("--heads", choices=["hd", "random", "bottom", "uniform"], default="hd", help="ablation B / the appendix control: which heads carry the pool's weights; uniform = every head of the HD pool's layers with equal weight (the event-local uniform-attention control, rebuttal W2.3)")
+    ap.add_argument("--heads", choices=["hd", "random", "bottom", "uniform", "attn_mass"], default="hd", help="ablation B / the appendix control: which heads carry the pool's weights; uniform = every head of the HD pool's layers with equal weight (the event-local uniform-attention control, rebuttal W2.3); attn_mass = DT-018 patch-free pools from --pool-file")
     ap.add_argument("--event-weight", type=float, default=1.0, help="rebuttal W2.1 (event-weighted CoT-KD): multiply the CE / KL loss at the teacher's event tokens and P1 window positions (from --mech-targets) by this factor; vanilla arm, same-tokenizer student")
     ap.add_argument("--positions", choices=["events", "random"], default="events", help="ablation B: RandPos reads the same targets at uniformly sampled trace positions")
     ap.add_argument("--terms", default="attn,write,inter", help="ablation C: which of the three terms each phase uses")
@@ -624,7 +636,7 @@ def main() -> int:
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     cuda = torch.cuda.is_available()
     items = load_corpus(args.data, args.traces, args.targets if args.kl_mode in ("topk", "uld") else "", args.split, args.limit,
-                        mech_targets=args.mech_targets if args.arm == "mech" else "",
+                        mech_targets=args.mech_targets if args.arm == "mech" or args.event_weight != 1.0 else "",
                         only=[x for x in args.only.split(",") if x])
     assert items, "no trainable examples (valid trace + targets)"
     (out / "config.json").write_text(json.dumps({**vars(args), "n_examples": len(items),
@@ -666,7 +678,7 @@ def main() -> int:
     mech = None
     mech_inv = None
     if args.arm == "mech":
-        assert args.mech_targets and args.student_head_sets, "--arm mech needs --mech-targets and --student-head-sets"
+        assert args.mech_targets and (args.student_head_sets or args.heads == "attn_mass"), "--arm mech needs --mech-targets and --student-head-sets, except A-attn"
         mech = MechArm(args.mech_targets, args.student_head_sets, args.student_locus_sets, model, args, task=task)
         cj = json.loads((out / "config.json").read_text())                 # DT-004 E16: the pools used, in the run's own record
         cj.update({"pools": mech.raw, "pool_source": mech.pool_source, "pool_matches_draw": mech.pool_matches_draw, "pool_seed_effective": mech.pool_seed})
@@ -683,6 +695,15 @@ def main() -> int:
         if not same_tok:                                             # a cross-family student re-derives its own ids
             mech_inv = task.load_inventory(args.data, tok, mode=mode)
             log(f"mech: cross-tokenizer student, own event ids in {mode} mode ({len(getattr(mech_inv, 'codes', getattr(mech_inv, 'examples', [])))} inventory entries)")
+    ew_inv = None
+    ew_coverage = {}
+    if args.event_weight != 1.0 and args.kl_mode == "uld":
+        if args.arm != "vanilla" or not args.mech_targets or args.target_key != "nearmiss":
+            raise ValueError("cross-tokenizer event weights require --arm vanilla --mech-targets and --target-key nearmiss")
+        mode = args.event_mode if args.event_mode != "auto" else "token"
+        ew_inv = task.load_inventory(args.data, tok, mode=mode)
+    elif args.event_weight != 1.0 and args.kl_mode not in ("topk", "uld"):
+        raise ValueError("event weights require topk or uld CoT-KD")
     d2 = None
     if args.arm == "distillm2":
         assert args.teacher and args.student_traces, "distillm2 needs --teacher and --student-traces"
@@ -796,9 +817,15 @@ def main() -> int:
                         # student position i -> teacher position whose span contains the student token's start
                         map_i = torch.searchsorted(t_off[:, 0].contiguous(), s_start, right=True) - 1
                         map_i = map_i.clamp(0, t_off.shape[0] - 1)
-                        ce = ce_chunked(feats, tokens[0], head=head)
-                        kl = uld_chunked(feats, tg["top_lp"].float()[map_i], tg["log_tail"].float()[map_i], head=head)
+                        ew = cross_event_weights(args, it["example_id"], prompt, trace, off, n_prompt, tok, ew_inv, task, odev, ew_coverage) if args.event_weight != 1.0 else None
+                        ce = ce_chunked(feats, tokens[0], head=head, weights=ew)
+                        kl = uld_chunked(feats, tg["top_lp"].float()[map_i], tg["log_tail"].float()[map_i], head=head, weights=ew)
                         loss, parts = ce + args.lambda_kl * kl, {"ce": ce.detach(), "kl": kl.detach()}
+                        if ew is not None:
+                            with torch.no_grad():
+                                ce0 = ce_chunked(feats, tokens[0], head=head)
+                                kl0 = uld_chunked(feats, tg["top_lp"].float()[map_i], tg["log_tail"].float()[map_i], head=head)
+                            parts.update(ce=ce0, kl=kl0, ev_extra=loss.detach() - ce0 - args.lambda_kl * kl0)
                     else:
                         ce = ce_chunked(feats, tokens[0], head=head); loss, parts = ce, {"ce": ce.detach(), "kl": torch.zeros(())}
                     parts = {k: v.item() for k, v in parts.items()}
@@ -860,6 +887,13 @@ def main() -> int:
     final = out / "final"
     model.to(torch.bfloat16).save_pretrained(final, safe_serialization=True)
     tok.save_pretrained(final)
+    final_cfg = json.loads((final / "config.json").read_text())
+    optimizer_dtypes = sorted({str(v.dtype) for state_ in opt.state.values() for key, v in state_.items()
+                               if key in ("exp_avg", "exp_avg_sq") and torch.is_tensor(v)})
+    (out / "precision.json").write_text(json.dumps({"master_weights": str(dtype), "autocast_bf16": bool(cuda and not args.bf16_params),
+                                                    "optimizer_state_dtypes": optimizer_dtypes,
+                                                    "inference_checkpoint": final_cfg.get("dtype") or final_cfg.get("torch_dtype"),
+                                                    "event_weight_coverage": ew_coverage}, indent=1))
     (out / "done").write_text(json.dumps({"steps": state["step"], "seconds": time.time() - t0, "finished": time.strftime("%Y-%m-%dT%H:%M:%S")}))
     ck.unlink(missing_ok=True)                                       # 45 GB of optimizer state per run; final/ is the artifact
     log(f"saved {final}; {state['step']} steps in {time.time() - t0:.0f}s")

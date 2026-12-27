@@ -1,0 +1,470 @@
+{
+ "format": "dt018_training_smoke_v1",
+ "doses": {
+  "0.01": {
+   "arms": {
+    "full": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "attention_loss_active": true,
+      "interaction_loss_active": true
+     },
+     "seconds": 225.55227255821228,
+     "peak_gib": 57.341628551483154,
+     "initial": {
+      "loss": 0.9577320665121078,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.7763048708438873,
+      "P2": 2.449085056781769,
+      "ev_extra": 0.0
+     }
+    },
+    "attn_only": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "attention_loss_active": true
+     },
+     "seconds": 203.0293083190918,
+     "peak_gib": 57.34162759780884,
+     "initial": {
+      "loss": 0.9433955103158951,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.7752658501267433,
+      "P2": 1.0164677873253822,
+      "ev_extra": 0.0
+     }
+    },
+    "aattn": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "no_causal_head_sets": true,
+      "attention_only": true,
+      "patch_free_pool_source": true,
+      "attention_loss_active": true
+     },
+     "seconds": 215.28593373298645,
+     "peak_gib": 57.34162759780884,
+     "initial": {
+      "loss": 0.9376723989844322,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.9510114416480064,
+      "P2": 0.268411111086607,
+      "ev_extra": 0.0
+     }
+    },
+    "event_weight_1.5": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 118.90380835533142,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9263889044523239,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.0009107291698455811
+     }
+    },
+    "event_weight_2": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 115.75530457496643,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9272996336221695,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.0018214583396911621
+     }
+    },
+    "event_weight_3": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 119.18337059020996,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9291210994124413,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.003642924129962921
+     }
+    },
+    "event_weight_4": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 114.18172645568848,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9309425354003906,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.0054643601179122925
+     }
+    },
+    "event_weight_6": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 111.12385416030884,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9345854595303535,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.009107284247875214
+     }
+    },
+    "event_weight_8": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 109.24379134178162,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9382283613085747,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.012750186026096344
+     }
+    }
+   },
+   "multiplier_selection": {
+    "rule": "closest initial extra-CoT-loss / unweighted-CoT-loss ratio to full MISTILL auxiliary / CoT ratio; ties by smaller multiplier",
+    "target_ratio": 0.0348510641716774,
+    "candidate_ratios": {
+     "1.5": 0.0009840633676397657,
+     "2.0": 0.0019681267352795314,
+     "3.0": 0.003936261521079103,
+     "4.0": 0.005904364104798514,
+     "6.0": 0.009840625625877618,
+     "8.0": 0.0137768629953966
+    },
+    "selected": 8.0
+   },
+   "PASS": true
+  },
+  "0.03": {
+   "arms": {
+    "full": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "attention_loss_active": true,
+      "interaction_loss_active": true
+     },
+     "seconds": 229.85679531097412,
+     "peak_gib": 57.341628551483154,
+     "initial": {
+      "loss": 1.0222386121749878,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.7762610763311386,
+      "P2": 2.4490867257118225,
+      "ev_extra": 0.0
+     }
+    },
+    "attn_only": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "attention_loss_active": true
+     },
+     "seconds": 209.81582355499268,
+     "peak_gib": 57.34162759780884,
+     "initial": {
+      "loss": 0.9792302250862122,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.7752904072403908,
+      "P2": 1.016444094479084,
+      "ev_extra": 0.0
+     }
+    },
+    "aattn": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "no_causal_head_sets": true,
+      "attention_only": true,
+      "patch_free_pool_source": true,
+      "attention_loss_active": true
+     },
+     "seconds": 200.8595643043518,
+     "peak_gib": 57.34162759780884,
+     "initial": {
+      "loss": 0.9620609432458878,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.9510235339403152,
+      "P2": 0.2684018611907959,
+      "ev_extra": 0.0
+     }
+    },
+    "event_weight_1.5": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 113.04361391067505,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9263889044523239,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.0009107291698455811
+     }
+    },
+    "event_weight_2": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 112.78483605384827,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9272996336221695,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.0018214583396911621
+     }
+    },
+    "event_weight_3": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 114.3462302684784,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9291210994124413,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.003642924129962921
+     }
+    },
+    "event_weight_4": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 110.33258533477783,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9309425354003906,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.0054643601179122925
+     }
+    },
+    "event_weight_6": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 113.04169201850891,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9345854595303535,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.009107284247875214
+     }
+    },
+    "event_weight_8": {
+     "checks": {
+      "one_optimizer_step": true,
+      "eight_training_notes": true,
+      "fp32_master": true,
+      "fp32_optimizer": true,
+      "bf16_inference_checkpoint": true,
+      "corrected_target_key": true,
+      "finite_losses": true,
+      "event_loss_active": true,
+      "event_alignment_active": true,
+      "all_notes_aligned": true
+     },
+     "seconds": 112.25704073905945,
+     "peak_gib": 57.34163761138916,
+     "initial": {
+      "loss": 0.9382283613085747,
+      "ce": 0.6749664321541786,
+      "kl": 0.2505117431282997,
+      "P1": 0.0,
+      "P2": 0.0,
+      "ev_extra": 0.012750186026096344
+     }
+    }
+   },
+   "multiplier_selection": {
+    "rule": "closest initial extra-CoT-loss / unweighted-CoT-loss ratio to full MISTILL auxiliary / CoT ratio; ties by smaller multiplier",
+    "target_ratio": 0.10455182698582298,
+    "candidate_ratios": {
+     "1.5": 0.0009840633676397657,
+     "2.0": 0.0019681267352795314,
+     "3.0": 0.003936261521079103,
+     "4.0": 0.005904364104798514,
+     "6.0": 0.009840625625877618,
+     "8.0": 0.0137768629953966
+    },
+    "selected": 8.0
+   },
+   "PASS": true
+  }
+ },
+ "PASS": true
+}

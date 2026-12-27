@@ -1,0 +1,21 @@
+{
+ "rule": "DT-017 amendment 1: include all top-level data files in folds; failed smoke 2384296 excluded",
+ "created": "2026-12-25T13:33:55",
+ "code_commit": "bbb9610b841c82db656e7ec7de1873f2687101cc",
+ "code_sha256": {
+  "scripts/dt017/folds.py": "721fb7464df16068b8dd883ee72d59599dd463c4fbef227076c46269f7950b39",
+  "scripts/dt017/knockin_crossfit.py": "f931c145eaae8568ba464e21fb7a5cd4b0af91b33a24e9ed2ecb544468de1f89",
+  "scripts/dt017/smoke_aicr.sh": "715d32277a03c66a4262198e96e6d468a1f89bdf95c3fceb99620169507bf2ba",
+  "scripts/dt017/check_smoke.py": "0a228d714562b3c45ff9bdcec78d377376637a2bc952ab07d8296103b54ab9e0",
+  "scripts/knockin_bins.py": "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5",
+  "scripts/attribute_heads.py": "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798",
+  "src/mistill/intervene.py": "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665",
+  "src/mistill/events.py": "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a",
+  "src/mistill/tasks/icd.py": "007fdd52e035634e68fa19f3ff508619fbc85530d2357b3b3debea195d4d4183",
+  "tests/test_dt017_folds.py": "6f3da8e186e4ddc005e5a936ee1a858a3620283dc225cc9989eb2d403c86d9e3",
+  "tests/test_dt017_smoke.py": "b3939991c8b825820c6c79bf54f4ae2043a70f73d86576bdcfe58c74f368b488"
+ },
+ "input_sha256": {
+  "PLAN/DT-017-TEACHER-CROSSFIT.md": "752360fc93c14b4de2f16d2db5f76faa91c7e3226b65420908616beeba8dc800"
+ }
+}
