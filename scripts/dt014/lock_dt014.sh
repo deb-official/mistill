@@ -2,8 +2,8 @@
 # DT-014 locks (PLAN/DT-014-R2-RUNS.md §7). lock.py never rewrites an existing lock; each lock is written before the first output
 # it covers, then copied into PLAN/locks/DT-014/ and committed.
 #   on a box (after `source slurm/site-lambda.sh` and its STAGE_OK):  bash scripts/dt014/lock_dt014.sh A_Q | A_S | B_SEL
-#   on AICR (srun -p cpu, MISTILL_DURABLE=/scratch/saharoy_d_neu/dt014/tree): bash scripts/dt014/lock_dt014.sh A_READ | D_READ | B_READ
-#   on Explorer (MISTILL_DURABLE=/projects/MLIRLab/mistill/dt014/tree):     bash scripts/dt014/lock_dt014.sh D
+#   on AICR (srun -p cpu, MISTILL_DURABLE=/scratch/$USER/dt014/tree): bash scripts/dt014/lock_dt014.sh A_READ | D_READ | B_READ
+#   on Explorer (MISTILL_DURABLE=${EXPLORER_DURABLE}/dt014/tree):     bash scripts/dt014/lock_dt014.sh D
 set -euo pipefail
 WHAT="${1:?A_Q|A_S|B_SEL|B_READ|A_READ|D_READ|D}"
 D="${MISTILL_DURABLE:?}"; A=$D/artifacts; PY=$D/envs/mistill/bin/python

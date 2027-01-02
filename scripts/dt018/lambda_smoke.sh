@@ -69,7 +69,7 @@ COPYFILE_DISABLE=1 tar -cf - -C "$ROOT" --exclude='.env' --exclude='*/.env' --ex
 $SSHB "$BOX" 'bash ~/mistill/repo/scripts/dt018/setup_box.sh' || fail_early "environment setup failed"
 $SSHB "$BOX" 'grep SETUP_DONE ~/mistill/logs/setup.log' || fail_early "environment verification failed"
 ssh -o ConnectTimeout=30 -o BatchMode=yes aicr-jump \
-  "srun -p cpu -c 4 --mem 16G -t 04:00:00 bash /scratch/saharoy_d_neu/dt018/repo/scripts/dt018/stage_box.sh $IP" || fail_early "input staging failed"
+  "srun -p cpu -c 4 --mem 16G -t 04:00:00 bash /scratch/\$USER/dt018/repo/scripts/dt018/stage_box.sh $IP" || fail_early "input staging failed"
 $SSHB "$BOX" "cd ~/mistill/repo && DT018_LOCK=${DT018_LOCK:-PLAN/locks/DT-018-SMOKE-A2.lock.json} setsid nohup bash scripts/dt018/smoke.sh > ~/mistill/logs/smoke.log 2>&1 < /dev/null &" || fail_early "smoke launch failed"
 echo "started $(date +%s)" >> "$STATE"
 while true; do

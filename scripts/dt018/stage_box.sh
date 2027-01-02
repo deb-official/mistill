@@ -1,7 +1,7 @@
 #!/bin/bash
 set -uo pipefail
 HOST="${1:?Lambda IP}"
-D=/scratch/saharoy_d_neu/dt018/tree
+D=/scratch/$USER/dt018/tree
 B=/home/ubuntu/mistill
 KEY=$HOME/.ssh/id_ed25519_lambda
 KNOWN_HOSTS=${LAMBDA_KNOWN_HOSTS:-$HOME/.ssh/known_hosts}

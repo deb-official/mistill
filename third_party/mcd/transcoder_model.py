@@ -121,7 +121,7 @@ class DeadNeuronTracker:
         optimizer: torch.optim.Optimizer,
         dead_neuron_mask: torch.Tensor,
     ):
-        """Resample using Anthropic's method - sample based on loss increases."""
+        """Resample using the upstream method - sample based on loss increases."""
         with torch.no_grad():
             n_dead = dead_neuron_mask.sum().item()
 

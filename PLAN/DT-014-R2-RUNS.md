@@ -15,7 +15,7 @@ go to the round-3 reviewer panel first. Every comparison is paired per note (`le
 precision and λ are read from its dumped config before it is compared (`bf16-fp32-check-lambda`; §B.1, §D.1).
 
 Code: branch `dt014` of the code repo (from `icml-sim` a968e64), pushed only to `private`. Cluster trees: AICR
-`/scratch/saharoy_d_neu/dt014/{code,tree,root}` (§5), Explorer `/projects/MLIRLab/mistill/dt014/{code,tree,root}` (D only).
+`/scratch/$USER/dt014/{code,tree,root}` (§5), Explorer `${EXPLORER_DURABLE}/dt014/{code,tree,root}` (D only).
 Shared artifacts are read through links and never written.
 
 ---
@@ -81,9 +81,9 @@ Readings of the audit (2026-12-19):
   the attention targets of one group are close (they share every bucket but N), the interaction targets are not (different
   competitors).
 
-Sources: SmolLM3-3B — Explorer `srun -p short` job 12731940, `/projects/MLIRLab/mistill/dt014/audit_explorer/audit_SmolLM3-3B.json`
-(identical, in every count, to AICR cpu job 2274609's `/scratch/saharoy_d_neu/dt014/audit/audit_SmolLM3-3B.json`); Qwen3-4B — AICR cpu job 2274608,
-`/scratch/saharoy_d_neu/dt014/audit/audit_Qwen3-4B.json`, identical in every phase count to Explorer job 12731941's.
+Sources: SmolLM3-3B — Explorer `srun -p short` job 12731940, `${EXPLORER_DURABLE}/dt014/audit_explorer/audit_SmolLM3-3B.json`
+(identical, in every count, to AICR cpu job 2274609's `/scratch/$USER/dt014/audit/audit_SmolLM3-3B.json`); Qwen3-4B — AICR cpu job 2274608,
+`/scratch/$USER/dt014/audit/audit_Qwen3-4B.json`, identical in every phase count to Explorer job 12731941's.
 Code 4b8183b. Tables rendered by `scripts/dt014/fmt_tables.py audit`.
 
 ### A.2 The fix and how several near-miss rows at one position enter the loss
@@ -149,7 +149,7 @@ The thresholds, computed now from existing cells only (`read_a.py --preview`, be
 | SmolLM3-3B | 0.0146 (s1-s2) | 0.0080 (s0-s2) | 0.0178 (s0-s2) | +0.288 / +0.286 / +0.274 | +0.0050 [-0.0147, +0.0257] | -0.0040 [-0.0113, +0.0034]; 67 higher / 83 lower of 150 |
 | Qwen3-4B | 0.0044 (s1-s2) | 0.0025 (s0-s1) | 0.0078 (s0-s1) | +0.033 / +0.031 / +0.030 | +0.0152 [-0.0040, +0.0346] | – (no legacy rerun at the current code) |
 
-Source: `read_a.py --preview`, AICR job 2274727, `/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/A_PREVIEW.json`
+Source: `read_a.py --preview`, AICR job 2274727, `/scratch/$USER/dt014/tree/artifacts/DT-014/A_PREVIEW.json`
 (rendered by `fmt_tables.py eps`). "Existing gains" are each MISTILL seed − bf16 CoT-KD s0 (descriptive).
 
 **A risk in the Qwen3-4B threshold, stated before the read.** Qwen3-4B's three MISTILL seeds agree very closely
@@ -188,7 +188,7 @@ drift and GPU nondeterminism.
 (`a_cell.sh SMOKE=1`). `a_smoke_check.py` compares the step-1 lines (computed before any update): **PASS** = both runs
 done; equal student row counts; ce, kl, P1 and its parts equal within 1e-3 relative; `target_key` recorded; peak memory
 printed beside the reference cell's (38.9 GiB SmolLM3-3B, 53.0 GiB Qwen3-4B). P2 and its parts are printed for both keys
-(they differ iff the 8 notes hold a group). Result: **PASS** (2026-12-19, Explorer gpu job 12732044, one H200, 16 min 39 s, code 6c46f05; `/projects/MLIRLab/mistill/dt014/tree/artifacts/DT-014/A_SMOKE.json`). SmolLM3-3B: rows 545.25 / 545.25; ce, kl, P1 and its parts equal; P2 2.4252 → 2.4614 (attn 1.0347 → 1.0289, inter 1.3906 → 1.4325); peak 28.7 GiB (8 notes; the s0 reference 38.94 GiB over all notes); Qwen3-4B: rows 649.75 / 649.75; ce, kl, P1 and its parts equal; P2 1.4267 → 1.4395 (attn 0.6075 → 0.6014, inter 0.8192 → 0.8381); peak 37.5 GiB (8 notes; the s0 reference 53.02 GiB over all notes). Only the P2 phase changes, as designed: the 8 notes hold groups. The AICR racer (2274719) was cancelled once this one started. **No real A cell starts before a smoke PASS** — met.
+(they differ iff the 8 notes hold a group). Result: **PASS** (2026-12-19, Explorer gpu job 12732044, one H200, 16 min 39 s, code 6c46f05; `${EXPLORER_DURABLE}/dt014/tree/artifacts/DT-014/A_SMOKE.json`). SmolLM3-3B: rows 545.25 / 545.25; ce, kl, P1 and its parts equal; P2 2.4252 → 2.4614 (attn 1.0347 → 1.0289, inter 1.3906 → 1.4325); peak 28.7 GiB (8 notes; the s0 reference 38.94 GiB over all notes); Qwen3-4B: rows 649.75 / 649.75; ce, kl, P1 and its parts equal; P2 1.4267 → 1.4395 (attn 0.6075 → 0.6014, inter 0.8192 → 0.8381); peak 37.5 GiB (8 notes; the s0 reference 53.02 GiB over all notes). Only the P2 phase changes, as designed: the 8 notes hold groups. The AICR racer (2274719) was cancelled once this one started. **No real A cell starts before a smoke PASS** — met.
 
 ---
 
@@ -220,7 +220,7 @@ AICR scratch, §6) and the fp32 CoT-KD reference `SmolLM3-3B__vanilla__s0` (DT-0
 
 All five λ cells: fp32 master weights (bf16_params False), λ_P1 = λ_P2 = the cell's λ, the same recipe otherwise; the
 reference is fp32 too. CoT-KD's `thinking` False is nominal for SmolLM3-3B (DT-001 2026-09-24; DT-012-CONTROLS §W, entry of
-2026-12-15). Source: `scripts/dt014/cfg_check.py`, AICR cpu srun job 2274735, `/scratch/saharoy_d_neu/dt014/cfg_check.json`.
+2026-12-15). Source: `scripts/dt014/cfg_check.py`, AICR cpu srun job 2274735, `/scratch/$USER/dt014/cfg_check.json`.
 All five were trained before DT-014 and use the **legacy** key.
 
 ### B.2 The selection rule (validation only; written before any of its inputs exist)
@@ -300,7 +300,7 @@ printed for `vanilla_bf16` are argparse defaults: the vanilla arm has no mechani
 
 ### D.2 Runs
 
-Both checkpoints exist only on Explorer (`/projects/MLIRLab/mistill/artifacts/DT-000/runs/Qwen3-4B__{opd,distillm2}__s0/final`;
+Both checkpoints exist only on Explorer (`${EXPLORER_DURABLE}/artifacts/DT-000/runs/Qwen3-4B__{opd,distillm2}__s0/final`;
 AICR holds the configs and `WEIGHTS_ON_EXPLORER.txt`). They have no HD-S pass. **The chains run on Explorer, where the
 weights are**: no weights move and no key is added anywhere. `scripts/dt014/d_explorer.sh` builds the track's tree there and
 submits one `slurm/dt001_s6_arm.sbatch` per arm (STAGES "hds m4", LANES 3, partition gpu, one H200, 8 h wall; the passes
@@ -336,8 +336,8 @@ far above 45 min, so by the standing rule the GPU work goes to **Lambda** (A, B)
 are). Explorer gpu / one H200: a 1.5 h job est. 2026-12-20 00:51. AICR maintenance (Jan 19 05:00 – Jan 20 05:00) does not
 bind work placed off AICR.
 
-**Lambda, `lambda-cloud avail` at 16:27 EST:** gpu_1x_h100_sxm5 (80 GB) $4.89/hr, us-southeast-1; gpu_1x_h100_pcie (80 GB)
-$3.79/hr, us-west-3; gpu_2x_h100_sxm5 $9.58/hr, us-south-2; gpu_8x_h100_sxm5 $36.72/hr; gpu_8x_a100_80gb $25.52/hr. (A box
+**Lambda, `lambda-cloud avail` at 16:27 EST:** gpu_1x_h100_sxm5 (80 GB) USD (withheld)/hr, us-southeast-1; gpu_1x_h100_pcie (80 GB)
+USD (withheld)/hr, us-west-3; gpu_2x_h100_sxm5 USD (withheld)/hr, us-south-2; gpu_8x_h100_sxm5 USD (withheld)/hr; gpu_8x_a100_80gb USD (withheld)/hr. (A box
 `dt015-smoke` is billing; it is another track's and is not touched.) Peak memory: 38.9 GiB SmolLM3-3B, 53.0 GiB Qwen3-4B →
 one 80 GB H100 per cell.
 
@@ -348,12 +348,12 @@ one 80 GB H100 per cell.
 | A Qwen3-4B | train ≈ 6–7 (≈ 200 s/step × 124 steps on H200) + eval ≈ 1.4 + chain ≈ 7 | ≈ 15 | Lambda 1× H100 |
 | A Qwen3-4B legacy control (only on the lead's go, §A.3) | as above | ≈ 15 | Lambda 1× H100 |
 | B | HD-S × 3 ≈ 5; V2 M4 × 6 ≈ 3.6; CoT-KD val eval ≈ 1; test evals × 3 ≈ 4.2; test M4 × 3 ≈ 5.4 | ≈ 19 | Lambda 1× H100 (3 lanes for the HD passes) |
-| D | HD-S + M4 for OPD s0 and DistiLLM-2 s0 | ≈ 14 | Explorer H200 ($0) |
-| **Total, Stage 2** | | **≈ 58 (+15 control)** | Lambda ≈ 44 GPU-h ≈ $170–215 on single H100s, ≈ $200–250 with staging and tails; Explorer ≈ 14 |
+| D | HD-S + M4 for OPD s0 and DistiLLM-2 s0 | ≈ 14 | Explorer H200 (USD (withheld)) |
+| **Total, Stage 2** | | **≈ 58 (+15 control)** | Lambda ≈ 44 GPU-h ≈ USD (withheld) on single H100s, ≈ USD (withheld) with staging and tails; Explorer ≈ 14 |
 
 Recommended at Stage 1: one single-GPU H100 box per A student plus one for B (three boxes, started together; superseded by §7: two boxes, Q = Qwen3-4B A + control, S = SmolLM3-3B A + B; staging from AICR as in
-`lambda-gpu-workflow`, sha256-verified pull-back to AICR `/scratch/saharoy_d_neu/dt014/tree` then `/work`, terminate). Not
-an 8× box: its idle tail (A's Qwen3-4B cell is ≈ 1.7× SmolLM3's) would cost ≈ $550. The mech trainer is CPU-bound on Lambda
+`lambda-gpu-workflow`, sha256-verified pull-back to AICR `/scratch/$USER/dt014/tree` then `/work`, terminate). Not
+an 8× box: its idle tail (A's Qwen3-4B cell is ≈ 1.7× SmolLM3's) would cost ≈ USD (withheld). The mech trainer is CPU-bound on Lambda
 H100s (≈ 185 s/step measured earlier for SmolLM3-3B), so the train estimates above may stretch by ≈ 20–30%.
 
 **What would follow** (not launched by this track): A moves a student → MISTILL s1–s2 with the fix on that student, ≈ 18
@@ -361,10 +361,10 @@ GPU-h (SmolLM3-3B) / ≈ 30 (Qwen3-4B); B FAVOURABLE → fp32 SmolLM3-3B seeds 1
 
 ## 6. The fp32 checkpoints (AICR scratch purge)
 
-The nine fp32 SmolLM3-3B λ-grid runs (`/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts/DT-001/runs/`: λ 0.001 and
+The nine fp32 SmolLM3-3B λ-grid runs (`/scratch/$USER/dt012_pull/boxA/tree/artifacts/DT-001/runs/`: λ 0.001 and
 0.003 s0–s2, λ 0.01 / 0.03 / 0.1 s0; ≈ 5.8 GB each, ≈ 52 GB) had mtimes of Dec 15–17 (purge ≈ Jan 14–16). `/work` has
 ≈ 52 GB free (95% full), so they were **touched in place, not copied**: 2026-12-19 16:11 EST, AICR cpu job 2274614
-(`/scratch/saharoy_d_neu/dt014/touch_fp32.sh`), the whole Box A pull tree, 8,211 files, all now mtime 2026-12-19 → next
+(`/scratch/$USER/dt014/touch_fp32.sh`), the whole Box A pull tree, 8,211 files, all now mtime 2026-12-19 → next
 purge ≈ 2027-01-18 20:00. **Owed: touch again by ≈ 2027-01-10** if they are still needed then (AICR maintenance starts Jan 19
 05:00). Box B's pull tree (`dt012_pull/boxB`, Dec 17) is not this track's and was not touched.
 
@@ -404,7 +404,7 @@ before the first output it covers):
 - `LOCK_D.json` (Explorer tree; code: the chain; inputs: both checkpoints' `model.safetensors` and `config.json`).
 
 **Pull-back** (AICR cpu job; lambda-gpu-workflow): every output dir of a finished cell (the run dir without
-`checkpoint.pt`, its eval, `HD-S-`, `M6-`, `HDV1-`, `MV2-` dirs) is copied to `/scratch/saharoy_d_neu/dt014/tree/artifacts`,
+`checkpoint.pt`, its eval, `HD-S-`, `M6-`, `HDV1-`, `MV2-` dirs) is copied to `/scratch/$USER/dt014/tree/artifacts`,
 verified file by file by sha256 against the box, and then marked `BACKED_UP_OK`. A box is terminated only on that mark for
 all its cells, at once; no idle burn.
 
@@ -425,9 +425,9 @@ all its cells, at once; no idle burn.
 - 2026-12-19: smoke PASS on Explorer 12732044 (§A.4); AICR 2274719 cancelled. AICR SmolLM3-3B audit 2274609 = Explorer's.
 - 2026-12-19, amendment 1 (lead's review): Qwen3-4B legacy-key control trained alongside A; a Qwen3-4B MOVED needs corrected − control to pass too (§A.3); the SmolLM3-3B coverage sentence (§A.1); boxes, locks and pull-back (§7). Committed before any lock.
 - 2026-12-19, amendment 2 (before any lock): LOCK_A is one file per box (LOCK_A_Q, LOCK_A_S; inputs differ); LOCK_B_READ is written on AICR where read_b runs; box S order = B selection steps, A SmolLM3-3B, then B test after GO_B_TEST.
-- 2026-12-19 (Stage 2 launch). Lambda boxes (advisor's account), both gpu_1x_h100_pcie, us-west-3, $3.79/hr each:
-  **box Q** `dt014-q` id 64d65f62ba294f86a3aff192f58af01b (209.20.159.235); **box S** `dt014-s` id
-  4162294713424cfa80d8d2e3b0e1ec03 (209.20.159.143). Env: `scripts/dt002/lambda_setup.sh` (cluster lock; vLLM 0.29.0 env; MTU
+- 2026-12-19 (Stage 2 launch). Lambda boxes (advisor's account), both gpu_1x_h100_pcie, us-west-3, USD (withheld)/hr each:
+  **box Q** `dt014-q` id 64d65f62ba294f86a3aff192f58af01b (203.0.113.10); **box S** `dt014-s` id
+  4162294713424cfa80d8d2e3b0e1ec03 (203.0.113.11). Env: `scripts/dt002/lambda_setup.sh` (cluster lock; vLLM 0.29.0 env; MTU
   lock 1500 to xfer / AICR; AICR pull key). Staging from AICR cpu jobs 2275359 (Q; the first try, 2275229, exited without
   copying and without output, rerun) and 2275230 (S): STAGE_OK, 6,206 / 8,601 files sha256-verified on the box. Locks (copies
   in `PLAN/locks/DT-014/`, code ccea332 for all): LOCK_A_READ, LOCK_D_READ (AICR 17:03 EST), LOCK_D (Explorer 17:05 EST),
@@ -444,7 +444,7 @@ all its cells, at once; no idle burn.
   training ≈ 10 h. Box S: HD-S on λ 0.01 at ≈ 20 notes/h. Estimated box ends: Q ≈ 36 h (A + control), S ≈ 40–46 h.
 - 2026-12-20, D done. Explorer 12732463 (OPD, 7 h 11 min) and 12732464 (DistiLLM-2, 7 h 10 min): HD-S then M4, 150 / 150
   notes each, ARM_DONE. `read_d.py dump` (Explorer srun 12743407; `d_dump.json` sha256 91a5bb3d…, identical on AICR) →
-  `read_d.py read` under LOCK_D_READ (AICR cpu srun) → `/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/D_RESULT.json`.
+  `read_d.py read` under LOCK_D_READ (AICR cpu srun) → `/scratch/$USER/dt014/tree/artifacts/DT-014/D_RESULT.json`.
   **Reading: NONE for both arms** (X − CoT-KD at P2C k 40 not above 0). Secondary results that the reading does not
   decide but that must travel with it (round 3): at P2 k 40 both baselines sit above their MISTILL references, and at
   P2C k 8 DistiLLM-2 sits above fp32 MISTILL (λ 0.01); numbers in D_RESULT.json.
@@ -454,15 +454,15 @@ all its cells, at once; no idle burn.
   (outcome EDGE, §B.3)**. LOCK_B_READ written on AICR (13:41 EST) naming it; B's test step starts only after this commit.
 - 2026-12-21 17:35 UTC, box Q BOX_DONE: Qwen3-4B__mech_keyfix__s0 (train 08:37 Dec 20, eval, chain CELL_DONE 20:10) and the
   control Qwen3-4B__mech_pctrain_t1__s0 (CELL_DONE 17:35). Final pull-back AICR cpu job 2302130: 2,542 files, 16 GB, sha256
-  identical to the box, linked into the tree; BACKED_UP_OK Q 17:45 → box Q terminated 17:46 UTC (≈ 44 h × $3.79 ≈ $167).
+  identical to the box, linked into the tree; BACKED_UP_OK Q 17:45 → box Q terminated 17:46 UTC (≈ 44 h × USD (withheld) ≈ USD (withheld)).
   (A mid-run snapshot, job 2289282, had pulled the corrected cell at 20:19 Dec 20.)
 - 2026-12-21 21:12 UTC, box S BOX_DONE (B test step for λ 0.01 / 0.03 / 0.1 after GO_B_TEST). Final pull-back AICR cpu job
   2304883: 7,884 files, 7.1 GB, sha256 identical, linked; BACKED_UP_OK S 21:21 → box S terminated 21:23 UTC (≈ 49.5 h ×
-  $3.79 ≈ $188). No DT-014 box remains.
+  USD (withheld) ≈ USD (withheld)). No DT-014 box remains.
 - Config audits before the reads: SmolLM3-3B__mech_keyfix__s0 and the Qwen3-4B control against their s0 references differ
   only in `target_key` (nearmiss / legacy), the default-valued keys listed for the Qwen corrected cell above, `stop_after`,
   paths and `started`.
-- **A read** (`read_a.py` under LOCK_A_READ, AICR cpu srun; `/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/A_RESULT.json`,
+- **A read** (`read_a.py` under LOCK_A_READ, AICR cpu srun; `/scratch/$USER/dt014/tree/artifacts/DT-014/A_RESULT.json`,
   copy in `PLAN/results/DT-014/`): **A_MOVES = false.** SmolLM3-3B: D_own −0.0060 [−0.0151, +0.0037], D_task +0.0030
   [−0.0180, +0.0249], NOT_MOVED both; corrected − PC-T −0.0020 [−0.0117, +0.0082]. Qwen3-4B: D_own −0.0018 [−0.0053, +0.0018],
   D_task +0.0067 [−0.0130, +0.0278], NOT_MOVED both, and against the control (amendment 1) NOT_MOVED both; control − original

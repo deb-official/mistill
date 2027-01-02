@@ -2,7 +2,7 @@
 weights, no data).
 
 What is checked:
-  - the vendored MCD files are byte-identical to upstream commit 2fcdac0;
+  - the vendored numerical code matches upstream commit 2fcdac0, with one documented public docstring redaction;
   - the MLP tap records what upstream's return_mlp_io records (the MLP's argument and return value);
   - our per-sequence wrapper gives exactly the vendored AttributionLoss.forward value (same random projections);
   - the loss is finite and backpropagates, under gradient checkpointing as in training, and reaches the student
@@ -268,7 +268,7 @@ def test_config_diff_allows_only_seed_mcd_and_paths():
     defaults = CD.parser_defaults(str(ROOT / "scripts" / "train_student.py"))
     ref = _ref_cfg()
     run = {k: v for k, v in ref.items() if k not in ("student_traces", "d2_beta", "teacher_device")}   # options train_mcd lacks
-    run.update(seed=2, stop_after=39600.0, out="/scratch/u/dt013/run", started="t1", student="/projects/Y/mistill/models/Qwen3-4B",
+    run.update(seed=2, stop_after=39600.0, out="/scratch/USER/dt013/run", started="t1", student="/projects/Y/mistill/models/Qwen3-4B",
                mcd_alpha=1e5, mcd_positions="first512", mcd_alpha_lenmatch=0.0, config_only=False, dt013={"x": 1}, pools=[1])
     assert CD.diff(ref, run, defaults) == []
     for k, v in (("lr", 2e-5), ("bf16_params", False), ("example_ids", ["a", "c", "b"]), ("n_examples", 492),

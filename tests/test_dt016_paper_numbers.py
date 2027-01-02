@@ -6,7 +6,7 @@ from scripts.dt016 import paper_numbers as P
 
 
 def test_sanitize_removes_cluster_paths_and_rejects_note_ids():
-    source = {"lock": {"artifacts": "/work/private", "audit": "/scratch/private", "reader_sha256": "abc"}, "contrasts": {}}
+    source = {"lock": {"artifacts": "/work/private", "audit": "/scratch/USER", "reader_sha256": "abc"}, "contrasts": {}}
     public = P.sanitized(source)
     text = json.dumps(public)
     assert "/work/" not in text and "/scratch/" not in text

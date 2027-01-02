@@ -1,6 +1,6 @@
 {
  "rule": "PLAN/DT-014-R2-RUNS.md \u00a7D.3",
- "lock": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/LOCK_D_READ.json",
+ "lock": "/scratch/$USER/dt014/tree/artifacts/DT-014/LOCK_D_READ.json",
  "arms": {
   "opd": {
    "precision": "bf16",

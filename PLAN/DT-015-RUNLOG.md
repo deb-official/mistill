@@ -5,7 +5,7 @@
   HD-001 / HD-002 contrast rankings reproduce exactly from attr.npz (every kind equal; P2C on 92 notes for HD-001, 100
   for HD-002). NULL margins as §3.2.
 * 2026-12-19 16:46 EST. `placebo.py stats` (AICR cpu job 2274631, staged tree 9e48837 = placebo.py as committed in
-  b553352; output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats.json`), 493 notes, 155,112 source events, all
+  b553352; output `/scratch/$USER/dt015_code/out/placebo_stats.json`), 493 notes, 155,112 source events, all
   placed (missing 0) at every G. Reused share: G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772; |q' − q| median 103 /
   317 / 305 / 427 tokens. By the §2.1 rule (committed before this output) no G in {16, 24, 32} has reuse ≤ 10%, so
   **G = 16**. Flag for the lead: at G = 16, 29% of placebo events share a position with another placebo event (their
@@ -13,25 +13,25 @@
   The rule stands unless amended before the teacher pass; G ∈ 9..15 (still off every MISTILL row) is the only
   lower-reuse option the rule left out.
 * 2026-12-19 17:30 EST. After amendment 1 (AICR cpu job 2275227, tree 7dfde52; 14 unit tests pass in the same job;
-  output `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats_a1.json`): every event still placed (missing 0) at every
+  output `/scratch/$USER/dt015_code/out/placebo_stats_a1.json`): every event still placed (missing 0) at every
   G; reused share unchanged (G 8 0.052, G 16 0.290, G 24 0.605, G 32 0.772); |q' − q| median 105 / 337 / 337 / 459.
   **G = 16** by the same rule.
 * 2026-12-19 15:55–17:35 EST. Unit tests: 13 pass (AICR cpu job 2274811, tree 748ecef), then 14 with amendment 1's test
-  (job 2275227). GPU smokes on Lambda box 81b9663f (gpu_1x_h100_pcie, $3.79/hr), table in §4.
-* 2026-12-19 17:28 EST. Box 81b9663f terminated (up 16:24–17:28 EST ≈ 1.1 h ≈ $4.2). Nothing pulled back: the smoke
+  (job 2275227). GPU smokes on Lambda box 81b9663f (gpu_1x_h100_pcie, USD (withheld)/hr), table in §4.
+* 2026-12-19 17:28 EST. Box 81b9663f terminated (up 16:24–17:28 EST ≈ 1.1 h ≈ USD (withheld)). Nothing pulled back: the smoke
   outputs are not results; their numbers are in §4. Staging was from Explorer xfer (count + bytes verified; HD-001
   and HD-S-SmolLM3-3B differ only by their *.log files, excluded).
 
 * 2026-12-19 17:40 EST. Amendment 3 committed (a8d4cdd, pushed to private) before any lock. Row-key-group placement at
   G = 16 (AICR cpu job 2275728, tree a8d4cdd; 16 unit tests pass in the same job; output
-  `/scratch/saharoy_d_neu/dt015_code/out/placebo_stats_a3.json`): all 155,112 events placed, missing 0; reused share
+  `/scratch/$USER/dt015_code/out/placebo_stats_a3.json`): all 155,112 events placed, missing 0; reused share
   0.230 (events; the per-event figure before amendment 3 was 0.290); |q' − q| median 399, p90 2931.
 * 2026-12-19 17:47 EST. LOCK_E written (AICR cpu job 2275789, tree repo_a8d4cdd):
-  `/work/neu/p2026_0105_neu/mistill/artifacts/DT-015/LOCK_E.json`, 36 code files + 5 inputs, sha256 ee747120...f0.
+  `${AICR_DURABLE}/artifacts/DT-015/LOCK_E.json`, 36 code files + 5 inputs, sha256 ee747120...f0.
   E submitted on AICR RTX (strict gate first, lead's decision 4): null HD-001 0/2, 1/2 = 2275807, 2275808; null HD-002
   0/2, 1/2 = 2275809, 2275810; rerank 2275811 (afterok); knock-in HD-001 shards 0–11/12 = 2275812–2275823 (afterok).
   Fallback to Lambda / Explorer under the cross-hardware gate only if these have not started by 2026-12-22 12:00 EST.
-* 2026-12-19 17:42–17:46 EST. C boxes launched, all Lambda gpu_1x_h100_pcie at $3.79/hr, us-west-3:
+* 2026-12-19 17:42–17:46 EST. C boxes launched, all Lambda gpu_1x_h100_pcie at USD (withheld)/hr, us-west-3:
   dt015-c1 e539249fb0764403b8032826d6b5e35e (ATT s1; vLLM eval smoke first), dt015-c2 e0aea6ee84874b7d931ae2cf51c4fab0
   (ATT s2), dt015-c3 e727bc2b000848a6a2a2f1f8de1fcc75 (PLA s0; hub), dt015-c4 3256826c9b69484b9b5d2f2ea2efea31 (PLA s1),
   dt015-c5 835863af8da446cd9d9a55fef1d491fb (PLA s2), dt015-c6 d72ad2301ad9420b8421a70ebe06cede (ATT s0 chain only).
@@ -52,7 +52,7 @@
 
 - 2026-12-19 19:36 EST (lead): the laptop orchestrator's `cell()` guard (`pgrep -f box_cell_c.sh` inside the remote command)
   matched its own command line, printed RUNNING and never started any cell, while recording each as started
-  (orch.log CELL_STARTED 18:48–19:05). No C cell had run; all six boxes sat idle ~32–48 min (≈ $17). Found by the lead's
+  (orch.log CELL_STARTED 18:48–19:05). No C cell had run; all six boxes sat idle ~32–48 min (≈ USD (withheld)). Found by the lead's
   stall watcher; all six cells started by hand at 00:37:33 UTC (19:37 EST) with the same command line as `box_cell_c.sh`
   expects (ARM_C/SEED/GPUS=0/EVAL/CHAIN=1; c6 EVAL=none), logs `cell_<run>.log`, LOCK_C unchanged. The same self-match
   disabled term.sh's failed-cell detection; fixed (bracketed `ps | grep`) and restarted. Hub verdicts (19:05) unaffected:
@@ -86,7 +86,7 @@ Paper consequences go to the round-3 panel before any paper edit.
 
 Terminations (term.sh, each after PULLED_OK in AICR pull job 2276257): c6 03:09, c5 09:56, c3 10:08 (after the placebo set
 + placebo_meta copied to /work), c4 10:18, c1 10:28, c2 10:29 EST; ALL_PULLED 10:25. No dt015 box remains; term.sh stopped.
-Box-hours ≈ 92.1 (launched 17:42–17:46 EST Dec 19) ≈ $349 at $3.79/hr, including ≈ $17 idle from the orchestrator bug.
+Box-hours ≈ 92.1 (launched 17:42–17:46 EST Dec 19) ≈ USD (withheld) at USD (withheld)/hr, including ≈ USD (withheld) idle from the orchestrator bug.
 LOCK_C and placebo_match.json landed in `artifacts/DT-015/placebo_meta/` (not DT-015/): LOCK_C sha256 f2fdd8d4… = the
 recorded one; its 110 code hashes match repo_3d9a3ab (its inputs are box paths, so `lock.py check` cannot run on AICR).
 Read lock `DT-015/READLOCK_C.json` (sha256 523410a8…) before the read; `read_c.py --match placebo_meta/placebo_match.json`

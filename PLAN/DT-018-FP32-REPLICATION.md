@@ -5,7 +5,7 @@ at λ 0.03; both rankings cover 100 validation traces, exactly 493 A-attn target
 fp32 CoT references also pass configuration/coverage checks. The 24 full cells remain blocked until the separate Stage A lock hashes
 this plan, the complete execution code set, and the verified calibration/preparation outputs.** All 18 training-step checks and all four
 one-note intervention checks pass. The author approved AICR plus two H100s under the 480-GPU-hour total cap, with at most 250 Lambda
-GPU-hours / $947.50, and exact training-only event-loss calibration. The 24 cells start only after those three gates pass under their
+GPU-hours / USD (withheld), and exact training-only event-loss calibration. The 24 cells start only after those three gates pass under their
 locks. Fresh-patient Stage B still requires a separate approval.
 
 Privacy: training and reads use the established enclave. Only aggregate metrics, intervals, counts, and configuration hashes leave
@@ -134,23 +134,23 @@ matched controls. All Stage B outcomes, including failure to reproduce, are repo
   mechanistic arms and six event multipliers at each dose), and one-note intervention checks for all four arms at lambda 0.01. Its
   attention rankings are structural smoke inputs and cannot be used for a full cell. The full rankings cover all 100 validation
   traces, and the full A-attn target set covers all 493 training notes.
-- The proposed smoke rental is one `gpu_1x_h100_pcie` at the quoted $3.79/hour, with a six-hour hard termination cap: maximum
-  $22.74. Setup and staging failures terminate immediately; a running smoke failure may be inspected until the same cap. Aggregate
+- The proposed smoke rental is one `gpu_1x_h100_pcie` at the quoted USD (withheld)/hour, with a six-hour hard termination cap: maximum
+  USD (withheld). Setup and staging failures terminate immediately; a running smoke failure may be inspected until the same cap. Aggregate
   smoke JSON files are hash-verified before normal termination. No full cell, Stage B cohort, or task conclusion is authorized by the
   smoke. Full-launch GPU-hours and dollar cost will be reported from the measured smoke rather than the earlier rough range.
 
 ## 7. Preparation log
 
-- 2026-12-26: Lambda CLI verified; no instances were running. Current single-H100 prices: PCIe $3.79/hour, SXM5 $4.89/hour. No
+- 2026-12-26: Lambda CLI verified; no instances were running. Current single-H100 prices: PCIe USD (withheld)/hour, SXM5 USD (withheld)/hour. No
   instance was launched. AICR CPU allocation 2417847 checked configuration metadata only: the existing fp32 CoT seed 0 used 493
   notes, 124 steps, 5,560 seconds, fp32 master weights and a bf16 saved checkpoint. Seeds 1–2 remain a full-staging verification item.
 - 2026-12-26: synthetic/local checks passed: 40 tests covering DT-018 and its existing loss/key/target dependencies, plus the 20
   DT-016/DT-017 result-index tests. Ruff and shell syntax checks passed. These are implementation checks, not GPU or result smokes.
 - 2026-12-26, smoke attempt 1: the H100 PCIe environment passed, but AICR rsync was denied because the fresh instance lacked
   AICR's public key. No ranking, target, training, intervention, or task output ran. Instance f773509066c8429f830d9c7b3aaf988a
-  was terminated after about 602 seconds (about $0.63 at the quoted hourly rate). The corrected launcher copies only AICR's
+  was terminated after about 602 seconds (about USD (withheld) at the quoted hourly rate). The corrected launcher copies only AICR's
   `id_ed25519_lambda.pub` public key, whose fingerprint was verified as `SHA256:YoytJ7DMiNHJzDatF2vNfEnQLjjj+xlsTNLh/ZDG9jw`.
-  Attempt 2 has a five-hour cap ($18.95), keeping the two-attempt total below the approved $22.74. The AICR staging tree verified
+  Attempt 2 has a five-hour cap (USD (withheld)), keeping the two-attempt total below the approved USD (withheld). The AICR staging tree verified
   493 target files and 6,252 input files before the failed transfer; its lock and 16 cluster-runtime tests passed.
 - 2026-12-26, reference metadata: all three fp32 CoT checkpoints were found with 493 notes, two epochs, global batch 8, ULD,
   learning rate 1e-5, and no skipped examples. Seeds 0 and 1 took 5,560 and 5,556 seconds; seed 2 is in the earlier Box B pull
@@ -206,7 +206,7 @@ matched controls. All Stage B outcomes, including failure to reproduce, are repo
 - 2026-12-27, smoke completion: all four one-note intervention checks pass in addition to the 18 training checks. The local files
   `results/DT-018_TRAINING_SMOKE.json` and `results/DT-018_INTERVENTION_SMOKE.json` were SHA-256-verified against the box before
   termination. The instance was terminating at 00:35 EST and the external watchdog was stopped after termination was initiated.
-  The two rental attempts span 602 and 7,434 seconds, an estimated $8.46 at the quoted hourly rate, below the approved $22.74 cap.
+  The two rental attempts span 602 and 7,434 seconds, an estimated USD (withheld) at the quoted hourly rate, below the approved USD (withheld) cap.
 
 ## 8. Smoke-verified Stage A cost gate for author decision
 
@@ -225,11 +225,11 @@ checkpoints and their verified references are reused. Stage B is not included an
 | **Total with 15% contingency** | **348.9–477.9** | Includes the optional two multiplier-verification steps and ordinary resume overhead |
 
 The requested hard compute cap is **480 GPU-hours**. Four effective GPUs give an estimated 3.6–5.0 days of occupied compute before
-queueing and staging. At the quoted $3.79/H100-hour, an all-Lambda cap is $1,819.20. A two-AICR/two-H100 layout caps the Lambda share
-at 250 GPU-hours and $947.50, with the remaining work on AICR; reaching that cap leaves any unfinished work to AICR. AICR-only has no
+queueing and staging. At the quoted USD (withheld)/H100-hour, an all-Lambda cap is USD (withheld). A two-AICR/two-H100 layout caps the Lambda share
+at 250 GPU-hours and USD (withheld), with the remaining work on AICR; reaching that cap leaves any unfinished work to AICR. AICR-only has no
 rental charge but a queue-dependent wall time. At the 00:30 EST capacity check, AICR had two unallocated batch GPUs, no unallocated
 development GPUs, and approximately 1,034/521 pending batch/development jobs. The author approved the mixed AICR/two-H100 layout
-and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-hours / $947.50 and AICR completes any remainder.
+and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-hours / USD (withheld) and AICR completes any remainder.
 
 ## 9. Calibration A1 result
 
@@ -249,11 +249,11 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
   lock, full Stage A cell, or Stage B work was launched. A1 used the originally approved two verification cells.
 - 2026-12-27, calibration A2 authorization: the author approved exactly two additional one-step event-weight verification cells on
   one `gpu_1x_h100_pcie`, retaining multipliers 18.707734 and 54.122507 and the locked 1e-5 relative/1e-8 absolute tolerances. The
-  repeat has a one-hour hard termination cap ($3.79 maximum at the quoted rate), retrieves only the aggregate verification JSON,
+  repeat has a one-hour hard termination cap (USD (withheld) maximum at the quoted rate), retrieves only the aggregate verification JSON,
   and authorizes no other training, preparation, intervention, evaluation, or Stage B work.
 - 2026-12-28, calibration A2 staging attempt: the H100 environment and AICR public-key authorization succeeded, but the AICR client
   connection dropped during protected-input staging. No calibration command, training cell, or verification aggregate ran or was
-  written. The launcher terminated the instance after 1,022 seconds (0.284 GPU-hour, estimated $1.08); AICR staging job 2445313 was
+  written. The launcher terminated the instance after 1,022 seconds (0.284 GPU-hour, estimated USD (withheld)); AICR staging job 2445313 was
   explicitly cancelled after the disconnect. Calibration A3 is an infrastructure retry of the same authorized two cells with SSH
   keepalives and a fresh one-hour termination cap. It does not authorize additional completed cells or change any experimental gate.
 - 2026-12-28, AICR CPU job 2445128: all 51 tests covering the locked DT-018/dependency code set and the calibration launcher passed
@@ -266,7 +266,7 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
   0.0019801639. Peak memory was 57.341638 GiB and the two cells took 120.54/118.71 seconds. The aggregate is `PASS: false`.
 - The H100 aggregate `results/DT-018_EVENT_CALIBRATION_A3_H100.json` was hash-verified as
   `7720f88fc8f2d92d821715a47ff575916165d592d386a08b669d995a89a9b349`. The attempt took 2,333 seconds (0.648 GPU-hour,
-  estimated $2.46); A2/A3 together used 0.932 Lambda GPU-hour and an estimated $3.53. The instance was sent termination. The
+  estimated USD (withheld)); A2/A3 together used 0.932 Lambda GPU-hour and an estimated USD (withheld). The instance was sent termination. The
   multipliers remain `pending_verification`, and no tolerance or multiplier was changed. No preparation lock/output, longest-note
   preflight, Stage A lock/cell, or Stage B work was launched. Further calibration requires a new author decision.
 - 2026-12-28, calibration A4 authorization: the author approved a node-pinned AICR recalibration after A1 and A3 both failed only
@@ -283,7 +283,7 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
   so A5 runs six one-step cells on one `gpu_1x_h100_pcie`: two full-arm references, two event-weight w=2 slope references, then two
   event-weight verification cells at newly derived values. Each multiplier is `1 + same_worker_full_target / same_worker_ratio_at_w2`.
   The original 1e-5 relative/1e-8 absolute verification tolerance is unchanged, and every full/reference structural check must pass.
-  The launcher retains a one-hour hard termination cap ($3.79 maximum), and A5 authorizes no preparation, full Stage A cell, or Stage B
+  The launcher retains a one-hour hard termination cap (USD (withheld) maximum), and A5 authorizes no preparation, full Stage A cell, or Stage B
   work.
 - 2026-12-28, calibration A6 lock-only correction: prelaunch verification found that A5's locked A3 lineage aggregate was not in the
   Lambda launcher's aggregate staging list. No A5 instance or cell started. A6 adds that approved aggregate to staging and relocks the
@@ -291,7 +291,7 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
 - 2026-12-28, calibration A6 staging failure and A7 retry: the fresh H100's local SSH setup succeeded, but AICR refused the recycled
   Lambda IP because its stored host key differed from the new instance's ED25519 key. All three transfers of the first input path failed
   before any calibration command or cell; no result exists. The launcher terminated the instance after 329 seconds (0.0914 GPU-hour,
-  estimated $0.35). A7 is an infrastructure retry of the same six cells: the launcher copies the current instance's public ED25519 host
+  estimated USD (withheld)). A7 is an infrastructure retry of the same six cells: the launcher copies the current instance's public ED25519 host
   key, already accepted by the successful local SSH connection, into a per-attempt AICR known-hosts file. Protected-input staging uses
   that file with `StrictHostKeyChecking=yes`; host-key checking is never disabled. No experimental gate or cell authorization changes.
 - 2026-12-28, A7 same-worker calibration **PASS**: all 6,252 staged inputs passed SHA-256 verification and all six one-step cells
@@ -304,7 +304,7 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
   `c567f32e76d43580eb1f0ffddcac3b60e033c46aef2795bd16acba7102325414`; its `pending_verification` status is preserved because the
   passing verification hashes that exact byte sequence. The passing aggregate is `results/DT-018_EVENT_CALIBRATION_A5_VERIFIED.json`,
   SHA-256 `edafe3f2c0b6e7067dd33820949d7f384c916125eb07216fa81ebbf2db092adb`. Both hashes match the launcher record. A7 took 2,864
-  seconds (0.796 GPU-hour, estimated $3.02); Lambda calibration attempts A2/A3/A6/A7 total 1.819 GPU-hours and an estimated $6.89,
+  seconds (0.796 GPU-hour, estimated USD (withheld)); Lambda calibration attempts A2/A3/A6/A7 total 1.819 GPU-hours and an estimated USD (withheld),
   within the approved caps. Instance termination was initiated after verified retrieval. AICR CPU job 2462943 passed all 56 tests.
 
 ## 10. Full preparation and Stage A launch gate
@@ -363,8 +363,8 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
   mention strata, task and valid-answer rates, note-bootstrap, seed-level, and seed-by-shared-note intervals, 10,000 fixed-seed
   resampling draws, and the locked Holm/Stage B decision. It contains no note identifiers or per-note values.
 - Both DT-018 Lambda workers were terminated after verified synchronization and are absent from the provider listing. The final
-  conservative Lambda estimate is **147.588110 GPU-hours / $559.35**, including the prior calibration, below the 250-GPU-hour
-  and $947.50 caps. Independent audit over all 74 DT-018 AICR job IDs in this plan and the runtime ledger finds 52 GPU jobs,
+  conservative Lambda estimate is **147.588110 GPU-hours / USD (withheld)**, including the prior calibration, below the 250-GPU-hour
+  and USD (withheld) caps. Independent audit over all 74 DT-018 AICR job IDs in this plan and the runtime ledger finds 52 GPU jobs,
   with 51 completed and one failed, totaling **113.496944 AICR GPU-hours** (408,589 seconds). The earlier final event's
   24.003889-GPU-hour adjustment is not present in the available scheduler history; the appended `stage_a_audit_reconciled`
   event supersedes it. Combined with Lambda and calibration, this is **261.085054 total GPU-hours**, below the 480-hour cap.

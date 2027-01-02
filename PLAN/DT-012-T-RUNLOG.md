@@ -1,8 +1,8 @@
 # DT-012 Part T run notes (NOT locked; `PLAN/DT-012-T.md` is the locked plan, its §8 the pre-lock run log)
 
 ## Lock
-- `~/dt012t/mistill/artifacts/DT-012/LOCK_T.json` on dt012t-C (Lambda 8× B200, 129.80.220.223, id 847d3a5f882145e998f7f111a73eddf0,
-  $61.52/h, launched 2026-12-16 ≈ 17:35 UTC), written 2026-12-16T18:31:59 (box clock, UTC) from code 45f4c91 (git archive; SOURCE_REV):
+- `~/dt012t/mistill/artifacts/DT-012/LOCK_T.json` on dt012t-C (Lambda 8× B200, 203.0.113.10, id 847d3a5f882145e998f7f111a73eddf0,
+  USD (withheld)/h, launched 2026-12-16 ≈ 17:35 UTC), written 2026-12-16T18:31:59 (box clock, UTC) from code 45f4c91 (git archive; SOURCE_REV):
   101 code files, 28 inputs. **sha256 cc40c6af961c5ad49a9ed0b50ce27d79737d5d860d7c0a7fee7d5550e9cc0d6b.**
 - Builders used for the sets: the 21c0c6d archive; `build_t_targets.py`, `t_teacher_pass.py` and `src/` are byte-identical in 45f4c91
   (checked before the lock).
@@ -46,7 +46,7 @@ utilisation mostly 0 %, ≈ 5–7 cores per process), so the 36 cells run as 24 
 - B200 pace: alone ≈ 137 s/step (SmolLM3-3B) and ≈ 192 s/step (Qwen3-4B) (step-5 elapsed / 5, start-up included); packed ≈ 220 and
   ≈ 310 s/step. 124 steps per cell: seeds 0–1 finish ≈ 02:30 UTC (SmolLM3-3B) and ≈ 05:40 UTC (Qwen3-4B) on 2026-12-17; seed 2
   starts as SmolLM3-3B workers free and finishes ≈ 08:30–12:00 UTC 2026-12-17. Projected box time ≈ 19 h from launch
-  (≈ $1,150–1,250 at $61.52/h), plus the last pull-back.
+  (≈ USD (withheld) at USD (withheld)/h), plus the last pull-back.
 
 ## Read (2026-12-19, AICR cpu job 2262063)
 - Reader `scripts/dt012/read_t.py` @ b1a860f (committed before the read); read lock `$A/DT-012/T_READ_LOCK.json` sha256 72f7a283… (8 code,

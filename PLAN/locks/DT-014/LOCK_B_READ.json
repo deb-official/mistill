@@ -30,6 +30,6 @@
   "src/mistill/targets.py": "e31d42f2a2e58aff999868576245a136730c7022add3bd1960148e0880144808"
  },
  "input_sha256": {
-  "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/B_SELECTION.json": "517a456d1c07b3c8943808ea8b4ac5598218d341e19d04214ab5933d2293bc1f"
+  "/scratch/$USER/dt014/tree/artifacts/DT-014/B_SELECTION.json": "517a456d1c07b3c8943808ea8b4ac5598218d341e19d04214ab5933d2293bc1f"
  }
 }

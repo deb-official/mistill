@@ -75,7 +75,7 @@ done
 $SSHB "$BOX" true 2>/dev/null || { echo "SSH did not become ready"; exit 1; }
 HOST_KEY=$(ssh-keygen -F "$IP" -f "$HOME/.ssh/known_hosts" | awk '$2 == "ssh-ed25519" {print $1, $2, $3}')
 [ -n "$HOST_KEY" ] || { echo "could not pin the Lambda ED25519 host key"; exit 1; }
-AICR_HOSTS=/scratch/saharoy_d_neu/dt018/lambda_host_$ATTEMPT.known_hosts
+AICR_HOSTS=/scratch/\$USER/dt018/lambda_host_$ATTEMPT.known_hosts
 printf '%s\n' "$HOST_KEY" | ssh -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o BatchMode=yes aicr-jump "umask 077; cat > $AICR_HOSTS" || { echo "AICR host-key pinning failed"; exit 1; }
 ssh -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o BatchMode=yes aicr-jump 'test -s "$HOME/.ssh/id_ed25519_lambda.pub"' || { echo "AICR public key is missing"; exit 1; }
 ssh -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o BatchMode=yes aicr-jump 'cat "$HOME/.ssh/id_ed25519_lambda.pub"' | \
@@ -88,7 +88,7 @@ COPYFILE_DISABLE=1 tar -cf - -C "$ROOT" --exclude='__pycache__' \
 $SSHB "$BOX" 'bash ~/mistill/repo/scripts/dt018/setup_box.sh' || { echo "environment setup failed"; exit 1; }
 $SSHB "$BOX" 'grep SETUP_DONE ~/mistill/logs/setup.log' || { echo "environment verification failed"; exit 1; }
 ssh -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o BatchMode=yes aicr-jump \
-  "srun -p cpu -c 4 --mem 16G -t 04:00:00 env LAMBDA_KNOWN_HOSTS=$AICR_HOSTS bash /scratch/saharoy_d_neu/dt018/repo/scripts/dt018/stage_box.sh $IP" || { echo "input staging failed"; exit 1; }
+  "srun -p cpu -c 4 --mem 16G -t 04:00:00 env LAMBDA_KNOWN_HOSTS=$AICR_HOSTS bash /scratch/\$USER/dt018/repo/scripts/dt018/stage_box.sh $IP" || { echo "input staging failed"; exit 1; }
 if $SSHB "$BOX" "cd ~/mistill/repo && source slurm/site-lambda.sh && export DT018_LOCK=$LOCK && bash \"$CALIBRATION_SCRIPT\" > ~/mistill/logs/calibrate.log 2>&1"; then
   STATUS=0
 else

@@ -10,11 +10,11 @@ repository whose history also holds the run-by-run logbook, which records per-no
 data use agreement, so that history cannot be published. This repository starts from one commit of the same
 tree. The commit ids in the locks refer to the private history, which is kept frozen.
 
-**Hashes.** 144 files have their sha256 recorded in a lock or cited in a record; 126 of them match every lock and
-citation. Compared with the commit of the private history this repository starts from, 135 are byte-identical and 9
-differ, only where a site value (a cluster project path, a user name, a host name or address) was replaced by a
-variable that the job scripts read from `slurm/site.local.sh` (see `slurm/site.example.sh`); nothing else in these
-files was edited, and every Python file among the 144 is byte-identical to that commit.
+**Hashes.** `integrity.json` lists 355 files: 304 whose sha256 a lock records or a lock or plan cites, and 51 more
+lock files. Of the 304, 238 match every lock and citation; 66 differ for a recorded reason (site-value
+sanitization, post-lock amendments, different code versions between locks, or authorized public documentary derivatives). The
+manifest gives each current SHA-256 and the reason for every difference; the historical public-release differences are
+listed below.
 
 | File | sha256 as locked (first 12) | What differs here |
 |---|---|---|
@@ -48,3 +48,29 @@ lock records or a lock or plan cites, and every lock file, with its sha256 here 
 that differ from a lock, why. `scripts/ci/check_locks.py` recomputes them in CI, together with the hash of DT-010's
 pre-registered Section 2, and fails if any locked file or lock changes; its docstring says what to do when a change
 is intended.
+
+## DT-018 public-release derivatives
+
+The DT-018 public-tree cleanup preserves the original Stage A evidence at commit
+`b29c55d64d7b0d9243fdc0bd7cd460153638b9b3` and records every current byte hash and difference reason in
+`integrity.json`. Site-specific paths and account identifiers are environment placeholders, historical IP addresses are
+withheld or replaced by documentation addresses, and monetary amounts in prose are withheld; approved numeric runtime
+aggregates required by the numbers pipeline are retained. GPU-hours, timings, experimental
+settings, numerical outcomes, and artifact hashes are retained.
+
+The byte-identical Stage A A1 lock has SHA-256
+`ed558249bfe3f457184193aae607fd4e4f8ba7533dfd31dc08e094795d4192ec`. Its explicitly authorized public documentary
+derivative, `PLAN/locks/DT-018-STAGE-A-A1.lock.json`, has SHA-256
+`3a22f3dc191e5711e9fe08581ca87f4654daacbb6cd4784227f1bd8196effa3f`. The derivative replaces protected site values and
+withholds the cost cap; it does not replace the original lock for execution-time verification on AICR.
+
+Two pre-existing DT-014 locks also have public site-value derivatives:
+
+| File | Original SHA-256 at `b29c55d` | Public derivative SHA-256 |
+|---|---|---|
+| `PLAN/locks/DT-014/LOCK_B_READ.json` | `933a3f3cfb63b5a85b97eda8ee26937ebe1bde79001314554add5f8bb2e53c10` | `3b9600c57141473588d2c458ceac900ba52504d845e9637b88936424b888e992` |
+| `PLAN/locks/DT-014/LOCK_D.json` | `bc537a7d5b18726a6a8caf9c2a551bc4abecd3a1cac8455dcc58022bc9e74294` | `7c53f01bad5212d27d56286eae33d6f7deca79266d60b9afb9f7feb47b39bdaa` |
+
+`results/DT-018_STAGE_A.json` is byte-identical to the approved aggregate, SHA-256
+`cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0`. The original pre-result plan hash and every
+protected input hash remain recorded; no frozen Stage A input was regenerated or repaired for this public cleanup.

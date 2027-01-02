@@ -2,8 +2,9 @@
 
 MCD = "Circuit-Level Knowledge Distillation for Large Language Models" (Luo, Wang, He, Wei; NeurIPS 2026), official
 code github.com/luoyashuo/meta_circuit_distillation at commit 2fcdac0 (Apache-2.0). Its two numerical modules are
-vendored unmodified under third_party/mcd/ (TranscoderSAE in transcoder_model.py; sliced_wasserstein_distance and
-AttributionLoss in losses.py). This file holds only the glue that upstream's accelerate / HF-Trainer harness
+vendored under third_party/mcd/ (TranscoderSAE in transcoder_model.py; sliced_wasserstein_distance and
+AttributionLoss in losses.py). The public tree changes one transcoder_model.py docstring to withhold a provider name;
+its numerical code and losses.py are byte-identical to upstream. This file holds only the glue that upstream's accelerate / HF-Trainer harness
 provided, each piece re-expressed for one process, micro-batch 1 and our sequences, with the upstream lines it
 mirrors. What upstream computes, as read from the code (the plan's section 2 lists where it differs from the paper):
 
@@ -42,7 +43,8 @@ ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM = {"repo": "https://github.com/luoyashuo/meta_circuit_distillation",
             "commit": "2fcdac0856b7cec23cb3e09d92c841680f098657",
             "sha256": {"transcoder_model.py": "d46b08e7db6af8823aaddbf2445836528a5a8a322b95b37298d5a15c7e8d0cac",
-                       "losses.py": "280576cbb9a1a7c6bbfdab0ab6dcd50a75a3aad1e54687a8e0e76f848759022d"}}
+                       "losses.py": "280576cbb9a1a7c6bbfdab0ab6dcd50a75a3aad1e54687a8e0e76f848759022d"},
+            "public_sha256": {"transcoder_model.py": "bce22202ca39ef485a4e33c5bdedf1674a06fc69cf5f8a340504f48359f7b3cd"}}
 
 # MCD's own hyperparameters. "yaml" = configs/sft_mcd/mcd_qwen3_1_7b_qwen3_8b.yaml (the only MCD config released);
 # "default" = a dataclass default the yaml leaves unset (config.py / trainer.py); "code" = hard-coded.
@@ -101,7 +103,7 @@ def _shim_missing():
 
 
 def vendored():
-    """(losses, transcoder_model) from third_party/mcd, unmodified."""
+    """(losses, transcoder_model) from third_party/mcd, with the documented public docstring redaction."""
     _shim_missing()
     tp = str(ROOT / "third_party")
     if tp not in sys.path:
@@ -112,12 +114,12 @@ def vendored():
 
 
 def check_vendored():
-    """sha256 of the vendored copies against upstream's (a changed file is not MCD)."""
+    """sha256 against upstream or the documented public documentary derivative."""
     import hashlib
     out = {}
     for f, want in UPSTREAM["sha256"].items():
         got = hashlib.sha256((ROOT / "third_party" / "mcd" / f).read_bytes()).hexdigest()
-        out[f] = got == want
+        out[f] = got in {want, UPSTREAM.get("public_sha256", {}).get(f)}
     return out
 
 

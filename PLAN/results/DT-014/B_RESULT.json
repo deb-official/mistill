@@ -1,7 +1,7 @@
 {
  "rule": "PLAN/DT-014-R2-RUNS.md \u00a7B.3",
- "lock": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/LOCK_B_READ.json",
- "selection": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/B_SELECTION.json",
+ "lock": "/scratch/$USER/dt014/tree/artifacts/DT-014/LOCK_B_READ.json",
+ "selection": "/scratch/$USER/dt014/tree/artifacts/DT-014/B_SELECTION.json",
  "pick": "0.1",
  "outcome": "EDGE",
  "recommend_seeds_1_2": false,

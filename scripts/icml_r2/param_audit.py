@@ -8,7 +8,7 @@ Weights only; no data. Writes <out>/PARAM_AUDIT.json (+ PARAM_AUDIT_LOCK.json fi
 """
 from __future__ import annotations
 
-import argparse, hashlib, json, re, subprocess
+import argparse, hashlib, json, os, re, subprocess
 from collections import defaultdict
 from pathlib import Path
 
@@ -16,8 +16,8 @@ import torch
 from safetensors import safe_open
 
 ROOT = Path(__file__).resolve().parents[2]
-W = "/work/neu/p2026_0105_neu/mistill"
-SCR = "/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts"
+W = os.environ.get("MISTILL_DURABLE", ".")
+SCR = f"/scratch/{os.environ['USER']}/dt012_pull/boxA/tree/artifacts"
 RUNS = {
     "SmolLM3-3B": dict(base=f"{W}/models/SmolLM3-3B",
                        cot_bf16=f"{W}/artifacts/DT-001/runs/SmolLM3-3B__vanilla_bf16__s0/final",

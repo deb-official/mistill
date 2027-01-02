@@ -1,5 +1,5 @@
 {
- "rule": "DT-018 exploratory Stage A only: 24 new cells (lambda 0.01/0.03 x seeds 0/1/2 x full/attn_only/aattn/event_weight), verified multipliers 18.600793/53.804996, three reused fp32 CoT references, evaluations/rankings/M4 chains and aggregate reader; 480 total GPU-hours, at most 250 Lambda GPU-hours/$947.50; fresh-patient Stage B unauthorized",
+ "rule": "DT-018 exploratory Stage A only: 24 new cells (lambda 0.01/0.03 x seeds 0/1/2 x full/attn_only/aattn/event_weight), verified multipliers 18.600793/53.804996, three reused fp32 CoT references, evaluations/rankings/M4 chains and aggregate reader; 480 total GPU-hours, at most 250 Lambda GPU-hours/USD (withheld); fresh-patient Stage B unauthorized",
  "created": "2026-12-28T18:34:43",
  "code_commit": "",
  "code_sha256": {
@@ -108,19 +108,19 @@
   "results/DT-018_EVENT_CALIBRATION_A5_VERIFIED.json": "edafe3f2c0b6e7067dd33820949d7f384c916125eb07216fa81ebbf2db092adb",
   "results/DT-018_PREPARE_FULL.json": "4dcc95c3f74e44e7dc48cce185dedbb316c84ed3967f9e9238f55db713e82c55",
   "results/DT-018_LONGEST_PREFLIGHT.json": "e2a41007d4e4169a27b0aac9983daffbaa1a486fe223708fdb77321a30a0aed9",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-018/ranking_student.json": "c02f4f57443801e8d6355697142a155ca36926c1cfc6dddbc01ae85fdf9249c4",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-018/ranking_teacher.json": "93194795f15dd589dc816aa74575bd1698cee49bee93b730dc1fb2e72e8ced3e",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-018/pools_student.json": "334ac31c1a4957fd78bffe0b6324f144bf1a2aed1702f4ddbb661f1ed5a2d6d6",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-018/pools_teacher.json": "a4fd36d53f85fc677568b90f2b66bb16e80f44c31bc1d2fbd2873c90d91bf0b9",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-018/PREPARE_FULL.json": "4dcc95c3f74e44e7dc48cce185dedbb316c84ed3967f9e9238f55db713e82c55",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-018/LONGEST_PREFLIGHT.json": "e2a41007d4e4169a27b0aac9983daffbaa1a486fe223708fdb77321a30a0aed9",
-  "/scratch/saharoy_d_neu/dt018/tree/data/mimic4/dtk/manifest.jsonl": "fe34f0dde2ef6f1486dafe7e6d6eef619104a20e6ee103e1621bdce7519c1945",
-  "/scratch/saharoy_d_neu/dt018/tree/data/mimic4/tr006k/manifest.jsonl": "6df5bc5bc59d36147e89ed36ebd4e5d64171ad0eba2dc080e3a8003662362b4c",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-000/runs/SmolLM3-3B__vanilla__s0/config.json": "599ecd2100e6a59700e179a5e72c0f3b1048812b89d6f1dfb06e6dcf0990f6a5",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-000/eval/SmolLM3-3B__vanilla__s0/metrics.json": "8e897bbc3a5e84c92d247fce68b96157a3da89bf0f2e1dd81a1cf83a6cc88f21",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-000/runs/SmolLM3-3B__vanilla__s1/config.json": "1ce6ede12011138257f8f841bc5fe16d50e6e1fb0ef01a392a0ac3dd0db06650",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-000/eval/SmolLM3-3B__vanilla__s1/metrics.json": "e9c4e785c11decf5458cf64589f580070cd727238425cc5660012d1a1c896271",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-000/runs/SmolLM3-3B__vanilla__s2/config.json": "e72180402bee0124de3d70dc60c17746734a103702ee1fa4b0e72f964c60a251",
-  "/scratch/saharoy_d_neu/dt018/tree/artifacts/DT-000/eval/SmolLM3-3B__vanilla__s2/metrics.json": "9411ca452858c4dd33b953da83a4ae514cf13e46f953c97cb84716a0ad8afb1d"
+  "/scratch/$USER/dt018/tree/artifacts/DT-018/ranking_student.json": "c02f4f57443801e8d6355697142a155ca36926c1cfc6dddbc01ae85fdf9249c4",
+  "/scratch/$USER/dt018/tree/artifacts/DT-018/ranking_teacher.json": "93194795f15dd589dc816aa74575bd1698cee49bee93b730dc1fb2e72e8ced3e",
+  "/scratch/$USER/dt018/tree/artifacts/DT-018/pools_student.json": "334ac31c1a4957fd78bffe0b6324f144bf1a2aed1702f4ddbb661f1ed5a2d6d6",
+  "/scratch/$USER/dt018/tree/artifacts/DT-018/pools_teacher.json": "a4fd36d53f85fc677568b90f2b66bb16e80f44c31bc1d2fbd2873c90d91bf0b9",
+  "/scratch/$USER/dt018/tree/artifacts/DT-018/PREPARE_FULL.json": "4dcc95c3f74e44e7dc48cce185dedbb316c84ed3967f9e9238f55db713e82c55",
+  "/scratch/$USER/dt018/tree/artifacts/DT-018/LONGEST_PREFLIGHT.json": "e2a41007d4e4169a27b0aac9983daffbaa1a486fe223708fdb77321a30a0aed9",
+  "/scratch/$USER/dt018/tree/data/mimic4/dtk/manifest.jsonl": "fe34f0dde2ef6f1486dafe7e6d6eef619104a20e6ee103e1621bdce7519c1945",
+  "/scratch/$USER/dt018/tree/data/mimic4/tr006k/manifest.jsonl": "6df5bc5bc59d36147e89ed36ebd4e5d64171ad0eba2dc080e3a8003662362b4c",
+  "/scratch/$USER/dt018/tree/artifacts/DT-000/runs/SmolLM3-3B__vanilla__s0/config.json": "599ecd2100e6a59700e179a5e72c0f3b1048812b89d6f1dfb06e6dcf0990f6a5",
+  "/scratch/$USER/dt018/tree/artifacts/DT-000/eval/SmolLM3-3B__vanilla__s0/metrics.json": "8e897bbc3a5e84c92d247fce68b96157a3da89bf0f2e1dd81a1cf83a6cc88f21",
+  "/scratch/$USER/dt018/tree/artifacts/DT-000/runs/SmolLM3-3B__vanilla__s1/config.json": "1ce6ede12011138257f8f841bc5fe16d50e6e1fb0ef01a392a0ac3dd0db06650",
+  "/scratch/$USER/dt018/tree/artifacts/DT-000/eval/SmolLM3-3B__vanilla__s1/metrics.json": "e9c4e785c11decf5458cf64589f580070cd727238425cc5660012d1a1c896271",
+  "/scratch/$USER/dt018/tree/artifacts/DT-000/runs/SmolLM3-3B__vanilla__s2/config.json": "e72180402bee0124de3d70dc60c17746734a103702ee1fa4b0e72f964c60a251",
+  "/scratch/$USER/dt018/tree/artifacts/DT-000/eval/SmolLM3-3B__vanilla__s2/metrics.json": "9411ca452858c4dd33b953da83a4ae514cf13e46f953c97cb84716a0ad8afb1d"
  }
 }

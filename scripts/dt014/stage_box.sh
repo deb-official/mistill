@@ -8,7 +8,7 @@
 # The box's code (repo/) is shipped separately as a git archive of the locked commit.
 set -uo pipefail
 BOX="${1:?Q or S}"; H="${2:?box ip}"
-T=/scratch/saharoy_d_neu/dt014/tree; BR=/home/ubuntu/mistill
+T=/scratch/$USER/dt014/tree; BR=/home/ubuntu/mistill
 KEY=$HOME/.ssh/id_ed25519_lambda; E="ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=30"
 COMMON="artifacts/DT-001/targets_mech_dtk artifacts/DT-000/targets_dtk artifacts/DT-000/las_sim artifacts/TR-007 artifacts/TR-008
  data/mimic4/dtk data/mimic4/tr006k data/mimic4/raw/mimic4_demo/mimic4_icd10_full.csv data/icd10cm"

@@ -12,7 +12,7 @@ a dirty tree.
 """
 from __future__ import annotations
 
-import argparse, hashlib, json, math, subprocess, sys
+import argparse, hashlib, json, math, os, subprocess, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -34,8 +34,9 @@ FLOOR = 1.0              # mech.MARGIN_FLOOR
 MIN_RANGE = 1.0          # the knock-in range gate (read_knockin / m4_paired default)
 BINS = (3, 8, 16, 40, 100)
 KINDS = ("P1", "P2", "P2C")
-CONFIG_ROOTS = ["/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts", "/scratch/saharoy_d_neu/dt012_pull/boxB/tree/artifacts",
-                "/work/neu/p2026_0105_neu/mistill/artifacts/ICML-R2/configs_explorer"]  # Amendment 1 (Qwen3-8B, Explorer copies)
+SCRATCH = f"/scratch/{os.environ['USER']}/dt012_pull"
+CONFIG_ROOTS = [f"{SCRATCH}/boxA/tree/artifacts", f"{SCRATCH}/boxB/tree/artifacts",
+                os.path.join(os.environ.get("MISTILL_DURABLE", "."), "artifacts/ICML-R2/configs_explorer")]  # Amendment 1 (Qwen3-8B, Explorer copies)
 # Amendment 1: the 7-8B cells whose config.json the AICR scratch purge removed and no cluster keeps (Llama, DeepSeek)
 NAME_ONLY = {"Llama-3.1-8B-Instruct", "DeepSeek-R1-Distill-Llama-8B"}
 

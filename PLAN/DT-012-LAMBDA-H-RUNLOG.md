@@ -8,13 +8,13 @@ Dec 16). The AICR evaluation and own-heads chain jobs for Part T (36 runs) and D
 - Code = 45f4c91 (git archive). It is identical, for slurm/ src/ scripts/*.py, to DT-013's 6188d19 tree.
 The `ctl-*` jobs (empty-trap/icml/code-signal) are another project and were not moved.
 
-- dt012-H (6a03c8cd…, 8xH100, us-southeast-1, $36.72/hr): billed 2026-12-17 18:33 to 2026-12-18 22:06 UTC.
+- dt012-H (6a03c8cd…, 8xH100, us-southeast-1, USD (withheld)/hr): billed 2026-12-17 18:33 to 2026-12-18 22:06 UTC.
   - Lock `artifacts/DT-012/LOCK_H.json` 5b89f7d5… (188 code / 2,574 inputs), written 19:06:36 before any output.
   - Base inputs: 11 paths, digest equal to AICR. Runs gated per run: the box-side digest of `runs/<run>` must equal the
     AICR staging digest (`staged_ok/<run>`) before every task.
   - Workers: `dt012h_worker.sh` (sha256 d5dc2144…), fixed task list `dt012h_tasks.txt` (8495a856…).
   - Did 30 chains + 2 evals.
-  - Pull: `/scratch/saharoy_d_neu/dt012_pull/boxH/tree`, 33,746/33,746 files, sha256 rc 0, ALL_PULLED_OK.
+  - Pull: `/scratch/$USER/dt012_pull/boxH/tree`, 33,746/33,746 files, sha256 rc 0, ALL_PULLED_OK.
   - Content check: 30 chains with 100 attributed notes, head sets, faithfulness2.json and 150/150 pass2; evals with 150
     generations and n_notes 147.
 - dt012-H2 (f19e58bb…, 8xH100, us-south-2): billed 2026-12-18 04:51 to 2026-12-19 00:23 UTC.

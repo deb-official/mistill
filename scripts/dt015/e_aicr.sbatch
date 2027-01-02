@@ -12,6 +12,7 @@
 # in flight room inside the 4-h devel wall; an unfinished shard is resubmitted (resumable per note).
 #   sbatch --export=ALL,DT015_REPO=<tree>,STEP=null,HD=HD-001,SHARD=0/2 scripts/dt015/e_aicr.sbatch
 set -uo pipefail
-export DT015_ROOT=/work/neu/p2026_0105_neu/mistill DT015_REPO="${DT015_REPO:?}" GPU="${CUDA_VISIBLE_DEVICES:-0}" GATE_HW=aicr-rtx
+_site_local="$DT015_REPO/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+export DT015_ROOT="${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}" DT015_REPO="${DT015_REPO:?}" GPU="${CUDA_VISIBLE_DEVICES:-0}" GATE_HW=aicr-rtx
 export STOP_AFTER="${STOP_AFTER:-12600}"
 bash "$DT015_REPO/scripts/dt015/box_e.sh"

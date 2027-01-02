@@ -212,7 +212,7 @@ necessity, reference all), the two must agree, and a disagreement is reported to
 6. knockin_e, 1 note of HD-001 (no --sets-tn): peak memory on a ~110k-token note, timing, and the replicate check
    against the stored patch2.jsonl for that note.
 
-Results (box `dt015-smoke`, Lambda gpu_1x_h100_pcie, $3.79/hr, us-west-3, source b553352 → 7dfde52):
+Results (box `dt015-smoke`, Lambda gpu_1x_h100_pcie, USD (withheld)/hr, us-west-3, source b553352 → 7dfde52):
 
 | smoke | result | peak GPU (nvidia-smi) | time |
 |---|---|---|---|
@@ -230,8 +230,8 @@ The smoke printed one note's E statistics (to check the pipeline); no reading or
 
 AICR (2026-12-19 ≈ 16:00 EST, `sbatch --test-only`): rtx-devel ≈ Dec 20 13:34, b200-devel Dec 21, rtx-batch Dec 23,
 b200-batch Dec 29 (≈ 1,100 pending per batch partition) → over 45 min: Lambda. AICR maintenance 2027-01-19 05:00 –
-01-20 05:00. Lambda (2026-12-19): 1× H100 SXM sold out at launch time; 1× H100 PCIe $3.79/hr (us-west-3), 2× H100 SXM
-$9.58/hr, 8× A100-80GB $25.52/hr. Explorer: multigpu H200 test-only start 2026-12-19 19:58 (the idle-GPU bot is a risk
+01-20 05:00. Lambda (2026-12-19): 1× H100 SXM sold out at launch time; 1× H100 PCIe USD (withheld)/hr (us-west-3), 2× H100 SXM
+USD (withheld)/hr, 8× A100-80GB USD (withheld)/hr. Explorer: multigpu H200 test-only start 2026-12-19 19:58 (the idle-GPU bot is a risk
 for the CPU-bound E passes).
 
 | item | GPU-h (H100 pace) | note |
@@ -245,10 +245,10 @@ for the CPU-bound E passes).
 | E knockin_e HD-001 | ≈ 22 | measured 1.63× the stored pass on the smoke note → 1.63 × 11.5 h ≈ 19 h, + ≈ 15% for --sets-tn; 63.5 GiB → one process per 80 GB card (two per H200) |
 | E total | ≈ 29 | |
 
-Placement proposal (the lead's call): C on Lambda, one cell per GPU (1× H100 PCIe at $3.79/hr: ≈ 62 GPU-h ≈ $235;
+Placement proposal (the lead's call): C on Lambda, one cell per GPU (1× H100 PCIe at USD (withheld)/hr: ≈ 62 GPU-h ≈ USD (withheld);
 5 cells in parallel on separate boxes, ≈ 12 h wall each incl. eval + chain), after the 3-GPU-h placebo pass and its
 check. E: the knock-in pass is CPU-bound (one core at 100%) and needs 63.5 GiB, so one process per 80 GB card; on
-AICR rtx (the stored hardware: the STRICT gate applies) if a slot opens in time, else Lambda H100 (≈ 29 GPU-h ≈ $110,
+AICR rtx (the stored hardware: the STRICT gate applies) if a slot opens in time, else Lambda H100 (≈ 29 GPU-h ≈ USD (withheld)
 sharded 4-way for ≈ 6 h wall) under the CROSS-HARDWARE gate, or Explorer H200 (two processes per card; the idle-GPU
 bot is a risk for a CPU-bound pass).
 
@@ -304,7 +304,7 @@ here when the Stage-1 report was made (commit bba2cb8).
       CROSS-HARDWARE" (amendment 2) and the run log records which was met. Fall-back to Lambda / Explorer under the
       CROSS-HARDWARE gate only if the E jobs have not started by 2026-12-22 12:00 EST; the run log records it.
    5. Amendments 1 and 2 stand.
-   6. **C placement.** Single Lambda H100 PCIe boxes ($3.79/hr): three PLA cells, two ATT cells (s1, s2), and one box
+   6. **C placement.** Single Lambda H100 PCIe boxes (USD (withheld)/hr): three PLA cells, two ATT cells (s1, s2), and one box
       that builds placebo shards and then runs ATT s0's chain (s0 staged with its `done`, not retrained, no new
       evaluation). The vLLM evaluation environment (`scripts/dt015/box_setup.sh`, envs/opd) is smoked on the first box
       before any training. Each finished cell is pulled back to AICR with sha256 verification, then the box is

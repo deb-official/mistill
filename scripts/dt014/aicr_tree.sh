@@ -8,10 +8,11 @@
 #                     artifacts/ with input links + DT-014 outputs)
 #          $T/root  = MISTILL_ROOT (repo -> $T/code, slurmlogs/)
 set -euo pipefail
-T=/scratch/saharoy_d_neu/dt014
-W=/work/neu/p2026_0105_neu/mistill
+_site_local="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+T=/scratch/$USER/dt014
+W=${MISTILL_DURABLE:-${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}}
 WA=$W/artifacts
-BOXA=/scratch/saharoy_d_neu/dt012_pull/boxA/tree/artifacts        # fp32 SmolLM3 lambda grid (Box A pull, sha-verified 2026-12-17)
+BOXA=/scratch/$USER/dt012_pull/boxA/tree/artifacts        # fp32 SmolLM3 lambda grid (Box A pull, sha-verified 2026-12-17)
 D=$T/tree; A=$D/artifacts
 mkdir -p "$D" "$A"/DT-000/{runs,eval} "$A"/DT-001/{runs,eval} "$D/data/mimic4" "$T/root/slurmlogs"
 ln -sfn "$T/code" "$T/root/repo"

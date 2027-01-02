@@ -8,7 +8,8 @@
 # DT-015 run E item (iii) on AICR cpu: the top-letter NULL re-ranking of HD-001 and HD-002 (rerank_null.py), after both NULL
 # passes are complete (the script refuses otherwise). Lock checked first.
 set -uo pipefail
-D=/work/neu/p2026_0105_neu/mistill; A=$D/artifacts; R="${DT015_REPO:?}"; cd "$R"
+R="${DT015_REPO:?}"; _site_local="$R/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+D=${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}; A=$D/artifacts; cd "$R"
 export PYTHONPATH="$R/src:$R/scripts"
 PY=$D/envs/mistill/bin/python
 $PY scripts/dt007/lock.py check --lock $A/DT-015/LOCK_E.json --repo . || { echo "LOCK MISMATCH"; exit 3; }

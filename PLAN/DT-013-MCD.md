@@ -17,7 +17,7 @@ recipe, and reads every cell with the own-heads instrument unchanged.
 
 Source: github.com/luoyashuo/meta_circuit_distillation, commit `2fcdac0` (Apache-2.0), read in full: `transcoder_model.py`,
 `transcoder_trainer.py`, `losses.py`, `models.py`, `trainer.py`, `train.py`, `config.py`, `data.py`, `qwen3_modeling.py`, the configs and
-scripts. The paper itself was not re-read for this plan; where the notes (from its OpenReview forum) and the code differ, the code is what
+scripts. The paper itself was not re-read for this plan; where the notes (from its review system forum) and the code differ, the code is what
 we run and the difference is listed in §2.2.
 
 ### 2.1 The method in plain terms
@@ -67,8 +67,8 @@ we run and the difference is listed in §2.2.
 
 | Upstream piece | DT-013 | Where |
 |---|---|---|
-| `TranscoderSAE` (model + `compute_loss`), `TranscoderSAEConfig`, `TranscoderTrainStepInput` | **vendored unmodified** | `third_party/mcd/transcoder_model.py` |
-| `sliced_wasserstein_distance`, `AttributionLoss` (incl. `_compute_sample_attribution`) | **vendored unmodified** | `third_party/mcd/losses.py` |
+| `TranscoderSAE` (model + `compute_loss`), `TranscoderSAEConfig`, `TranscoderTrainStepInput` | **numerical code unmodified; one public docstring redaction** | `third_party/mcd/transcoder_model.py` |
+| `sliced_wasserstein_distance`, `AttributionLoss` (incl. `_compute_sample_attribution`) | **numerical code unmodified; one public docstring redaction** | `third_party/mcd/losses.py` |
 | `train_transcoder_streaming` (one sequence per step, grad-accum 4, clip 1.0, AdamW, constant LR, leftover grads dropped) | re-expressed, same arithmetic | `mcd_adapter.StreamingTranscoderTrainer` |
 | `return_mlp_io` in the modified `qwen3_modeling.py` | forward hooks on the stock `layers[l].mlp` (same tensors; tested) | `mcd_adapter.tap_mlp` |
 | `update_cross_layer_contrib_cache` | same product, detached | `mcd_adapter.cross_layer_contrib` |
@@ -367,7 +367,7 @@ Every result goes to a fresh reviewer panel before it enters the paper (stamp `i
 
 ## 9. Files
 
-- `third_party/mcd/`: `transcoder_model.py`, `losses.py` (upstream, unmodified, sha256 in `__init__.py` and checked at run time),
+- `third_party/mcd/`: `transcoder_model.py`, `losses.py` (upstream numerical code; one documented public docstring redaction, upstream and derivative sha256 checked at run time),
   upstream `LICENSE` and `NOTICE`. The top-level `NOTICE` names it. `pyproject.toml` excludes `losses.py` from ruff's F821: there is an
   unreachable upstream block after a `return`.
 - `scripts/dt013/mcd_adapter.py`: the glue (taps, the streaming transcoder trainer, the cross-layer cache, the per-sequence loss,

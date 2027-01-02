@@ -7,7 +7,7 @@
 # pull/BACKED_UP_OK_<box> -- the only signal on which the box may be terminated.
 set -uo pipefail
 BOX="${1:?Q or S}"; H="${2:?ip}"; FINAL="${3:-}"
-T=/scratch/saharoy_d_neu/dt014; TA=$T/tree/artifacts; P=$T/pull/$BOX; BR=/home/ubuntu/mistill
+T=/scratch/$USER/dt014; TA=$T/tree/artifacts; P=$T/pull/$BOX; BR=/home/ubuntu/mistill
 KEY=$HOME/.ssh/id_ed25519_lambda; SSH=(ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30)
 E="ssh -i $KEY -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=30"
 stamp() { date -u +%Y-%m-%dT%H:%M:%SZ; }

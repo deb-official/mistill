@@ -1,7 +1,7 @@
 {
  "rule": "PLAN/DT-014-R2-RUNS.md \u00a7A.3",
  "preview": false,
- "lock": "/scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014/LOCK_A_READ.json",
+ "lock": "/scratch/$USER/dt014/tree/artifacts/DT-014/LOCK_A_READ.json",
  "students": {
   "SmolLM3-3B": {
    "eps_own_P2C_k40": {

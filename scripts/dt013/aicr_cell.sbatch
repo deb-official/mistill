@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -A p2026_0105_neu
+#SBATCH -A ${AICR_PROJECT}
 #SBATCH --gres=gpu:1
 #SBATCH -N 1 -c 16 --mem=200G
 #SBATCH -o /scratch/%u/dt013_run/slurmlogs/%x.%j.out
@@ -17,7 +17,7 @@
 #   mech_mcd                Qwen3-4B__mech_mcd__s$SEED            Qwen3-4B__mech__s0             MISTILL + MCD first512 + rej   arm 3
 # Progress lines: STAGE1_DONE / CONFIG DIFF OK|REFUSED / TRAIN_DONE / TRAIN_RESUBMITTED / COPIED / EVAL_SUBMITTED / CHAIN_SUBMITTED.
 set -uo pipefail
-: "${MISTILL_DURABLE:?}" "${MISTILL_ROOT:?}"; KIND="${KIND:?}"; SEED="${SEED:-0}"
+: "${MISTILL_DURABLE:?}" "${MISTILL_ROOT:?}" "${AICR_PROJECT:?set AICR_PROJECT in the submitted environment}"; KIND="${KIND:?}"; SEED="${SEED:-0}"
 D=$MISTILL_DURABLE; A=$D/artifacts; C=$MISTILL_ROOT/repo; cd "$C" || exit 2
 source "$D/envs/mistill/bin/activate"
 export PYTHONPATH="$C/src:$C/scripts" PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME="$D/hf_home" \
@@ -78,12 +78,12 @@ fi
 rm -f "$RS/checkpoint.pt"
 if [ ! -f "$A/DT-001/eval/$RUN/metrics.json" ]; then
   EV="ALL,OUT_ROOT=DT-001,RUN_NAME=$RUN,MODEL_PATH=$RW/final,SRC_DATA=dtk,SRC_RUN=TR-008,SPLIT=test,THINKING=1,EVENT_MODE=char,YARN_FACTOR=$YF"
-  e1=$(sbatch --parsable -A p2026_0105_neu -p rtx-devel --exclude=a0009 -J "ev-$RUN" --export="$EV" "$C/slurm/dt_eval.sbatch")
-  e2=$(sbatch --parsable -A p2026_0105_neu -p rtx-devel --exclude=a0009 -J "ev-$RUN" --export="$EV" --dependency=afterany:$e1 "$C/slurm/dt_eval.sbatch")
+  e1=$(sbatch --parsable -A "$AICR_PROJECT" -p rtx-devel --exclude=a0009 -J "ev-$RUN" --export="$EV" "$C/slurm/dt_eval.sbatch")
+  e2=$(sbatch --parsable -A "$AICR_PROJECT" -p rtx-devel --exclude=a0009 -J "ev-$RUN" --export="$EV" --dependency=afterany:$e1 "$C/slurm/dt_eval.sbatch")
   echo "[$(stamp)] EVAL_SUBMITTED $RUN $e1 $e2"
 fi
 if [ ! -s "$A/M6-$RUN/faithfulness2.json" ]; then
-  c1=$(sbatch --parsable -A p2026_0105_neu -p b200-batch --gres=gpu:1 -c 12 --mem=96G -t 24:00:00 -J "ch-$RUN" \
+  c1=$(sbatch --parsable -A "$AICR_PROJECT" -p b200-batch --gres=gpu:1 -c 12 --mem=96G -t 24:00:00 -J "ch-$RUN" \
        --export="ALL,ARM=$RUN,STAGES=hds m4,LANES=3" "$C/slurm/dt001_s6_arm.sbatch")
   echo "[$(stamp)] CHAIN_SUBMITTED $RUN $c1"
 fi

@@ -6,7 +6,8 @@
 #   bash scripts/dt014/d_explorer.sh smoke            # run A's GPU smoke (a_smoke.sbatch) here when AICR's devel queue is long
 #   LOCK=<lock> bash scripts/dt014/d_explorer.sh submit   # one dt001_s6_arm.sbatch per arm, STAGES "hds m4" (Stage 2 only)
 set -euo pipefail
-P=/projects/MLIRLab/mistill
+_site_local="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+P=${EXPLORER_DURABLE:?set EXPLORER_DURABLE in slurm/site.local.sh}
 T=$P/dt014; D=$T/tree; A=$D/artifacts
 case "${1:?setup|submit}" in
 setup)

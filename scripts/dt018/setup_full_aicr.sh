@@ -1,8 +1,9 @@
 #!/bin/bash
 set -euo pipefail
-R=/scratch/saharoy_d_neu/dt018
-W=/work/neu/p2026_0105_neu/mistill
-B=/scratch/saharoy_d_neu/dt012_pull/boxB/tree
+R=${DT018_ROOT:-/scratch/$USER/dt018}
+_site_local="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+W=${MISTILL_DURABLE:-${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}}
+B=/scratch/$USER/dt012_pull/boxB/tree
 D=$R/tree
 A=$D/artifacts
 bash "$R/repo/scripts/dt018/setup_aicr.sh"

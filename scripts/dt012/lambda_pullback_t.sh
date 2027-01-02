@@ -5,13 +5,15 @@
 # purges at 30 days by mtime: copy or touch within 30 days of the pull), `done` last; then the test evaluation (rtx-devel, twice:
 # the second resumes the first) and the own-heads chain (b200-batch, STAGES "hds m4", LANES 3), as every reference cell.
 # Polls every 10 min; resubmits itself before its wall until all are in.
-#   CELLS="SmolLM3-3B__mech_tteven_bf16_l0.1__s0@129.80.220.223 ..." sbatch -p cpu -A p2026_0105_neu -c 2 --mem 8G -t 23:00:00 \
+#   CELLS="SmolLM3-3B__mech_tteven_bf16_l0.1__s0@203.0.113.10 ..." sbatch -p cpu -A "$AICR_PROJECT" -c 2 --mem 8G -t 23:00:00 \
 #     -J dt012t-pull -o /scratch/$USER/dt012t_aicr/slurmlogs/%x.%j.out --export=ALL scripts/dt012/lambda_pullback_t.sh
 # MISTILL_ROOT/repo = the locked Part T code (a git archive of the lock's commit). Progress lines: PULLED / VERIFY FAILED /
 # COPIED / EVAL_SUBMITTED / CHAIN_SUBMITTED / ALL_PULLED.
 set -uo pipefail
 : "${CELLS:?}"
-export MISTILL_DURABLE=/work/neu/p2026_0105_neu/mistill MISTILL_ROOT="${MISTILL_ROOT:-/scratch/$USER/dt012t_aicr}" MISTILL_SITE=aicr MISTILL_CUDA_MODULE=cuda/13.1.1
+_site_local="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+: "${AICR_PROJECT:?set AICR_PROJECT in slurm/site.local.sh}" "${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}"
+export MISTILL_DURABLE="$AICR_DURABLE" MISTILL_ROOT="${MISTILL_ROOT:-/scratch/$USER/dt012t_aicr}" MISTILL_SITE=aicr MISTILL_CUDA_MODULE=cuda/13.1.1
 D=$MISTILL_DURABLE; A=$D/artifacts; C=$MISTILL_ROOT/repo; BOXROOT="${BOXROOT:-/home/ubuntu/dt012t/mistill}"
 KEY="$HOME/.ssh/id_ed25519_lambda"; SSH=(ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=30)
 mkdir -p "$MISTILL_ROOT/runs" "$MISTILL_ROOT/slurmlogs"
@@ -35,17 +37,17 @@ while :; do
       && cp "$RS/done" "$RW/done" && echo "[$(stamp)] COPIED $RW (final: symlink to scratch)" || { echo "[$(stamp)] COPY FAILED $RUN"; continue; }
     case "$RUN" in SmolLM3-3B__*) YF=1.0; EM=token ;; Qwen3-4B__*) YF=2.0; EM=char ;; *) echo "[$(stamp)] UNKNOWN STUDENT $RUN"; continue ;; esac
     EV="ALL,OUT_ROOT=DT-001,RUN_NAME=$RUN,MODEL_PATH=$RW/final,SRC_DATA=dtk,SRC_RUN=TR-008,SPLIT=test,THINKING=1,EVENT_MODE=$EM,YARN_FACTOR=$YF"
-    e1=$(sbatch --parsable -A p2026_0105_neu -p rtx-devel --exclude=a0009 -J "ev-$RUN" -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" --export="$EV" "$C/slurm/dt_eval.sbatch")
-    e2=$(sbatch --parsable -A p2026_0105_neu -p rtx-devel --exclude=a0009 -J "ev-$RUN" -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" --export="$EV" --dependency=afterany:$e1 "$C/slurm/dt_eval.sbatch")
+    e1=$(sbatch --parsable -A "$AICR_PROJECT" -p rtx-devel --exclude=a0009 -J "ev-$RUN" -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" --export="$EV" "$C/slurm/dt_eval.sbatch")
+    e2=$(sbatch --parsable -A "$AICR_PROJECT" -p rtx-devel --exclude=a0009 -J "ev-$RUN" -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" --export="$EV" --dependency=afterany:$e1 "$C/slurm/dt_eval.sbatch")
     echo "[$(stamp)] EVAL_SUBMITTED $RUN $e1 $e2"
-    c1=$(sbatch --parsable -A p2026_0105_neu -p b200-batch --gres=gpu:1 -c 12 --mem=96G -t 24:00:00 -J "ch-$RUN" -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" \
+    c1=$(sbatch --parsable -A "$AICR_PROJECT" -p b200-batch --gres=gpu:1 -c 12 --mem=96G -t 24:00:00 -J "ch-$RUN" -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" \
          --export="ALL,ARM=$RUN,STAGES=hds m4,LANES=3" "$C/slurm/dt001_s6_arm.sbatch")
     echo "[$(stamp)] CHAIN_SUBMITTED $RUN $c1"
     left=$((left - 1))
   done
   [ "$left" -eq 0 ] && { echo "[$(stamp)] ALL_PULLED"; exit 0; }
   if [ $(( $(date +%s) - t0 )) -gt "$WALL" ]; then
-    j=$(sbatch --parsable -p cpu -A p2026_0105_neu -c 2 --mem 8G -t 23:00:00 -J dt012t-pull -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" --export=ALL "$C/scripts/dt012/lambda_pullback_t.sh")
+    j=$(sbatch --parsable -p cpu -A "$AICR_PROJECT" -c 2 --mem 8G -t 23:00:00 -J dt012t-pull -o "$MISTILL_ROOT/slurmlogs/%x.%j.out" --export=ALL "$C/scripts/dt012/lambda_pullback_t.sh")
     echo "[$(stamp)] RESUBMITTED as $j ($left cells left)"; exit 0
   fi
   sleep 600

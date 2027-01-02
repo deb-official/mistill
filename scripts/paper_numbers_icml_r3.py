@@ -8,7 +8,7 @@ No statistic is computed here. Every number is a field of a stored, locked reade
   DT-014/D_RESULT.json   scripts/dt014/read_d.py (LOCK_D_READ)   OPD and DistiLLM-2 own-heads chains, Qwen3-4B
   DT-015/C_RESULT.json   scripts/dt015/read_c.py (READLOCK_C 523410a8...)  the decision-token placebo, bf16 SmolLM3-3B
   DT-015/E_RESULT.json   scripts/dt015/read_e.py (READLOCK_E 58749dfe...)  the measurement re-reads of Table 1 (HD-001)
-The DT-014 directory is $MISTILL_DT014 if set (the AICR run reads /scratch/saharoy_d_neu/dt014/tree/artifacts/DT-014), else
+The DT-014 directory is $MISTILL_DT014 if set (the AICR run reads /scratch/$USER/dt014/tree/artifacts/DT-014), else
 <artifacts>/DT-014. The sha256 of every input is logged.
 
 Macro families:

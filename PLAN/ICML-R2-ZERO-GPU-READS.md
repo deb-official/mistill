@@ -65,7 +65,7 @@ result of fp32 training; this is stated beside them.
 the bf16 run's changed fraction of attention and MLP weights is below half of the fp32 run's; contradicted if it is at
 least as large; otherwise mixed. Descriptive; it decides no claim about the method.
 
-## 6. Off-shortlist predictions (the retriever "ceiling"; Codex)
+## 6. Off-shortlist predictions (the retriever "ceiling"; coding assistant)
 
 Per arm and seed of Tables 2 and the H contrasts (test evaluations): predicted codes, predicted codes not in that note's
 shortlist (`<set>/<note>/spans.json` code keys), and how many of those are gold. micro-F1 recomputed with off-shortlist
@@ -107,7 +107,7 @@ knock-in pass (from the HD-001 faithfulness pass: ≈ 12 GPU-h for 100 notes, al
 The first run (AICR 2274605) stopped at the λ check before computing anything: the 7–8B run directories on AICR are empty
 (the scratch purge removed `config.json` with the weights). No result was produced or looked at. Change, procedure only:
 - Qwen3-8B: the four cells' `config.json` (mech_l0.1 s0/s1, vanilla_bf16 s0/s1) are copied from Explorer
-  (`/projects/MLIRLab/mistill/artifacts/DT-001/runs/`) to `artifacts/ICML-R2/configs_explorer/` (sha256 identical on both
+  (`${EXPLORER_DURABLE}/artifacts/DT-001/runs/`) to `artifacts/ICML-R2/configs_explorer/` (sha256 identical on both
   ends: 2fdf8975…, 6eca6fd5…, dfdf6148…, 769a5505…); all four read bf16, λ 0.1 / CoT-KD, seeds 0 / 1. The check runs on them.
 - Llama-3.1-8B-Instruct and DeepSeek-R1-Distill-Llama-8B: no copy survives on either cluster. Their precision and λ are
   taken from the run name and the DT-006 record (PLAN/DT-006-EVIDENCE.md: λ 0.03 / 0.01 by select_lambda, bf16 recipe), and

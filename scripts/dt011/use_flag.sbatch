@@ -12,7 +12,8 @@
 # The real run (OUT_ROOT = $A/DT-011/USE) checks the lock before every arm; a smoke sets OUT_ROOT=$A/DT-011/USE_smoke LIMIT=<n>.
 #   ARMS="Qwen3-4B__mech__s0" sbatch -p rtx-batch,rtx-devel --export=ALL scripts/dt011/use_flag.sbatch
 set -uo pipefail
-REPO="${MISTILL_REPO:-/work/neu/p2026_0105_neu/mistill/repo-pub}"; cd "$REPO"
+_site_local="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+REPO="${MISTILL_REPO:-${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}/repo-pub}"; cd "$REPO"
 source slurm/site-aicr.sh 2>/dev/null || true
 DURABLE="${MISTILL_DURABLE:?source slurm/site-<host>.sh}"
 module load "${MISTILL_CUDA_MODULE:-cuda/13.1.1}" 2>/dev/null || true

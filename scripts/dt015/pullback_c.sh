@@ -6,12 +6,13 @@
 #   - artifacts/DT-001/eval/<run> (new cells only), artifacts/HD-S-<run>, artifacts/M6-<run> -> /work, refusing to overwrite a dir
 #     that already exists there unless it is identical
 # and writes PULLED_OK <run> to its log; terminating the box is left to the operator after PULLED_OK (no idle burn).
-#   CELLS="SmolLM3-3B__mech_attn__s1@1.2.3.4 ..." sbatch -p cpu -A p2026_0105_neu -c 2 --mem 8G -t 23:00:00 -J dt015-pull \
+#   CELLS="SmolLM3-3B__mech_attn__s1@203.0.113.10 ..." sbatch -p cpu -A ${AICR_PROJECT} -c 2 --mem 8G -t 23:00:00 -J dt015-pull \
 #     -o /scratch/$USER/dt015_code/logs/%x.%j.out --export=ALL scripts/dt015/pullback_c.sh
 # Also EXTRA="<ip>:<box path under artifacts>:<dest under artifacts>" pulls one more dir (the placebo set + its JSONs) once.
 set -uo pipefail
 : "${CELLS:=}"
-A=/work/neu/p2026_0105_neu/mistill/artifacts; SR=/scratch/$USER/dt015_runs; BOX=/home/ubuntu/dt015/mistill
+_site_local="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/slurm/site.local.sh"; [ -f "$_site_local" ] && source "$_site_local"
+A=${AICR_DURABLE:?set AICR_DURABLE in slurm/site.local.sh}/artifacts; SR=/scratch/$USER/dt015_runs; BOX=/home/ubuntu/dt015/mistill
 KEY="$HOME/.ssh/id_ed25519_lambda"; SSH=(ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
 RS=(rsync -a -e "ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR")
 stamp() { date '+%F %T %Z'; }; mkdir -p $SR
