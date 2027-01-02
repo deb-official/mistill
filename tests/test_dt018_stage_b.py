@@ -239,6 +239,27 @@ def test_cell_uses_frozen_rankings_and_isolated_outputs(tmp_path):
     assert all("hd001_attribute" not in command[1] for command, _ in calls)
 
 
+def test_stage_b_evaluation_loader_isolated_grid(tmp_path):
+    artifacts = tmp_path / "DT-018B"
+    for arm in B.ARMS:
+        for seed in B.SEEDS:
+            name = B.run_name(arm, seed)
+            directory = artifacts / "eval" / name
+            directory.mkdir(parents=True)
+            rows = [{"example_id": f"n{i:03d}", "pred": ["A"], "gold": ["A"]} for i in range(150)]
+            (directory / "predictions.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+            (directory / "metrics.json").write_text(json.dumps(
+                {"split": "test", "n": 150, "micro_f1": 1.0, "answer_valid_rate": 1.0}))
+    evaluations = RB.load_evaluations(artifacts)
+    assert len(evaluations) == 5
+    assert sum(len(seeds) for seeds in evaluations.values()) == 15
+    assert all(sorted(seeds) == [0, 1, 2] for seeds in evaluations.values())
+    missing = artifacts / "eval" / B.run_name("full", 0) / "metrics.json"
+    missing.unlink()
+    with pytest.raises(ValueError, match="incomplete"):
+        RB.load_evaluations(artifacts)
+
+
 def test_confirmation_uses_strict_non_inferiority_bound():
     contrasts = {
         "full|aattn": {"ks": {"40": {"populations": {"common": {"metrics": {"normalized": {"mean": 0.1}}}}}}},
