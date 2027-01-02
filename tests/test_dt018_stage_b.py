@@ -115,6 +115,21 @@ def test_inventory_rejects_wrong_stage_a_selection(tmp_path, monkeypatch):
         B.build_frozen_inventory(tree, repo)
 
 
+def test_public_inventory_replaces_protected_paths(tmp_path, monkeypatch):
+    tree = make_frozen_tree(tmp_path)
+    repo = make_repo(tmp_path, tree)
+    monkeypatch.setattr(B, "STAGE_A_SHA256", B.sha256(repo / "results/DT-018_STAGE_A.json"))
+    monkeypatch.setattr(B, "SIMPLE_ICD_WHEEL_SHA256", B.sha256(B.dependency_wheel(tree)))
+    inventory = B.build_frozen_inventory(tree, repo)
+    public = B.public_inventory(inventory, tree)
+    text = json.dumps(public)
+    assert str(tmp_path) not in text
+    assert "/scratch/$USER/dt018/tree" in text
+    assert public["stage_a_aggregate_sha256"] == inventory["stage_a_aggregate_sha256"]
+    with pytest.raises(ValueError, match="protected path"):
+        B.public_inventory({"unexpected": "/private/example"}, tree)
+
+
 def test_compute_estimate_and_budget_guard():
     estimate = B.estimate()
     assert estimate["within_cap"]

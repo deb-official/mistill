@@ -280,6 +280,26 @@ def verify_frozen_inventory(tree: Path, inventory_path: Path, *, full: bool = Tr
     return {"PASS": True, "checkpoints": len(inventory["cells"]), "full_hashes": full}
 
 
+def public_inventory(inventory: dict, tree: Path) -> dict:
+    replacements = ((str(tree), "/scratch/$USER/dt018/tree"),
+                    (str(tree.joinpath("envs").resolve().parent), "/scratch/$USER/mistill"))
+
+    def convert(value):
+        if isinstance(value, dict):
+            return {key: convert(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [convert(item) for item in value]
+        if isinstance(value, str):
+            for source, destination in replacements:
+                if value == source or value.startswith(source + "/"):
+                    return destination + value[len(source):]
+            if value.startswith("/"):
+                raise ValueError("unrecognized protected path in frozen inventory")
+        return value
+
+    return convert(inventory)
+
+
 def estimate(stage_b_used_gpu_hours: float = 0.0, queued_allocation_gpu_hours: float = ALLOCATION_GPU_HOURS) -> dict:
     remaining = CAPS["combined_gpu_hours"] - STAGE_A_GPU_HOURS - stage_b_used_gpu_hours
     return {
@@ -340,9 +360,13 @@ def protected_inputs(tree: Path, candidate: Path) -> list[str]:
     return inputs
 
 
+def public_stage_b_inputs() -> list[str]:
+    return ["results/DT-018_STAGE_B_FROZEN.json", "results/DT-018_STAGE_B_COHORT_CANDIDATES.json"]
+
+
 def write_lock(repo: Path, out: Path, *, tree: Path | None = None, candidate: Path | None = None) -> None:
     repo = Path(repo)
-    inputs = public_inputs() if tree is None else protected_inputs(Path(tree), Path(candidate))
+    inputs = public_inputs() + public_stage_b_inputs() if tree is None else protected_inputs(Path(tree), Path(candidate))
     rule = ("DT-018 fresh-patient confirmatory Stage B at lambda 0.01 only; 180 predetermined teacher candidates, "
             "first 150 trace-quality-passing notes, 15 frozen evaluation/M4 cells, no retraining or reranking; "
             "AICR only, 101 GPU-hour allocation sum and 116.15 GPU-hour planning bound")
@@ -385,6 +409,10 @@ def main(argv=None) -> int:
     verify.add_argument("--tree", required=True)
     verify.add_argument("--inventory", required=True)
     verify.add_argument("--quick", action="store_true")
+    public = sub.add_parser("public-inventory")
+    public.add_argument("--tree", required=True)
+    public.add_argument("--input", required=True)
+    public.add_argument("--out", required=True)
     est = sub.add_parser("estimate")
     est.add_argument("--used", type=float, default=0.0)
     est.add_argument("--queued-allocation", type=float, default=ALLOCATION_GPU_HOURS)
@@ -406,6 +434,10 @@ def main(argv=None) -> int:
     elif args.command == "verify-inventory":
         result = verify_frozen_inventory(Path(args.tree), Path(args.inventory), full=not args.quick)
         print(f"STAGE_B_INVENTORY_OK checkpoints={result['checkpoints']} full_hashes={result['full_hashes']}")
+    elif args.command == "public-inventory":
+        result = public_inventory(read_json(args.input), Path(args.tree))
+        write_json(Path(args.out), result)
+        print(f"STAGE_B_PUBLIC_INVENTORY cells={result['checkpoint_count']}")
     elif args.command == "estimate":
         result = estimate(args.used, args.queued_allocation)
         print(json.dumps(result, indent=1, sort_keys=True))
