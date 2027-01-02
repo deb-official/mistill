@@ -37,7 +37,13 @@ def write_manifest(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row) + "\n" for row in rows))
 
 
-def prior_exclusions(dtk: Path, validation: Path, targets: Path, traces: Path) -> dict:
+def subject_mapping(csv_path: Path) -> dict[str, int]:
+    frame = pd.read_csv(csv_path, usecols=["note_id", "subject_id"])
+    return {str(row.note_id): int(row.subject_id) for row in frame.itertuples()}
+
+
+def prior_exclusions(dtk: Path, validation: Path, targets: Path, traces: Path,
+                     subject_by_note: dict[str, int] | None = None) -> dict:
     dtk_rows = manifest(dtk)
     validation_rows = manifest(validation)
     train_rows = [row for row in dtk_rows if row.get("split") == "train"]
@@ -52,10 +58,17 @@ def prior_exclusions(dtk: Path, validation: Path, targets: Path, traces: Path) -
         "validation": [row["example_id"] for row in validation_rows],
         "current_test": [row["example_id"] for row in test_rows],
     }
+    def subject(row):
+        if "subject_id" in row:
+            return int(row["subject_id"])
+        if subject_by_note is None or str(row.get("note_id")) not in subject_by_note:
+            raise ValueError("a prior manifest row lacks a resolvable subject_id")
+        return int(subject_by_note[str(row["note_id"])])
+
     subjects = {
-        "training": {int(by_id[example]["subject_id"]) for example in selected["training"]},
-        "validation": {int(row["subject_id"]) for row in validation_rows},
-        "current_test": {int(row["subject_id"]) for row in test_rows},
+        "training": {subject(by_id[example]) for example in selected["training"]},
+        "validation": {subject(row) for row in validation_rows},
+        "current_test": {subject(row) for row in test_rows},
     }
     all_subjects = set().union(*subjects.values())
     all_notes = set().union(*(set(examples) for examples in selected.values()))
@@ -113,7 +126,7 @@ def build_candidates(args) -> dict:
     targets = Path(args.targets)
     traces = Path(args.traces)
     out = Path(args.out)
-    prior = prior_exclusions(dtk, validation, targets, traces)
+    prior = prior_exclusions(dtk, validation, targets, traces, subject_mapping(Path(args.csv)))
     df = pd.read_csv(args.csv)
     df["dx"] = df.icd10_diag.fillna("[]").apply(lambda value: re.findall(r"'([^']+)'", value))
     inventory, desc = build_inventory(df)
@@ -298,7 +311,8 @@ def finalize_cohort(args) -> dict:
         raise ValueError(f"only {len(selected)} candidates passed trace quality; {args.final_notes} required")
     if len({row["subject_id"] for row in selected}) != len(selected):
         raise ValueError("final cohort is not one note per patient")
-    prior = prior_exclusions(Path(args.dtk), Path(args.validation), Path(args.targets), Path(args.prior_traces))
+    prior = prior_exclusions(Path(args.dtk), Path(args.validation), Path(args.targets), Path(args.prior_traces),
+                             subject_mapping(Path(args.csv)))
     if {int(row["subject_id"]) for row in selected} & prior["all_subjects"]:
         raise ValueError("final cohort overlaps a prior patient")
     write_manifest(out / "manifest.jsonl", selected)
@@ -389,6 +403,7 @@ def main(argv=None) -> int:
     final.add_argument("--validation", required=True)
     final.add_argument("--targets", required=True)
     final.add_argument("--prior-traces", required=True)
+    final.add_argument("--csv", required=True)
     final.add_argument("--final-notes", type=int, default=N_NOTES)
     args = parser.parse_args(argv)
     if args.command == "build":

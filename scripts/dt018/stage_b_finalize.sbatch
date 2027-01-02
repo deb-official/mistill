@@ -24,4 +24,5 @@ PY="$R/tree/envs/mistill/bin/python"
   --dtk "$R/tree/data/mimic4/dtk" \
   --validation "$R/tree/data/mimic4/tr006k" \
   --targets "$R/tree/artifacts/DT-000/targets_dtk" \
-  --prior-traces "$R/tree/artifacts/TR-008" --final-notes 150
+  --prior-traces "$R/tree/artifacts/TR-008" \
+  --csv "$R/tree/data/mimic4/raw/mimic4_demo/mimic4_icd10_full.csv" --final-notes 150

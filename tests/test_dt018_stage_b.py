@@ -168,9 +168,10 @@ def test_prior_exclusions_use_actual_493_training_notes(tmp_path):
     for i in range(150):
         rows.append({"example_id": f"test{i}", "split": "test", "subject_id": 10000 + i, "gold": []})
     (dtk / "manifest.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
-    val_rows = [{"example_id": f"val{i}", "subject_id": 20000 + i, "gold": []} for i in range(100)]
+    val_rows = [{"example_id": f"val{i}", "note_id": f"v{i}", "gold": []} for i in range(100)]
     (val / "manifest.jsonl").write_text("".join(json.dumps(row) + "\n" for row in val_rows))
-    prior = C.prior_exclusions(dtk, val, targets, traces)
+    prior = C.prior_exclusions(dtk, val, targets, traces,
+                               {f"v{i}": 20000 + i for i in range(100)})
     assert prior["counts"] == {"training": 493, "validation": 100, "current_test": 150}
     assert len(prior["all_subjects"]) == 743
     assert not ({i for i in range(493)} & {10000 + i for i in range(150)})
@@ -243,8 +244,9 @@ def test_lock_code_set_covers_all_stage_b_components():
     assert "scripts/dt016/m4_audit.py" in files
 
 
-def test_runtime_ledger_starts_without_jobs_or_monitors():
+def test_runtime_ledger_structure():
     runtime = json.loads((B.ROOT / "results/DT-018_STAGE_B_RUNTIME.json").read_text())
     assert runtime["selected_dose"] == 0.01
-    assert runtime["jobs"] == [] and runtime["monitors"] == []
+    assert isinstance(runtime["jobs"], list) and isinstance(runtime["monitors"], list)
+    assert all("job_id" in job for job in runtime["jobs"])
     assert runtime["estimate"]["planning_bound_gpu_hours"] == 116.15

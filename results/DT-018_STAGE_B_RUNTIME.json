@@ -54,10 +54,10 @@
   {"job_id": 2571272, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "third-party deprecation warning under warnings-as-errors"},
   {"job_id": 2571336, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "Stage B predictions-file resource warning; fixed"},
   {"job_id": 2571371, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 14, "tests_passed": 67, "test_seconds": 9.94},
-  {"job_id": 2571433, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "SUBMITTED", "gpu_hours": 0, "time_limit": "04:00:00"}
+  {"job_id": 2571433, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 27, "cause": "validation manifest omits subject_id; raw-note patient lookup fixed"}
  ],
  "monitors": [
-  {"task_id": "bash-io8xlc4s", "job_id": 2571433, "kind": "AICR CPU waiter", "active": true}
+  {"task_id": "bash-io8xlc4s", "job_id": 2571433, "kind": "AICR CPU waiter", "active": false}
  ],
  "synchronization": {
   "state": "not_started",
