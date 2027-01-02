@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts/dt018"))
 from mistill.aattn import CANDIDATES, choose_multiplier  # noqa: E402
-from calibrate_event import derive, main as calibrate_main, weight_label  # noqa: E402
+from calibrate_event import derive, derive_fresh, derive_runtime, main as calibrate_main, weight_label  # noqa: E402
 from check_smoke import main  # noqa: E402
 from recover_smoke_runs import recover  # noqa: E402
 
@@ -116,6 +116,45 @@ def test_exact_event_calibration_derivation_and_verification(tmp_path):
     smoke["doses"]["0.01"]["multiplier_selection"]["candidate_ratios"]["8.0"] = 1.0
     with pytest.raises(ValueError, match="linear"):
         derive(smoke)
+
+
+def test_runtime_calibration_uses_reference_and_checked_source_slope(tmp_path):
+    runs = tmp_path / "runs"
+    source = {"format": "dt018_event_calibration_verification_v1", "multipliers_sha256": "base", "doses": {}}
+    for dose in ("0.01", "0.03"):
+        make_run(runs, "full", dose, 0, 0)
+        source["doses"][dose] = {"multiplier": 11.0, "verified_ratio": 0.02,
+                                 "checks": {"exact_multiplier": True, "finite_losses": True,
+                                            "initial_ratio_matches": False}}
+    result = derive_runtime(source, runs, "base", "a0001")
+    for dose, block in result["doses"].items():
+        target = float(dose) * 0.8 / 1.5
+        assert block["target_ratio"] == target
+        assert block["event_slope"] == 0.002
+        assert block["multiplier"] == round(1 + target / 0.002, 6)
+        assert all(block["reference_checks"].values())
+    with pytest.raises(ValueError, match="hash"):
+        derive_runtime(source, runs, "different", "a0001")
+    source["doses"]["0.01"]["checks"]["finite_losses"] = False
+    with pytest.raises(ValueError, match="source event cell"):
+        derive_runtime(source, runs, "base", "a0001")
+
+
+def test_fresh_worker_calibration_uses_two_checked_references(tmp_path):
+    runs = tmp_path / "runs"
+    for dose in ("0.01", "0.03"):
+        make_run(runs, "full", dose, 0, 0)
+        make_run(runs, "event_weight", dose, 2, 0.002)
+    result = derive_fresh(runs, "lambda-worker")
+    for dose, block in result["doses"].items():
+        target = float(dose) * 0.8 / 1.5
+        assert block["target_ratio"] == target
+        assert block["event_slope"] == 0.002
+        assert block["multiplier"] == round(1 + target / 0.002, 6)
+        assert all(block["reference_checks"].values())
+        assert all(block["source_checks"].values())
+    with pytest.raises(ValueError, match="node"):
+        derive_fresh(runs, "")
 
 
 def test_smoke_selector_and_precision(tmp_path):

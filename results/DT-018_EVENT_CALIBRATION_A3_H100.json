@@ -1,0 +1,54 @@
+{
+ "format": "dt018_event_calibration_verification_v1",
+ "status": "verified",
+ "multipliers_sha256": "6c0d64900a1d838a0d81e38d3199e040025fb13cf54d90f558f2fe0612985e7f",
+ "relative_tolerance": 1e-05,
+ "absolute_tolerance": 1e-08,
+ "doses": {
+  "0.01": {
+   "multiplier": 18.707734,
+   "target_ratio": 0.0348510641716774,
+   "verified_ratio": 0.035064198410590976,
+   "seconds": 120.53605604171753,
+   "peak_gib": 57.34163761138916,
+   "checks": {
+    "one_optimizer_step": true,
+    "eight_training_notes": true,
+    "fp32_master": true,
+    "fp32_optimizer": true,
+    "bf16_inference_checkpoint": true,
+    "corrected_target_key": true,
+    "finite_losses": true,
+    "event_loss_active": true,
+    "event_alignment_active": true,
+    "all_notes_aligned": true,
+    "exact_multiplier": true,
+    "initial_ratio_matches": false
+   },
+   "PASS": false
+  },
+  "0.03": {
+   "multiplier": 54.122507,
+   "target_ratio": 0.10455182698582298,
+   "verified_ratio": 0.10519127087822487,
+   "seconds": 118.71424746513367,
+   "peak_gib": 57.34163761138916,
+   "checks": {
+    "one_optimizer_step": true,
+    "eight_training_notes": true,
+    "fp32_master": true,
+    "fp32_optimizer": true,
+    "bf16_inference_checkpoint": true,
+    "corrected_target_key": true,
+    "finite_losses": true,
+    "event_loss_active": true,
+    "event_alignment_active": true,
+    "all_notes_aligned": true,
+    "exact_multiplier": true,
+    "initial_ratio_matches": false
+   },
+   "PASS": false
+  }
+ },
+ "PASS": false
+}

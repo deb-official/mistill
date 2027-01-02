@@ -4,7 +4,14 @@ HOST="${1:?Lambda IP}"
 D=/scratch/saharoy_d_neu/dt018/tree
 B=/home/ubuntu/mistill
 KEY=$HOME/.ssh/id_ed25519_lambda
-SSH="ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=30"
+KNOWN_HOSTS=${LAMBDA_KNOWN_HOSTS:-$HOME/.ssh/known_hosts}
+if [ -n "${LAMBDA_KNOWN_HOSTS:-}" ]; then
+  [ -s "$KNOWN_HOSTS" ] || { echo "pinned Lambda host key is missing"; exit 1; }
+  STRICT=yes
+else
+  STRICT=accept-new
+fi
+SSH="ssh -i $KEY -o BatchMode=yes -o StrictHostKeyChecking=$STRICT -o UserKnownHostsFile=$KNOWN_HOSTS -o ConnectTimeout=30 -o ServerAliveInterval=30"
 PATHS="models/Qwen3-14B models/SmolLM3-3B data/mimic4/dtk data/mimic4/tr006k artifacts/TR-007 artifacts/TR-008 artifacts/HD-S-SmolLM3-3B artifacts/DT-000/targets_dtk artifacts/DT-001/targets_mech_dtk"
 cd "$D"
 mkdir -p artifacts/DT-018

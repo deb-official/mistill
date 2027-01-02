@@ -1,9 +1,12 @@
 # DT-018: focused fp32 SmolLM3 replication
 
-Status: **Stage A approved, 2026-12-27; calibration, full-target preparation, and longest-note preflight are the remaining launch
-gates.** All 18 training-step checks and all four one-note intervention checks pass. The author approved AICR plus two H100s under
-the 480-GPU-hour total cap, with at most 250 Lambda GPU-hours / $947.50, and exact training-only event-loss calibration. The 24
-cells start only after those three gates pass under their locks. Fresh-patient Stage B still requires a separate approval.
+Status: **All three Stage A launch gates passed, 2026-12-28. Calibration verified multipliers 18.600793 at λ 0.01 and 53.804996
+at λ 0.03; both rankings cover 100 validation traces, exactly 493 A-attn targets exist, and longest-note preflight passed. All three
+fp32 CoT references also pass configuration/coverage checks. The 24 full cells remain blocked until the separate Stage A lock hashes
+this plan, the complete execution code set, and the verified calibration/preparation outputs.** All 18 training-step checks and all four
+one-note intervention checks pass. The author approved AICR plus two H100s under the 480-GPU-hour total cap, with at most 250 Lambda
+GPU-hours / $947.50, and exact training-only event-loss calibration. The 24 cells start only after those three gates pass under their
+locks. Fresh-patient Stage B still requires a separate approval.
 
 Privacy: training and reads use the established enclave. Only aggregate metrics, intervals, counts, and configuration hashes leave
 AICR. No note, trace, generation, patient identifier, or per-note value is read into the session or written to a result file.
@@ -40,10 +43,11 @@ Every other arm is newly trained with identical data order, epochs, optimizer, p
    is not reused incorrectly.
 
 For each dose, the event-weight multiplier is chosen once on seed-0 training batches, before any test evaluation. The original
-fixed-candidate smoke established that the ratio is linear in `w - 1` and that candidate 8 still under-matches full MISTILL. Under
-the author's 2026-12-27 amendment, the multiplier is derived directly as `1 + target_ratio / ratio_at_w2`, giving 18.707734 at
-λ 0.01 and 54.122507 at λ 0.03. Two one-step training smokes must verify the derived ratios and all precision/alignment checks.
-The verified multipliers are frozen for all three seeds; no recovery, test score, or fresh-patient outcome participates.
+fixed-candidate smoke established that the ratio is linear in `w - 1` and that candidate 8 still under-matches full MISTILL. After
+the original derived values failed cross-worker verification, the author approved the same-worker protocol completed on 2026-12-28:
+two full-arm references and two w=2 event references on one H100, followed by two verification cells. The final training-only values
+are **18.600793** at λ 0.01 and **53.804996** at λ 0.03, verified at the unchanged 1e-5 relative/1e-8 absolute tolerance and frozen
+for all three seeds. No recovery, test score, or fresh-patient outcome participates.
 
 No arm selects a dose, head pool, or target by its Stage A test result. A-attn's simple rule is deliberate: if it ties full MISTILL,
 it becomes the preferred method and the causal ranking is reserved for evaluation.
@@ -119,8 +123,9 @@ matched controls. All Stage B outcomes, including failure to reproduce, are repo
 - The initial-loss comparison uses the full objective's CoT denominator, `CE + KL`, where SmolLM3's KL is ULD. The full-arm target is
   `lambda * (P1 + P2) / (CE + KL)`. A candidate's ratio is its `ev_extra / (CE + KL)`, with `ev_extra` the added weighted CE + ULD
   loss and the logged CE / KL kept unweighted. The six original candidates establish linearity to 1e-5 relative tolerance on the
-  first optimizer step of eight seed-0 training notes. The approved amendment derives `w = 1 + target / ratio_at_w2`, then verifies that value in a new one-step
-  smoke at each dose. Only training batches participate.
+  first optimizer step of eight seed-0 training notes. The final same-worker protocol derives `w = 1 + target / ratio_at_w2` from
+  full-arm and w=2 references on one H100, then verifies the derived value in a new one-step smoke at each dose on that worker. Only
+  training batches participate.
 - Full MISTILL means the established `--terms attn,inter` reference, not the write term. Attention-only uses the same teacher targets
   and ranked student pools with `--terms attn`. All new training uses fp32 master weights with the established bf16 autocast recipe.
   The inference checkpoint remains bf16, matching the references. `precision.json` records master dtype, autocast, optimizer-state
@@ -225,3 +230,152 @@ at 250 GPU-hours and $947.50, with the remaining work on AICR; reaching that cap
 rental charge but a queue-dependent wall time. At the 00:30 EST capacity check, AICR had two unallocated batch GPUs, no unallocated
 development GPUs, and approximately 1,034/521 pending batch/development jobs. The author approved the mixed AICR/two-H100 layout
 and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-hours / $947.50 and AICR completes any remainder.
+
+## 9. Calibration A1 result
+
+- 2026-12-27, AICR job 2444748: both locked one-step event-weight cells completed on one `rtx_pro_6000`, using the exact approved
+  multipliers 18.707734 and 54.122507. The job ran for 3 minutes 3 seconds. Every optimizer, precision, checkpoint, target-key,
+  finite-loss, event-activity, and alignment check passed at both doses. The locked initial-ratio check failed at both doses, so the
+  aggregate result is `PASS: false` and the calibration gate remains closed.
+- At λ 0.01, the verified ratio was 0.03501205716259472 against target 0.0348510641716774; at λ 0.03 it was
+  0.10503486310253413 against 0.10455182698582298. The relative discrepancies are +0.461946% and +0.462006%, above the locked
+  1e-5 relative tolerance. The two runs imply essentially the same event-loss slope, 0.0019772184 and 0.0019772196, respectively;
+  this is +0.462% above the original H100 smoke slope. Their shared unweighted CE/KL were 0.6747340708971024/0.25061979331076145,
+  compared with 0.6749664321541786/0.2505117431282997 in the original H100 aggregate. This is consistent with a cross-hardware
+  numerical shift; no existing AICR full-arm smoke reference is available to confirm that explanation without another cell.
+- The aggregate `results/DT-018_EVENT_CALIBRATION_A1_AICR.json` was pulled without protected content and SHA-256-verified as
+  `17baa562f62ef6a6baa1ac9912c9cde2e37eac29cb2e62a903b6fec77b7c1785`. The multipliers remain `pending_verification`; neither the
+  tolerance nor the approved multiplier values was changed. No preparation lock, preparation output, longest-note preflight, Stage A
+  lock, full Stage A cell, or Stage B work was launched. A1 used the originally approved two verification cells.
+- 2026-12-27, calibration A2 authorization: the author approved exactly two additional one-step event-weight verification cells on
+  one `gpu_1x_h100_pcie`, retaining multipliers 18.707734 and 54.122507 and the locked 1e-5 relative/1e-8 absolute tolerances. The
+  repeat has a one-hour hard termination cap ($3.79 maximum at the quoted rate), retrieves only the aggregate verification JSON,
+  and authorizes no other training, preparation, intervention, evaluation, or Stage B work.
+- 2026-12-28, calibration A2 staging attempt: the H100 environment and AICR public-key authorization succeeded, but the AICR client
+  connection dropped during protected-input staging. No calibration command, training cell, or verification aggregate ran or was
+  written. The launcher terminated the instance after 1,022 seconds (0.284 GPU-hour, estimated $1.08); AICR staging job 2445313 was
+  explicitly cancelled after the disconnect. Calibration A3 is an infrastructure retry of the same authorized two cells with SSH
+  keepalives and a fresh one-hour termination cap. It does not authorize additional completed cells or change any experimental gate.
+- 2026-12-28, AICR CPU job 2445128: all 51 tests covering the locked DT-018/dependency code set and the calibration launcher passed
+  in 23.61 seconds.
+- 2026-12-28, calibration A3 H100 result: all 6,252 staged files passed SHA-256 verification, then exactly two one-step event-weight
+  cells completed on the approved `gpu_1x_h100_pcie`. Both doses passed every optimizer, precision, checkpoint, target-key,
+  finite-loss, event-activity, exact-multiplier, and alignment check, but failed the locked initial-ratio check. At λ 0.01 the
+  verified ratio was 0.035064198410590976 against target 0.0348510641716774 (+0.611557%); at λ 0.03 it was
+  0.10519127087822487 against 0.10455182698582298 (+0.611605%). The implied event-loss slopes were 0.0019801629 and
+  0.0019801639. Peak memory was 57.341638 GiB and the two cells took 120.54/118.71 seconds. The aggregate is `PASS: false`.
+- The H100 aggregate `results/DT-018_EVENT_CALIBRATION_A3_H100.json` was hash-verified as
+  `7720f88fc8f2d92d821715a47ff575916165d592d386a08b669d995a89a9b349`. The attempt took 2,333 seconds (0.648 GPU-hour,
+  estimated $2.46); A2/A3 together used 0.932 Lambda GPU-hour and an estimated $3.53. The instance was sent termination. The
+  multipliers remain `pending_verification`, and no tolerance or multiplier was changed. No preparation lock/output, longest-note
+  preflight, Stage A lock/cell, or Stage B work was launched. Further calibration requires a new author decision.
+- 2026-12-28, calibration A4 authorization: the author approved a node-pinned AICR recalibration after A1 and A3 both failed only
+  the initial-ratio check with internally consistent event slopes. In one job on the original A1 node `a0001`, run two full-arm
+  one-step reference cells at λ 0.01/0.03, derive each new multiplier as `1 + same_node_full_target / A1_event_slope`, then run two
+  one-step event-weight cells at the derived values. These are four calibration cells, not full Stage A cells. The A1 slopes come only
+  from the hash-verified aggregate ratios and exact multipliers; every structural source check except the previously failed cross-node
+  target comparison must pass. Both new full-arm references must pass every existing structural check. The 1e-5 relative/1e-8 absolute
+  verification tolerance is unchanged. New multipliers remain `pending_verification` until the final two cells pass and then freeze
+  for Stage A. All prior aggregates remain immutable. No preparation, Stage A lock/cell, or Stage B work is authorized by A4.
+- 2026-12-28, calibration A4 cancellation and A5 Lambda authorization: AICR job 2447191 remained pending on `a0001` with zero
+  elapsed GPU time and was cancelled before allocation; neither A4 output exists. To avoid an indefinite queue, the author approved
+  moving recalibration to Lambda. A fresh worker cannot use A1's AICR slope or A3's terminated-worker slope for the same-worker gate,
+  so A5 runs six one-step cells on one `gpu_1x_h100_pcie`: two full-arm references, two event-weight w=2 slope references, then two
+  event-weight verification cells at newly derived values. Each multiplier is `1 + same_worker_full_target / same_worker_ratio_at_w2`.
+  The original 1e-5 relative/1e-8 absolute verification tolerance is unchanged, and every full/reference structural check must pass.
+  The launcher retains a one-hour hard termination cap ($3.79 maximum), and A5 authorizes no preparation, full Stage A cell, or Stage B
+  work.
+- 2026-12-28, calibration A6 lock-only correction: prelaunch verification found that A5's locked A3 lineage aggregate was not in the
+  Lambda launcher's aggregate staging list. No A5 instance or cell started. A6 adds that approved aggregate to staging and relocks the
+  unchanged six-cell A5 protocol; no multiplier, tolerance, code path, or authorization changes.
+- 2026-12-28, calibration A6 staging failure and A7 retry: the fresh H100's local SSH setup succeeded, but AICR refused the recycled
+  Lambda IP because its stored host key differed from the new instance's ED25519 key. All three transfers of the first input path failed
+  before any calibration command or cell; no result exists. The launcher terminated the instance after 329 seconds (0.0914 GPU-hour,
+  estimated $0.35). A7 is an infrastructure retry of the same six cells: the launcher copies the current instance's public ED25519 host
+  key, already accepted by the successful local SSH connection, into a per-attempt AICR known-hosts file. Protected-input staging uses
+  that file with `StrictHostKeyChecking=yes`; host-key checking is never disabled. No experimental gate or cell authorization changes.
+- 2026-12-28, A7 same-worker calibration **PASS**: all 6,252 staged inputs passed SHA-256 verification and all six one-step cells
+  completed on one H100. Both full-arm references and both w=2 event references passed every structural check. The derived multipliers
+  are 18.600793 at λ 0.01 and 53.804996 at λ 0.03. Final verified/target ratios are 0.034852454807748456/0.03485217584817131 and
+  0.10456253705032519/0.10456171136217995; both pass the unchanged 1e-5 relative/1e-8 absolute tolerance. Every final precision,
+  checkpoint, target-key, finite-loss, event-activity, exact-multiplier, and alignment check passes. Final-cell peak memory was
+  57.341638 GiB. The values are frozen for all Stage A seeds.
+- The derived pre-verification record is `results/DT-018_EVENT_MULTIPLIERS_A5.json`, SHA-256
+  `c567f32e76d43580eb1f0ffddcac3b60e033c46aef2795bd16acba7102325414`; its `pending_verification` status is preserved because the
+  passing verification hashes that exact byte sequence. The passing aggregate is `results/DT-018_EVENT_CALIBRATION_A5_VERIFIED.json`,
+  SHA-256 `edafe3f2c0b6e7067dd33820949d7f384c916125eb07216fa81ebbf2db092adb`. Both hashes match the launcher record. A7 took 2,864
+  seconds (0.796 GPU-hour, estimated $3.02); Lambda calibration attempts A2/A3/A6/A7 total 1.819 GPU-hours and an estimated $6.89,
+  within the approved caps. Instance termination was initiated after verified retrieval. AICR CPU job 2462943 passed all 56 tests.
+
+## 10. Full preparation and Stage A launch gate
+
+- 2026-12-28, AICR job 2463736 completed in 2:36:07 with exit code 0:0. The SSH waiter disconnected while the job continued; direct
+  scheduler verification confirmed completion and no duplicate job was submitted. `PREPARE_FULL.json` reports `PASS: true`, 100/100
+  student and teacher validation traces, 493 A-attn targets matching 493 reference targets, and 9,267.53 preparation seconds. Student
+  and teacher pool SHA-256 values are `334ac31c1a4957fd78bffe0b6324f144bf1a2aed1702f4ddbb661f1ed5a2d6d6` and
+  `a4fd36d53f85fc677568b90f2b66bb16e80f44c31bc1d2fbd2873c90d91bf0b9`.
+- `LONGEST_PREFLIGHT.json` reports `PASS: true` after screening all 493 training notes internally. The selected note had 42,573 tokens;
+  one A-attn optimizer step took 68.70 seconds and peaked at 57.297562 GiB. Its one-note, one-step, corrected-target, patch-free
+  A-attn, finite-loss, and fp32-master checks all pass. No example identifier or per-note value was emitted.
+- The pulled aggregate `results/DT-018_PREPARE_FULL.json` is SHA-256
+  `4dcc95c3f74e44e7dc48cce185dedbb316c84ed3967f9e9238f55db713e82c55`; `results/DT-018_LONGEST_PREFLIGHT.json` is SHA-256
+  `e2a41007d4e4169a27b0aac9983daffbaa1a486fe223708fdb77321a30a0aed9`. Both match AICR.
+- All three reused fp32 CoT references passed `setup_full_aicr.sh`: each has 493 training notes, 150 task-evaluation notes, 150
+  intervention notes, 100 ranking notes, and fp32 master training configuration. These are existing references, not new Stage A cells.
+- `PLAN/locks/DT-018-STAGE-A-A1.lock.json` uses this plan revision and locks the verified calibration and derived multipliers, both
+  preparation aggregates, rankings/pools and protected manifests by hash, and the training, evaluation, ranking, intervention-chain,
+  reference-setup, aggregate-reader, and test code. The 24 full cells may start only under that separate lock and the approved compute
+  caps. Stage B remains unauthorized.
+
+## 11. Stage A exploratory result (post-lock aggregate)
+
+- 2027-01-01: all **24/24 cells** passed training, configuration, relative-link, 150-note test-evaluation, 100-ranking-trace,
+  150-note M4, and both-readout checks. All 27 unique donor-audit records (24 new cells plus the three shared CoT-KD
+  references) have 150 notes, 150 distinct patient-disjoint donors, and passing patient-disjointness checks. No active or
+  pending Stage A jobs remain.
+- The documented `scripts/dt018/read_stage_a.py` run passed the A1 lock check. Its SSH waiter disconnected, but AICR state
+  showed that the reader had completed and written valid JSON; no second reader was launched. The only retrieved file is
+  `results/DT-018_STAGE_A.json`, 1,664,943 bytes, SHA-256
+  `cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0`. Its locked provenance hashes are reader
+  `a64fbbab302b6b5f90522f6065b36f177d106f5a4cfdfa1ea6e4429e5aad2584`, audit reader
+  `af4c69d4441c2b3283120c91eb90a8ca4bb06ec13dd8306e526d55c1962bef67`, pre-result plan
+  `595c1eb6d4a5fa09915f71ceca2624d7699db6f0343a9d4a7bd6cbee47bec4ce`, and protected manifest
+  `fe34f0dde2ef6f1486dafe7e6d6eef619104a20e6ee103e1621bdce7519c1945`. This section is a post-result revision; the A1
+  lock file and the pre-result plan hash remain unchanged.
+- **Status is exploratory.** Both doses meet every locked Stage B eligibility condition. The primary full-minus-A-attn
+  contrasts are positive after Holm correction, full-minus-CoT-KD gains exceed +0.10, and the full-minus-CoT-KD corpus
+  micro-F1 point differences are above -0.02. The larger full-minus-A-attn gain selects **λ=0.01** under the locked
+  tie-break. This is selection only: fresh-patient Stage B has not run and still requires separate explicit approval.
+
+| λ | full − CoT-KD, common P2C k=40 [note CI] | full − A-attn [note CI] | raw p | Holm p | full − CoT-KD corpus Δ micro-F1 | Eligible |
+|---|---|---|---|---|---|---|
+| 0.01 | +0.186197 [+0.167068, +0.205553] | +0.142644 [+0.123956, +0.161349] | 0.00019998 | 0.00039996 | +0.013936 | yes |
+| 0.03 | +0.167707 [+0.146605, +0.189397] | +0.126184 [+0.107281, +0.145573] | 0.00019998 | 0.00039996 | +0.000099 | yes |
+
+- Secondary full-minus-attention-only contrasts are +0.002345 [-0.002676, +0.007607] and +0.000161
+  [-0.008726, +0.008986]: no difference is detected at either dose. Full-minus-event-weighted contrasts are +0.181439
+  [+0.162711, +0.199611] and +0.159632 [+0.137323, +0.183066]. Attention-only-minus-CoT-KD gains are +0.184514 and
+  +0.170297; A-attn-minus-CoT-KD gains are +0.047723 and +0.048289. Event-weighted-minus-CoT-KD normalized contrasts are
+  +0.003202 and +0.009162, but their raw-margin contrasts are negative (-0.087767 and -0.195926). At λ=0.03 the
+  event-weighted control's corpus task difference from CoT-KD is -0.024532 [−0.038031, −0.010421], so it does not meet the
+  -0.02 task point. These outcomes are reported without changing the locked selection rule.
+- The aggregate contains all seven contrasts at both doses, k=40 and k=8, raw-nats and ratio-of-sums reads, unique-query and
+  mention strata, task and valid-answer rates, note-bootstrap, seed-level, and seed-by-shared-note intervals, 10,000 fixed-seed
+  resampling draws, and the locked Holm/Stage B decision. It contains no note identifiers or per-note values.
+- Both DT-018 Lambda workers were terminated after verified synchronization and are absent from the provider listing. The final
+  conservative Lambda estimate is **147.588110 GPU-hours / $559.35**, including the prior calibration, below the 250-GPU-hour
+  and $947.50 caps. Independent audit over all 74 DT-018 AICR job IDs in this plan and the runtime ledger finds 52 GPU jobs,
+  with 51 completed and one failed, totaling **113.496944 AICR GPU-hours** (408,589 seconds). The earlier final event's
+  24.003889-GPU-hour adjustment is not present in the available scheduler history; the appended `stage_a_audit_reconciled`
+  event supersedes it. Combined with Lambda and calibration, this is **261.085054 total GPU-hours**, below the 480-hour cap.
+  The remaining aggregation was on AICR; no Stage B work was launched.
+- Final AICR DT-018/dependency verification: **63 passed in 29.85 seconds**, with Python syntax warnings treated as errors.
+- Manuscript integration uses generated `sections/generated/numbers_dt018.tex`, `tab_dt018_stage_a.tex`,
+  `tab_dt018_diagnostics.tex`, and `tab_dt018_task_safety.tex`, main-text
+  Section 5.3, Appendix `app:dt018`, and reproduction entry `R-D70`; `RESULTS_INDEX.md` includes the same aggregate.
+  `main_icml_final.pdf` is 117 pages, 1,075,488 bytes, SHA-256
+  `80ab16ab306ed54765e0c92335945f37808a3bbddcdcdaca262444a7ba7d5f99`. The normal `main_icml.pdf` build also passes.
+  Both ICML builds pass the project's undefined-reference/citation checks; active-source placeholder checks pass, and the
+  main-section pagination is unchanged from the previous final PDF. The three-page increase relative to the pre-DT-018 114-page PDF is the DT-018 appendix material.
+  The generic `check_todos.sh` still reports 12 pre-existing ICLR/wiki entries; none are added by or active in this ICML
+  result. The pre-existing empty `\resid{}` hyperref warning in `sections/appendix_dist.tex` is outside this change.

@@ -1,0 +1,15 @@
+{
+ "format": "dt018_prepare_full_v1",
+ "validation_traces": {
+  "student": 100,
+  "teacher": 100
+ },
+ "targets": 493,
+ "reference_targets": 493,
+ "seconds": 9267.532589673996,
+ "pool_sha256": {
+  "student": "334ac31c1a4957fd78bffe0b6324f144bf1a2aed1702f4ddbb661f1ed5a2d6d6",
+  "teacher": "a4fd36d53f85fc677568b90f2b66bb16e80f44c31bc1d2fbd2873c90d91bf0b9"
+ },
+ "PASS": true
+}

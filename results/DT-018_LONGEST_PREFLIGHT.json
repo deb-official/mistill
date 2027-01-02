@@ -1,0 +1,16 @@
+{
+ "format": "dt018_longest_preflight_v1",
+ "n_training_notes_screened": 493,
+ "selected_note_tokens": 42573,
+ "seconds": 68.7026424407959,
+ "peak_gib": 57.29756164550781,
+ "checks": {
+  "one_note": true,
+  "one_optimizer_step": true,
+  "corrected_target_key": true,
+  "aattn": true,
+  "finite_losses": true,
+  "fp32_master": true
+ },
+ "PASS": true
+}

@@ -1,0 +1,68 @@
+{
+ "format": "dt018_event_multipliers_runtime_v1",
+ "status": "pending_verification",
+ "rule": "1 + same_worker_full_auxiliary_over_unweighted_CoT / same_worker_ratio_at_w2",
+ "node": "209-20-157-12",
+ "doses": {
+  "0.01": {
+   "target_ratio": 0.03485217584817131,
+   "event_slope": 0.001980148065101654,
+   "multiplier": 18.600793,
+   "source_event_multiplier": 2.0,
+   "source_event_ratio": 0.001980148065101654,
+   "reference_checks": {
+    "one_optimizer_step": true,
+    "eight_training_notes": true,
+    "fp32_master": true,
+    "fp32_optimizer": true,
+    "bf16_inference_checkpoint": true,
+    "corrected_target_key": true,
+    "finite_losses": true,
+    "attention_loss_active": true,
+    "interaction_loss_active": true
+   },
+   "source_checks": {
+    "one_optimizer_step": true,
+    "eight_training_notes": true,
+    "fp32_master": true,
+    "fp32_optimizer": true,
+    "bf16_inference_checkpoint": true,
+    "corrected_target_key": true,
+    "finite_losses": true,
+    "event_loss_active": true,
+    "event_alignment_active": true,
+    "all_notes_aligned": true
+   }
+  },
+  "0.03": {
+   "target_ratio": 0.10456171136217995,
+   "event_slope": 0.001980148065101654,
+   "multiplier": 53.804996,
+   "source_event_multiplier": 2.0,
+   "source_event_ratio": 0.001980148065101654,
+   "reference_checks": {
+    "one_optimizer_step": true,
+    "eight_training_notes": true,
+    "fp32_master": true,
+    "fp32_optimizer": true,
+    "bf16_inference_checkpoint": true,
+    "corrected_target_key": true,
+    "finite_losses": true,
+    "attention_loss_active": true,
+    "interaction_loss_active": true
+   },
+   "source_checks": {
+    "one_optimizer_step": true,
+    "eight_training_notes": true,
+    "fp32_master": true,
+    "fp32_optimizer": true,
+    "bf16_inference_checkpoint": true,
+    "corrected_target_key": true,
+    "finite_losses": true,
+    "event_loss_active": true,
+    "event_alignment_active": true,
+    "all_notes_aligned": true
+   }
+  }
+ }
+}
