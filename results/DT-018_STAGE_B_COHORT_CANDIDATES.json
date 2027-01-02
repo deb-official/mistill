@@ -1,0 +1,55 @@
+{
+ "format": "dt018_stage_b_cohort_candidates_v1",
+ "PASS": true,
+ "selection_seed": 0,
+ "candidate_notes": 180,
+ "final_target_notes": 150,
+ "candidate_distinct_patients": 180,
+ "patient_disjoint_from_prior_partitions": true,
+ "screen": {
+  "raw_rows": 122279,
+  "test_split_rows": 19802,
+  "word_inclusion_excluded": 3100,
+  "label_inclusion_excluded": 2425,
+  "eligible_pool_rows": 14277,
+  "excluded_prior_patient_rows": 2179,
+  "available_rows": 12098,
+  "available_patients": 7306
+ },
+ "prior_exclusions": {
+  "counts": {
+   "training": 493,
+   "validation": 100,
+   "current_test": 150
+  },
+  "excluded_patients": 737,
+  "training_source": "train_student.load_corpus with the frozen CoT targets and TR-008 quality filters"
+ },
+ "exclusion_counts": {
+  "not_test_split": 102477,
+  "outside_word_range": 3100,
+  "outside_label_range": 2425,
+  "prior_patient_or_note": 2179
+ },
+ "strata": {
+  "0": 45,
+  "1": 45,
+  "2": 45,
+  "3": 45
+ },
+ "note_chars": {
+  "min": 3048,
+  "max": 14655,
+  "median": 8500
+ },
+ "hashes": {
+  "raw_csv_sha256": "12985e9bb28f0bf0f649610b292aa21a304ad121156712440bc16f2e284a5ab9",
+  "candidate_manifest_sha256": "2c0b269d282eb8ff3612bb919acab0f93d487dc5a2cda25446ac7c9f7cb431d8",
+  "inventory_sha256": "b7fd9973c3671c96b5d50d48f77d1ce52b2bd4ee6af07ce8c44b35c429d8fc61",
+  "exclusion_inputs_sha256": "0b3c58b1953224a53ad258c73e57c71bb4a60b02a8d524b6afe33ea64d9c031b",
+  "retrieval_sha256": "4586223c70a3bb98f2c8c75991d8604c06e296e87b2582b913d6e170bb8ed488",
+  "cohort_inputs_sha256": "cd8126999a80ab87ccdbdfc918088b44c72f6cc88ce72469a2622bb8d971e62b"
+ },
+ "quality_rule": "after all candidates receive teacher traces, take the first final_target_notes in manifest order passing answer_valid && think_closed && !degenerate",
+ "sealed": true
+}

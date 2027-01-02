@@ -74,3 +74,20 @@ Two pre-existing DT-014 locks also have public site-value derivatives:
 `results/DT-018_STAGE_A.json` is byte-identical to the approved aggregate, SHA-256
 `cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0`. The original pre-result plan hash and every
 protected input hash remain recorded; no frozen Stage A input was regenerated or repaired for this public cleanup.
+
+## DT-018 Stage B public-release derivatives
+
+The original Stage B A1 execution lock is `/scratch/$USER/dt018/locks/DT-018-STAGE-B-A1.lock.json`, SHA-256
+`ab28143d51ab99da59746d00ea3d5e3e4faf6d3e3e7724ab70871f694d7a0df6`. It passed full verification on AICR and
+covers 111 code files and 137 inputs, including the 180-row protected candidate manifest, 15 selected checkpoints and
+90 checkpoint files, 15 validation-derived own-head ranking files, A-attn pools and rule, the 18.600793 event multiplier,
+evaluation/intervention orchestration, aggregate reader, tests, and the pinned cohort dependency wheel. Cohort prompt
+verification covers 544 files. Protected manifests, paths, checkpoints, and rankings stay on AICR.
+
+The public documentary derivative `PLAN/locks/DT-018-STAGE-B-A1.lock.json` has SHA-256
+`3c3389676c87fe870ffc2a65aa9979ef42ed066f8d18727132206328a7f3d0c9`. It covers the same 111 public code files and
+seven public inputs at implementation commit `657e7fe9da70e10b02d9a0c7f42a4fc8fb1f1574`. Public inventory paths use
+environment placeholders. The public frozen inventory and sealed cohort aggregate have SHA-256
+`5755375fa4508b4894f96f07e924acd3afc4819e503fa762ac827e14201644fd` and
+`e49fcc3f03a1297552eca882dd757a157a42cf9813e61ee129083b3822bffd65`, respectively; the sealed candidate
+manifest hash is `2c0b269d282eb8ff3612bb919acab0f93d487dc5a2cda25446ac7c9f7cb431d8`.

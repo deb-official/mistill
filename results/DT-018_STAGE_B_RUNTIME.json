@@ -1,7 +1,7 @@
 {
  "format": "dt018_stage_b_runtime_v1",
  "status": "preflight",
- "updated": "2027-01-02T02:40:28-0500",
+ "updated": "2027-01-02T03:37:30-0500",
  "selected_dose": 0.01,
  "stage_a": {
   "aggregate_sha256": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
@@ -25,8 +25,21 @@
   "candidates": 180,
   "final_notes": 150,
   "quality_rule": "first 150 candidates in locked manifest order with answer_valid && think_closed && !degenerate",
-  "candidate_manifest": "pending",
-  "final_manifest": "pending"
+  "candidate_manifest": {"sha256": "2c0b269d282eb8ff3612bb919acab0f93d487dc5a2cda25446ac7c9f7cb431d8", "sealed": true},
+  "final_manifest": "pending",
+  "screen": {
+   "raw_rows": 122279,
+   "test_split_rows": 19802,
+   "outside_word_range": 3100,
+   "outside_label_range": 2425,
+   "eligible_pool_rows": 14277,
+   "excluded_prior_patient_rows": 2179,
+   "available_rows": 12098,
+   "available_patients": 7306,
+   "excluded_prior_patients": 737,
+   "candidate_distinct_patients": 180,
+   "patient_disjoint_from_prior_partitions": true
+  }
  },
  "estimate": {
   "teacher_smoke_gpu_hours": 1,
@@ -43,10 +56,15 @@
  },
  "lock": {
   "path": "/scratch/$USER/dt018/locks/DT-018-STAGE-B-A1.lock.json",
-  "sha256": "pending",
+  "sha256": "ab28143d51ab99da59746d00ea3d5e3e4faf6d3e3e7724ab70871f694d7a0df6",
   "public_derivative": "PLAN/locks/DT-018-STAGE-B-A1.lock.json",
-  "public_derivative_sha256": "pending",
-  "verified": false
+  "public_derivative_sha256": "3c3389676c87fe870ffc2a65aa9979ef42ed066f8d18727132206328a7f3d0c9",
+  "verified": true,
+  "code_files": 111,
+  "input_files": 137,
+  "public_input_files": 7,
+  "cohort_input_files_verified": 544,
+  "verification_working_directory": "AICR repository root"
  },
  "jobs": [
   {"job_id": 2571102, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "pytest missing from shared environment"},
@@ -54,14 +72,30 @@
   {"job_id": 2571272, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "third-party deprecation warning under warnings-as-errors"},
   {"job_id": 2571336, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "Stage B predictions-file resource warning; fixed"},
   {"job_id": 2571371, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 14, "tests_passed": 67, "test_seconds": 9.94},
-  {"job_id": 2571433, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 27, "cause": "validation manifest omits subject_id; raw-note patient lookup fixed"}
+  {"job_id": 2571433, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 27, "cause": "validation manifest omits subject_id; raw-note patient lookup fixed"},
+  {"job_id": 2571498, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "runtime-ledger test incorrectly required an initial empty state; fixed"},
+  {"job_id": 2571545, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 32, "tests_passed": 67, "test_seconds": 24.52},
+  {"job_id": 2571590, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 1801, "cause": "raw-source exclusion manifest was not copied into the shortlist output; fixed without rebuilding prompts"},
+  {"job_id": 2571928, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "DT-016/DT-018 paper-number import collision; fixed"},
+  {"job_id": 2572023, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 26, "tests_passed": 68, "test_seconds": 18.74},
+  {"job_id": 2572426, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "evaluation-loader test counted arm keys instead of nested runs; fixed"},
+  {"job_id": 2572478, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "evaluation-loader test expected the wrong incomplete-seed message; fixed"},
+  {"job_id": 2572533, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 23, "tests_passed": 70, "test_seconds": 17.09},
+  {"job_id": 2572690, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 26, "tests_passed": 71, "test_seconds": 19.14},
+  {"job_id": 2572751, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 187, "resume": "reused 180 completed prompts; seal and frozen inventory passed"}
  ],
  "monitors": [
-  {"task_id": "bash-io8xlc4s", "job_id": 2571433, "kind": "AICR CPU waiter", "active": false}
+  {"task_id": "bash-io8xlc4s", "job_id": 2571433, "kind": "AICR CPU waiter", "active": false},
+  {"task_id": "bash-w1o17tdw", "job_id": 2571590, "kind": "AICR CPU waiter", "active": false, "terminal_reason": "local waiter timeout; AICR job continued"},
+  {"task_id": "bash-rkn6lne2", "job_id": 2571590, "kind": "AICR CPU waiter", "active": false, "terminal_reason": "SSH banner timeout; AICR job continued"},
+  {"task_id": "bash-b99ew62l", "job_id": 2571590, "kind": "AICR CPU waiter", "active": false},
+  {"task_id": "bash-fetge0gt", "job_id": 2572751, "kind": "AICR CPU waiter", "active": false}
  ],
  "synchronization": {
-  "state": "not_started",
-  "approved_aggregates_only": true
+  "state": "cohort_and_public_frozen_inventory_synced",
+  "approved_aggregates_only": true,
+  "cohort_candidates_sha256_verified": true,
+  "incoming_transfer_and_atomic_mv": true
  },
  "events": [
   {
@@ -121,6 +155,122 @@
    "candidate_notes": 180,
    "final_notes": 150,
    "gpu_launch": false
+  },
+  {
+   "time": "2027-01-02T02:49:15-0500",
+   "event": "stage_b_implementation_commits_verified",
+   "implementation_commit": "dfe14e3f35fa6ce5d6ef20e8f5e49a7292c00ea7",
+   "cohort_fix_commit": "dc569964fe002496a591fd18bf1e3979f75e477f",
+   "push_destination": "origin/dt018-wa-kimi",
+   "remote_head": "dc569964fe002496a591fd18bf1e3979f75e477f",
+   "private_remote_used": false
+  },
+  {
+   "time": "2027-01-02T02:49:15-0500",
+   "event": "stage_b_cohort_prepare_retry_submitted",
+   "job_id": 2571590,
+   "provider": "AICR",
+   "partition": "cpu",
+   "time_limit": "04:00:00",
+   "validation_subject_lookup": "raw note_id to subject_id inside the protected environment",
+   "tests_job_id": 2571545,
+   "tests_passed": 67,
+   "gpu_launch": false
+  },
+  {
+   "time": "2027-01-02T02:55:00-0500",
+   "event": "stage_b_monitor_replaced",
+   "job_id": 2571590,
+   "previous_task_id": "bash-w1o17tdw",
+   "replacement_task_id": "bash-rkn6lne2",
+   "reason": "five-minute local waiter expired while the AICR job remained active",
+   "jobs_resubmitted": 0
+  },
+  {
+   "time": "2027-01-02T03:05:43-0500",
+   "event": "stage_b_paper_generator_verified",
+   "commit": "43e704fe9f4fa0f8774ac1d4a002039b3f3920fa",
+   "push_destination": "origin/dt018-wa-kimi",
+   "remote_head": "43e704fe9f4fa0f8774ac1d4a002039b3f3920fa",
+   "tests_job_id": 2572023,
+   "tests_passed": 68,
+   "cohort_prepare_job_id": 2571590,
+   "cohort_prepare_state": "running",
+   "replacement_monitor_task_id": "bash-b99ew62l",
+   "jobs_resubmitted": 0
+  },
+  {
+   "time": "2027-01-02T03:18:01-0500",
+   "event": "stage_b_public_inventory_and_loader_verified",
+   "public_inventory_commit": "a161f8289bba4f3bbe5fa866d438c42e3d54d692",
+   "evaluation_loader_commit": "c036aebf551251bed1b7ea641049fa1dbd71fdf5",
+   "push_destination": "origin/dt018-wa-kimi",
+   "remote_head": "c036aebf551251bed1b7ea641049fa1dbd71fdf5",
+   "tests_job_id": 2572533,
+   "tests_passed": 70,
+   "cohort_prepare_job_id": 2571590,
+   "cohort_prepare_state": "running"
+  },
+  {
+   "time": "2027-01-02T03:23:15-0500",
+   "event": "stage_b_cohort_seal_fix_verified",
+   "commit": "657e7fe9da70e10b02d9a0c7f42a4fc8fb1f1574",
+   "push_destination": "origin/dt018-wa-kimi",
+   "remote_head": "657e7fe9da70e10b02d9a0c7f42a4fc8fb1f1574",
+   "tests_job_id": 2572690,
+   "tests_passed": 71,
+   "cohort_prepare_job_id": 2572751,
+   "prompts_reused": 180,
+   "cohort_selection_rerun": false
+  },
+  {
+   "time": "2027-01-02T03:23:15-0500",
+   "event": "stage_b_cohort_and_frozen_inventory_complete",
+   "job_id": 2572751,
+   "elapsed_seconds": 187,
+   "candidate_notes": 180,
+   "prompt_hashes": 180,
+   "checkpoints": 15,
+   "checkpoint_files": 90,
+   "eligible_pool_rows": 14277,
+   "available_rows_after_prior_patient_exclusions": 12098,
+   "prior_training": 493,
+   "prior_validation": 100,
+   "prior_test": 150,
+   "patient_disjoint": true,
+   "gpu_hours": 0
+  },
+  {
+   "time": "2027-01-02T03:33:25-0500",
+   "event": "stage_b_original_lock_written",
+   "lock_path": "/scratch/$USER/dt018/locks/DT-018-STAGE-B-A1.lock.json",
+   "code_files": 111,
+   "input_files": 137,
+   "verification": "full hash verification in progress",
+   "gpu_launch": false
+  },
+  {
+   "time": "2027-01-02T03:37:30-0500",
+   "event": "stage_b_original_lock_verified",
+   "lock_path": "/scratch/$USER/dt018/locks/DT-018-STAGE-B-A1.lock.json",
+   "sha256": "ab28143d51ab99da59746d00ea3d5e3e4faf6d3e3e7724ab70871f694d7a0df6",
+   "code_files": 111,
+   "input_files": 137,
+   "cohort_input_files_verified": 544,
+   "checkpoint_files": 90,
+   "initial_invocation_issue": "login-home working directory missed repo-relative inputs; corrected without changing lock or inputs",
+   "verification": "pass",
+   "gpu_launch": false
+  },
+  {
+   "time": "2027-01-02T03:37:30-0500",
+   "event": "stage_b_public_lock_verified",
+   "public_derivative": "PLAN/locks/DT-018-STAGE-B-A1.lock.json",
+   "public_derivative_sha256": "3c3389676c87fe870ffc2a65aa9979ef42ed066f8d18727132206328a7f3d0c9",
+   "public_frozen_inventory_sha256": "5755375fa4508b4894f96f07e924acd3afc4819e503fa762ac827e14201644fd",
+   "cohort_candidates_sha256": "e49fcc3f03a1297552eca882dd757a157a42cf9813e61ee129083b3822bffd65",
+   "code_commit": "657e7fe9da70e10b02d9a0c7f42a4fc8fb1f1574",
+   "verification": "pass"
   }
  ]
 }

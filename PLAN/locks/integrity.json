@@ -144,6 +144,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "595c1eb6d4a5fa09915f71ceca2624d7699db6f0343a9d4a7bd6cbee47bec4ce"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "9c9e050ab3a38761cf9947764653e91a5a84ace06d7abcfeff10f99e5616c531"
     ]
    },
    "cited": {
@@ -389,6 +392,12 @@
    },
    "differs": "authorized public documentary derivative of PLAN/locks/DT-018-STAGE-A-A1.lock.json at b29c55d64d7b0d9243fdc0bd7cd460153638b9b3 (original sha256 ed558249bfe3f457184193aae607fd4e4f8ba7533dfd31dc08e094795d4192ec): public-release site/account/cost redaction; see PLAN/locks/README.md"
   },
+  "PLAN/locks/DT-018-STAGE-B-A1.lock.json": {
+   "sha256": "3c3389676c87fe870ffc2a65aa9979ef42ed066f8d18727132206328a7f3d0c9",
+   "cited": {
+    "results/DT-018_STAGE_B_RUNTIME.json": "3c3389676c87fe870ffc2a65aa9979ef42ed066f8d18727132206328a7f3d0c9"
+   }
+  },
   "results/DT-018_EVENT_CALIBRATION_A1_AICR.json": {
    "sha256": "17baa562f62ef6a6baa1ac9912c9cde2e37eac29cb2e62a903b6fec77b7c1785",
    "locked": {
@@ -443,6 +452,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "edafe3f2c0b6e7067dd33820949d7f384c916125eb07216fa81ebbf2db092adb"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "edafe3f2c0b6e7067dd33820949d7f384c916125eb07216fa81ebbf2db092adb"
     ]
    },
    "cited": {
@@ -487,6 +499,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "c567f32e76d43580eb1f0ffddcac3b60e033c46aef2795bd16acba7102325414"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "c567f32e76d43580eb1f0ffddcac3b60e033c46aef2795bd16acba7102325414"
     ]
    },
    "cited": {
@@ -510,6 +525,9 @@
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "4dcc95c3f74e44e7dc48cce185dedbb316c84ed3967f9e9238f55db713e82c55"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "4dcc95c3f74e44e7dc48cce185dedbb316c84ed3967f9e9238f55db713e82c55"
     ]
    },
    "cited": {
@@ -518,9 +536,39 @@
   },
   "results/DT-018_STAGE_A.json": {
    "sha256": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0"
+    ]
+   },
    "cited": {
     "PLAN/DT-018-FP32-REPLICATION.md": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
-    "results/DT-018_STAGE_A_RUNTIME.json": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0"
+    "results/DT-018_STAGE_A_RUNTIME.json": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
+    "results/DT-018_STAGE_B_FROZEN.json": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
+    "results/DT-018_STAGE_B_RUNTIME.json": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
+    "scripts/dt018/stage_b.py": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0"
+   }
+  },
+  "results/DT-018_STAGE_B_COHORT_CANDIDATES.json": {
+   "sha256": "e49fcc3f03a1297552eca882dd757a157a42cf9813e61ee129083b3822bffd65",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "e49fcc3f03a1297552eca882dd757a157a42cf9813e61ee129083b3822bffd65"
+    ]
+   },
+   "cited": {
+    "results/DT-018_STAGE_B_RUNTIME.json": "e49fcc3f03a1297552eca882dd757a157a42cf9813e61ee129083b3822bffd65"
+   }
+  },
+  "results/DT-018_STAGE_B_FROZEN.json": {
+   "sha256": "5755375fa4508b4894f96f07e924acd3afc4819e503fa762ac827e14201644fd",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "5755375fa4508b4894f96f07e924acd3afc4819e503fa762ac827e14201644fd"
+    ]
+   },
+   "cited": {
+    "results/DT-018_STAGE_B_RUNTIME.json": "5755375fa4508b4894f96f07e924acd3afc4819e503fa762ac827e14201644fd"
    }
   },
   "results/DT-018_TRAINING_SMOKE.json": {
@@ -671,6 +719,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "c2ce175320c6976bc71727c5485546681750c6a1823e53542695fdd813b8d798"
     ]
    }
   },
@@ -688,6 +739,33 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "99c5207b630aeb1b8c35aad91241078d18abc29dce537f5ae45399e151a365f5"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "99c5207b630aeb1b8c35aad91241078d18abc29dce537f5ae45399e151a365f5"
+    ]
+   }
+  },
+  "scripts/build_dt_corpus.py": {
+   "sha256": "4800bae3fc3f058e042dea67c6a2ea4abec09eb47cbf0fc95acf3e90aef82cfe",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "4800bae3fc3f058e042dea67c6a2ea4abec09eb47cbf0fc95acf3e90aef82cfe"
+    ]
+   }
+  },
+  "scripts/build_mimic_shortlist_set.py": {
+   "sha256": "af0b803393cd468df8abf00cd375e44b66f65179856a5f7f17b5748d1617b065",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "af0b803393cd468df8abf00cd375e44b66f65179856a5f7f17b5748d1617b065"
+    ]
+   }
+  },
+  "scripts/build_mimic_trace_set_v2.py": {
+   "sha256": "b956b1d5bfd2ddac0d516a642fbe0d8a92941d284fc064b57f16f91cdc681faf",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "b956b1d5bfd2ddac0d516a642fbe0d8a92941d284fc064b57f16f91cdc681faf"
     ]
    }
   },
@@ -1340,6 +1418,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "30084e54ff45bfe22887bf3dfd2a651a97f3f01120630920cc35a8d3520c8169"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "30084e54ff45bfe22887bf3dfd2a651a97f3f01120630920cc35a8d3520c8169"
     ]
    }
   },
@@ -1448,6 +1529,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "b5afaf61919e35e8ecc07eb5bb3ed78121bbdea86c2344ca3399cba6869a4c3b"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "b5afaf61919e35e8ecc07eb5bb3ed78121bbdea86c2344ca3399cba6869a4c3b"
     ]
    }
   },
@@ -1511,6 +1595,9 @@
      "ea07e2fa1c2f37a9c133e140425c216029d56dd1c98c6ab9a4ead0f2af9d0e01"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "ea07e2fa1c2f37a9c133e140425c216029d56dd1c98c6ab9a4ead0f2af9d0e01"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "ea07e2fa1c2f37a9c133e140425c216029d56dd1c98c6ab9a4ead0f2af9d0e01"
     ]
    }
@@ -1987,6 +2074,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "fe8ea2e63240947ab0ca3db0d7d4fb97468685c686ee60e92a51ec98309cbcf1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "fe8ea2e63240947ab0ca3db0d7d4fb97468685c686ee60e92a51ec98309cbcf1"
     ]
    }
   },
@@ -2009,6 +2099,9 @@
      "49c6ead2502964a5a6170bed66e57d63334012d52346ea8609fbebd528d74598"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "af4c69d4441c2b3283120c91eb90a8ca4bb06ec13dd8306e526d55c1962bef67"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "af4c69d4441c2b3283120c91eb90a8ca4bb06ec13dd8306e526d55c1962bef67"
     ]
    },
@@ -2483,6 +2576,17 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "2d5e6427cfe59cd39f92a3381d503b5c97b8e6260bea7d906e04a7d97d272428"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "2d5e6427cfe59cd39f92a3381d503b5c97b8e6260bea7d906e04a7d97d272428"
+    ]
+   }
+  },
+  "scripts/dt018/build_stage_b_cohort.py": {
+   "sha256": "c20fd93e95297097ad194f430843da7aab325033b90c89cd707b92027d7c7e24",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "c20fd93e95297097ad194f430843da7aab325033b90c89cd707b92027d7c7e24"
     ]
    }
   },
@@ -2514,6 +2618,9 @@
      "dc5984f002ad2cb6ec3d29d2976373602daa73e038ab50eb30fc664d35eb7887"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "dc5984f002ad2cb6ec3d29d2976373602daa73e038ab50eb30fc664d35eb7887"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "dc5984f002ad2cb6ec3d29d2976373602daa73e038ab50eb30fc664d35eb7887"
     ]
    },
@@ -2547,6 +2654,9 @@
      "ead9d95e34102ae7b003a08af2a4adbab3722a6a5e86c35043222730aa26f7f2"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "ead9d95e34102ae7b003a08af2a4adbab3722a6a5e86c35043222730aa26f7f2"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "ead9d95e34102ae7b003a08af2a4adbab3722a6a5e86c35043222730aa26f7f2"
     ]
    },
@@ -2599,6 +2709,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "edbda9a4f5ada83a4d673ae9c836c52ddf247667ef711c0cf0dbf4d30ddfea30"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "edbda9a4f5ada83a4d673ae9c836c52ddf247667ef711c0cf0dbf4d30ddfea30"
     ]
    },
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
@@ -2650,6 +2763,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "541b66f935ebfeace763cee8e97a478866e0a7ef25b3a081110a8b519d949c55"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "541b66f935ebfeace763cee8e97a478866e0a7ef25b3a081110a8b519d949c55"
     ]
    },
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
@@ -2688,6 +2804,9 @@
      "fd85d5ffd6e327254f1029753669a4c6e1f15b3051ee8e2bba7e8105e594e171"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "fd85d5ffd6e327254f1029753669a4c6e1f15b3051ee8e2bba7e8105e594e171"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "fd85d5ffd6e327254f1029753669a4c6e1f15b3051ee8e2bba7e8105e594e171"
     ]
    }
@@ -2739,6 +2858,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "7dde53de90d8ecb355ba4fd07e662698b555612e960d116f52dc065e9d0e68ce"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "7dde53de90d8ecb355ba4fd07e662698b555612e960d116f52dc065e9d0e68ce"
     ]
    }
   },
@@ -2768,6 +2890,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "b49f6ef462666c5243d1c00a0a6cbc9baf831b0f5be35f74bba5980ecb446b67"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "d4109efc8bfba2e720644d61d1bf94fe9c2d8f27b9f58170ec4a588790beadc2"
     ]
    },
    "differs": "authorized public-release hygiene: site/account values replaced by configuration placeholders, or cost/IP/agent/review identifiers withheld; original lock hashes retained (see PLAN/locks/README.md)"
@@ -2819,6 +2944,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "1ded53a69e82c575df3f46de361a811197fbf12a7f767ea90f143cb19feb80c1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "87d913a69e1f886b197aadb978a8e60ab899882b64a73b9212c6de328a4d9cb6"
     ]
    },
    "differs": "authorized public-release hygiene: site/account values replaced by configuration placeholders, or cost/IP/agent/review identifiers withheld; original lock hashes retained (see PLAN/locks/README.md)"
@@ -2831,6 +2959,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "e866a0288446f25a9475535ad8c039ae9d47b9ad1274c2d25efde6e86dfee28a"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "e866a0288446f25a9475535ad8c039ae9d47b9ad1274c2d25efde6e86dfee28a"
     ]
    }
   },
@@ -2841,6 +2972,9 @@
      "4abf0562746ebb84b37c0d4bccacd3f1507c956244ea27bdb0004c1b63bcf2da"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "4abf0562746ebb84b37c0d4bccacd3f1507c956244ea27bdb0004c1b63bcf2da"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "4abf0562746ebb84b37c0d4bccacd3f1507c956244ea27bdb0004c1b63bcf2da"
     ]
    }
@@ -2892,6 +3026,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "16320a6d227648447b371d80a60c4299dc84a607023f668f630a5021ff64ffeb"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "16320a6d227648447b371d80a60c4299dc84a607023f668f630a5021ff64ffeb"
     ]
    },
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
@@ -2937,11 +3074,22 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "a64fbbab302b6b5f90522f6065b36f177d106f5a4cfdfa1ea6e4429e5aad2584"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "a64fbbab302b6b5f90522f6065b36f177d106f5a4cfdfa1ea6e4429e5aad2584"
     ]
    },
    "cited": {
     "PLAN/DT-018-FP32-REPLICATION.md": "a64fbbab302b6b5f90522f6065b36f177d106f5a4cfdfa1ea6e4429e5aad2584",
     "results/DT-018_STAGE_A.json": "a64fbbab302b6b5f90522f6065b36f177d106f5a4cfdfa1ea6e4429e5aad2584"
+   }
+  },
+  "scripts/dt018/read_stage_b.py": {
+   "sha256": "3cdc2f0a001663dc085837201d690068365fb7f420b2f5d250564f5a1bc540b4",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "3cdc2f0a001663dc085837201d690068365fb7f420b2f5d250564f5a1bc540b4"
+    ]
    }
   },
   "scripts/dt018/recalibrate_lambda.sh": {
@@ -2960,6 +3108,9 @@
      "eaa989b4d2021b5cb5d90db286d30ac02caabac20ee0daa4473d15416122cb32"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "eaa989b4d2021b5cb5d90db286d30ac02caabac20ee0daa4473d15416122cb32"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "eaa989b4d2021b5cb5d90db286d30ac02caabac20ee0daa4473d15416122cb32"
     ]
    }
@@ -2983,6 +3134,9 @@
      "1b4ea7cd784b461e44a4a97a4a6131e0629428d898dcd91ffed68ec3082ce0e8"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "1b4ea7cd784b461e44a4a97a4a6131e0629428d898dcd91ffed68ec3082ce0e8"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "1b4ea7cd784b461e44a4a97a4a6131e0629428d898dcd91ffed68ec3082ce0e8"
     ]
    }
@@ -3018,6 +3172,9 @@
      "72e587b299e97d13cd0b02bf17243fd1719aae37fff7640fa49048bb1720f9eb"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "72e587b299e97d13cd0b02bf17243fd1719aae37fff7640fa49048bb1720f9eb"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "72e587b299e97d13cd0b02bf17243fd1719aae37fff7640fa49048bb1720f9eb"
     ]
    }
@@ -3056,6 +3213,9 @@
      "6796f01b7086712834662ad75ed72f96b6752a35c1d2d4dd550ca2ae59381f7b"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "6796f01b7086712834662ad75ed72f96b6752a35c1d2d4dd550ca2ae59381f7b"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "6796f01b7086712834662ad75ed72f96b6752a35c1d2d4dd550ca2ae59381f7b"
     ]
    },
@@ -3101,6 +3261,9 @@
      "a7a43ef4cbcb38d1122646b25744999b6257a9473cdfa362be643b72d7c2e991"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "a7a43ef4cbcb38d1122646b25744999b6257a9473cdfa362be643b72d7c2e991"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "a7a43ef4cbcb38d1122646b25744999b6257a9473cdfa362be643b72d7c2e991"
     ]
    },
@@ -3153,6 +3316,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "210131d796fd54e554b47de2e8df5ee452d5a5428f0b9b228cd48a57f53bc773"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "7de7f1cf6df946960a516c8f133398d1d5a95ea317fafb51d72a6c0400edc226"
     ]
    },
    "differs": "authorized public-release hygiene: site/account values replaced by configuration placeholders, or cost/IP/agent/review identifiers withheld; original lock hashes retained (see PLAN/locks/README.md)"
@@ -3204,6 +3370,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "1dfba9f3cf8ee6833fd7fca656e121a7ad89e316c1e1ac9e212967b0aaba8f7f"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "1dfba9f3cf8ee6833fd7fca656e121a7ad89e316c1e1ac9e212967b0aaba8f7f"
     ]
    }
   },
@@ -3212,6 +3381,9 @@
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "d70ec83073e24ac256f1a9e40d6cca5947b1d33fb8e14bf8c0fecd1b1e569abb"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "20c5dc201fb6e3f4069667d4a199996e53e9b57a4a574ccaca52b8665844b486"
     ]
    },
    "differs": "authorized public-release hygiene: site/account values replaced by configuration placeholders, or cost/IP/agent/review identifiers withheld; original lock hashes retained (see PLAN/locks/README.md)"
@@ -3263,9 +3435,76 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "99458c7f7b28f2d6f6769a0a7f6eff065121b7d2a3af6e6fccd7802f93356f43"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "99458c7f7b28f2d6f6769a0a7f6eff065121b7d2a3af6e6fccd7802f93356f43"
     ]
    },
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
+  },
+  "scripts/dt018/stage_b.py": {
+   "sha256": "7416c3cbb746dc6509b4b1f9dd1e906ec9f59c1665d64540ab2ba9d4f4fefdd9",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "7416c3cbb746dc6509b4b1f9dd1e906ec9f59c1665d64540ab2ba9d4f4fefdd9"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_cell.py": {
+   "sha256": "04542fd9a2bc5862c4d5deb019f9a92650c5afc8f1e0ad21aa5b35fce333e5ae",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "04542fd9a2bc5862c4d5deb019f9a92650c5afc8f1e0ad21aa5b35fce333e5ae"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_cell.sbatch": {
+   "sha256": "f95f47040f88729a629a6a145c31e7dbe470b0f77a99d52e84f76dd60b70741a",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "f95f47040f88729a629a6a145c31e7dbe470b0f77a99d52e84f76dd60b70741a"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_finalize.sbatch": {
+   "sha256": "16605fed29922b92e4efd51ff9b7dca9204be5ca1676bce047d6b7e62cbe4421",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "16605fed29922b92e4efd51ff9b7dca9204be5ca1676bce047d6b7e62cbe4421"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_prepare_cohort.sbatch": {
+   "sha256": "3a03d6c646b081fa56f7beafc0165ac1b084b900338d1f106219b484dde663c4",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "3a03d6c646b081fa56f7beafc0165ac1b084b900338d1f106219b484dde663c4"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_submit.py": {
+   "sha256": "59241bd0fb8660836d4e8abac871c704e2f1cac92584ed3995bfd080fcc8aef2",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "59241bd0fb8660836d4e8abac871c704e2f1cac92584ed3995bfd080fcc8aef2"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_teacher.sbatch": {
+   "sha256": "2809a83b0175ade8bdb1b0eff9ebc5e19c0d53772e29b6ff4a856446f904b47d",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "2809a83b0175ade8bdb1b0eff9ebc5e19c0d53772e29b6ff4a856446f904b47d"
+    ]
+   }
+  },
+  "scripts/dt018/stage_b_test.sbatch": {
+   "sha256": "9f4fd7a5242f8a7eef3f289b99aa6a6729f2100717c5996620ec6b4f205a4c87",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "9f4fd7a5242f8a7eef3f289b99aa6a6729f2100717c5996620ec6b4f205a4c87"
+    ]
+   }
   },
   "scripts/dt018/stage_box.sh": {
    "sha256": "bb120750afb4d86a02ffd4155beb872a9d765a1edef6da111610167b60dacf14",
@@ -3314,6 +3553,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "40be90516449ec03690971c5972de6d9516cb9c569df6592bfe07c455684ff20"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "bb120750afb4d86a02ffd4155beb872a9d765a1edef6da111610167b60dacf14"
     ]
    },
    "differs": "authorized public-release hygiene: site/account values replaced by configuration placeholders, or cost/IP/agent/review identifiers withheld; original lock hashes retained (see PLAN/locks/README.md)"
@@ -3356,6 +3598,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "3645592edd19adb7ef3f0f63fcdf8943c14b2dfbce956fd1c3ca8058e040d0e7"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "3645592edd19adb7ef3f0f63fcdf8943c14b2dfbce956fd1c3ca8058e040d0e7"
     ]
    }
   },
@@ -3390,6 +3635,9 @@
      "d7883c00b53f7f052372a95d2875e2aab52730136a1d63b780600816777eff51"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "d7883c00b53f7f052372a95d2875e2aab52730136a1d63b780600816777eff51"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "d7883c00b53f7f052372a95d2875e2aab52730136a1d63b780600816777eff51"
     ]
    }
@@ -3524,6 +3772,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "7672c800aec01b51927ec18ea9504dbef4621ab906d1d3e10f88313d5d6c1eb5"
     ]
    }
   },
@@ -3546,6 +3797,9 @@
      "18d5a3c54184e8a3daefd12d981a1ca3543d80bb7c30af0668bc0b888ec2a96f"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "18d5a3c54184e8a3daefd12d981a1ca3543d80bb7c30af0668bc0b888ec2a96f"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "18d5a3c54184e8a3daefd12d981a1ca3543d80bb7c30af0668bc0b888ec2a96f"
     ]
    }
@@ -3597,6 +3851,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "6a14ef15c1defc5aed29102f21df6467755428815e2c25356d834262825df794"
     ]
    },
    "cited": {
@@ -3608,6 +3865,9 @@
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "ab957ed63fe67bfabc8b8af44d3f90de75eacb851acadcb12d70c63980daf403"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "ab957ed63fe67bfabc8b8af44d3f90de75eacb851acadcb12d70c63980daf403"
     ]
    }
   },
@@ -3615,6 +3875,9 @@
    "sha256": "208ea35681faeefe7aed6e9d9320d10ce6805cfe073c00bdfa49e0a7a1301658",
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "208ea35681faeefe7aed6e9d9320d10ce6805cfe073c00bdfa49e0a7a1301658"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "208ea35681faeefe7aed6e9d9320d10ce6805cfe073c00bdfa49e0a7a1301658"
     ]
    }
@@ -3675,6 +3938,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "2a9c32d28ee27a79e0604b95ef4837bdbdd102103561823dd99a34518e358f4a"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "2a9c32d28ee27a79e0604b95ef4837bdbdd102103561823dd99a34518e358f4a"
     ]
    },
    "differs": "changed between locks: DT-009.lock.json records this version; DT-004-ARTIFACTS.lock.json, DT-004-LOCK.json recorded another version"
@@ -3683,6 +3949,9 @@
    "sha256": "f37a2213fcc095ca51a1ec49223fba0baf908729722c9b8a821765115bafa891",
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "f37a2213fcc095ca51a1ec49223fba0baf908729722c9b8a821765115bafa891"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "f37a2213fcc095ca51a1ec49223fba0baf908729722c9b8a821765115bafa891"
     ]
    }
@@ -3766,6 +4035,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "7d84f024641c088535e3c3ff4f2d85d39ac70f858e589ec47085dcd97d762f74"
     ]
    }
   },
@@ -3803,6 +4075,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "d925d403d0c0f09e7be065e5e4f5183e31bac13931da412e42da0968c64a9f15"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "d925d403d0c0f09e7be065e5e4f5183e31bac13931da412e42da0968c64a9f15"
     ]
    }
   },
@@ -3810,6 +4085,9 @@
    "sha256": "c481568fe3d395d51f66c77abb8f549463f64aa642d2faa2a390354acfbdfd0b",
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "c481568fe3d395d51f66c77abb8f549463f64aa642d2faa2a390354acfbdfd0b"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "c481568fe3d395d51f66c77abb8f549463f64aa642d2faa2a390354acfbdfd0b"
     ]
    }
@@ -3851,6 +4129,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "d9b2035a58c73431a3c0552562baad6af45b012d9416b17ca01a1b047fe5f106"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "d9b2035a58c73431a3c0552562baad6af45b012d9416b17ca01a1b047fe5f106"
     ]
    }
   },
@@ -3859,6 +4140,9 @@
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "3fff35e0768b6b07e32a98e63877d4911ca98e8838e23c9c9e4f84c98f5d7887"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "3fff35e0768b6b07e32a98e63877d4911ca98e8838e23c9c9e4f84c98f5d7887"
     ]
    }
   },
@@ -3866,6 +4150,9 @@
    "sha256": "b026463059eddbf43b20b5ea874ca92dd27db37f7d8eceb89e12859aeec0c31b",
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "b026463059eddbf43b20b5ea874ca92dd27db37f7d8eceb89e12859aeec0c31b"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "b026463059eddbf43b20b5ea874ca92dd27db37f7d8eceb89e12859aeec0c31b"
     ]
    }
@@ -4042,6 +4329,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "bafaaee2c2bac1c57a368544918fd8fa40ddfa3225c164f7a5aa1144f4387006"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "bafaaee2c2bac1c57a368544918fd8fa40ddfa3225c164f7a5aa1144f4387006"
     ]
    },
    "differs": "changed between locks: DT-004-ARTIFACTS.lock.json, DT-005-ARTIFACTS.lock.json, DT-005-ARTIFACTS.lock.v1.json, DT-006-8B-LAMBDA.lock.json, DT-006-8B-OTHERFAMILY.lock.json, DT-008.lock.json, DT-009.lock.json, DT-010.lock.json record this version; DT-004-LOCK.json recorded another version"
@@ -4074,6 +4364,9 @@
      "7e4c448d20afb45a18ba91676c5a6ceab7c1aa2c61a38c82ed175b46dcdbfabe"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "7e4c448d20afb45a18ba91676c5a6ceab7c1aa2c61a38c82ed175b46dcdbfabe"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "7e4c448d20afb45a18ba91676c5a6ceab7c1aa2c61a38c82ed175b46dcdbfabe"
     ]
    }
@@ -4215,6 +4508,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "23c42a643f1eadab509b0bfb1653fe8c13d9563fcf442c6c1e7fb9b07afed866"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "23c42a643f1eadab509b0bfb1653fe8c13d9563fcf442c6c1e7fb9b07afed866"
     ]
    }
   },
@@ -4267,6 +4563,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "e3c65951cb0a615606f40f6d614e43fd70c1982b66c653c82ee16dd3b267b31d"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "e3c65951cb0a615606f40f6d614e43fd70c1982b66c653c82ee16dd3b267b31d"
     ]
    },
    "cited": {
@@ -4304,6 +4603,9 @@
      "194c09f56a0d22f3a0b10496708f219bdf23d7b2bfafba277b0e29ab17137f08"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "194c09f56a0d22f3a0b10496708f219bdf23d7b2bfafba277b0e29ab17137f08"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "194c09f56a0d22f3a0b10496708f219bdf23d7b2bfafba277b0e29ab17137f08"
     ]
    }
@@ -4570,6 +4872,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "844b07a98b01f922d913d4f366b1fedfeb333b572486880609e2ab5cbb616e16"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "844b07a98b01f922d913d4f366b1fedfeb333b572486880609e2ab5cbb616e16"
     ]
    }
   },
@@ -4625,6 +4930,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "c39554e80b261ee30ca7677d8969ed62de71165a8c062913604b3ebb74a19ac1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "c39554e80b261ee30ca7677d8969ed62de71165a8c062913604b3ebb74a19ac1"
     ]
    }
   },
@@ -4674,6 +4982,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "d3d4275d4f87b1a5362a33912e7416f952a20f0c07e5f628c191f2da3ae444af"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "d3d4275d4f87b1a5362a33912e7416f952a20f0c07e5f628c191f2da3ae444af"
     ]
    }
   },
@@ -4705,6 +5016,9 @@
      "db61220542b9df04e81ce9a9d8f222a8fe83916d54806f4fdf12262142c4bbd6"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "db61220542b9df04e81ce9a9d8f222a8fe83916d54806f4fdf12262142c4bbd6"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "db61220542b9df04e81ce9a9d8f222a8fe83916d54806f4fdf12262142c4bbd6"
     ]
    }
@@ -4743,6 +5057,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "a66da111f6f0c71a2916b971f8ebae9a4e68bfe22590f41060311e2302bd049e"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "a66da111f6f0c71a2916b971f8ebae9a4e68bfe22590f41060311e2302bd049e"
     ]
    }
   },
@@ -4762,6 +5079,9 @@
      "6d6c69f3455bcc65143acebce1de8c6fed9b71a681f928a8e63e3f6598f77556"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "6d6c69f3455bcc65143acebce1de8c6fed9b71a681f928a8e63e3f6598f77556"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "6d6c69f3455bcc65143acebce1de8c6fed9b71a681f928a8e63e3f6598f77556"
     ]
    }
@@ -4849,6 +5169,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "78ec9eed26bb780839a8125069cfa073d38b54c2574ddec3e74fc85b7c766a1c"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "78ec9eed26bb780839a8125069cfa073d38b54c2574ddec3e74fc85b7c766a1c"
     ]
    }
   },
@@ -4869,6 +5192,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "abdd76e22d681a7cf12a2a869958051e66af085db4c02d337c33a3a3cb4f462c"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "abdd76e22d681a7cf12a2a869958051e66af085db4c02d337c33a3a3cb4f462c"
     ]
    }
   },
@@ -4888,6 +5214,9 @@
      "932dc09074aa8151142007dea94cdf2d8bc0162ba7dc0e1e2d860bd7e78bc47a"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "932dc09074aa8151142007dea94cdf2d8bc0162ba7dc0e1e2d860bd7e78bc47a"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "932dc09074aa8151142007dea94cdf2d8bc0162ba7dc0e1e2d860bd7e78bc47a"
     ]
    }
@@ -4985,6 +5314,9 @@
      "176f444dd7fe004e1d9c07186d63217d557b5970dcbe26a894b132e1ac63ac7e"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "176f444dd7fe004e1d9c07186d63217d557b5970dcbe26a894b132e1ac63ac7e"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "176f444dd7fe004e1d9c07186d63217d557b5970dcbe26a894b132e1ac63ac7e"
     ]
    }
@@ -5212,6 +5544,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "1323c6c445c6b463073024f9bfa60b0f53bf954e1357e91f5830373ad9eaa08c"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "1323c6c445c6b463073024f9bfa60b0f53bf954e1357e91f5830373ad9eaa08c"
     ]
    }
   },
@@ -5351,6 +5686,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "47fca27301d4b8c8c891cb480ca1fc02d6aeba25cd8f9b001c07bf3d7cab8cf5"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "47fca27301d4b8c8c891cb480ca1fc02d6aeba25cd8f9b001c07bf3d7cab8cf5"
     ]
    }
   },
@@ -5442,6 +5780,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "d023676eaee4212e5979df34b7b35a89b26be71da99433a031ae38dbceb92996"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "d023676eaee4212e5979df34b7b35a89b26be71da99433a031ae38dbceb92996"
     ]
    }
   },
@@ -5491,6 +5832,9 @@
      "8805361267445759bba5e8dd0875e40e7157485b922688795b6558571baa9a00"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "8805361267445759bba5e8dd0875e40e7157485b922688795b6558571baa9a00"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "8805361267445759bba5e8dd0875e40e7157485b922688795b6558571baa9a00"
     ]
    },
@@ -5573,6 +5917,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "39cf362a9472fc39f2c6889f5c038f886e2c1d0db60741907f7e07102b8cd87f"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "39cf362a9472fc39f2c6889f5c038f886e2c1d0db60741907f7e07102b8cd87f"
     ]
    }
   },
@@ -5647,6 +5994,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "2e9b7e67cad588ced44ac234a8f32b17f12a747b75c8a77c4971b973bac546b1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "2e9b7e67cad588ced44ac234a8f32b17f12a747b75c8a77c4971b973bac546b1"
     ]
    }
   },
@@ -5720,6 +6070,9 @@
      "f83ad3b099bb979a02264df906654506477ac9f34bd83c77262aa3112bc85ca8"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "f83ad3b099bb979a02264df906654506477ac9f34bd83c77262aa3112bc85ca8"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "f83ad3b099bb979a02264df906654506477ac9f34bd83c77262aa3112bc85ca8"
     ]
    }
@@ -5828,6 +6181,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "f75a7787dc2e67a4b9f90887a40c1781b8477eea63bb6f009575d70762d4d69a"
     ]
    }
   },
@@ -5902,6 +6258,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "374891b7f97ac9577201e82cc1f7a208fabb173eb08ad37925316117b2d1c446"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "374891b7f97ac9577201e82cc1f7a208fabb173eb08ad37925316117b2d1c446"
     ]
    }
   },
@@ -5975,6 +6334,9 @@
      "05da5de74832acdf91a876a54efa28ee3ddd444062af21c23a27ce5b58636b10"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "05da5de74832acdf91a876a54efa28ee3ddd444062af21c23a27ce5b58636b10"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "05da5de74832acdf91a876a54efa28ee3ddd444062af21c23a27ce5b58636b10"
     ]
    }
@@ -6083,6 +6445,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "cbba5474dac749c252970d2c450f90e9c19d6c77b3721075aa320b9088b98665"
     ]
    }
   },
@@ -6157,6 +6522,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "13aee14c32e32bb90e67feb405436119b4bbef8c94bb93ec5feda87b6ef84600"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "13aee14c32e32bb90e67feb405436119b4bbef8c94bb93ec5feda87b6ef84600"
     ]
    }
   },
@@ -6230,6 +6598,9 @@
      "62df6af7c9a4fd0d21151c31ce53fbae0bb3043b32958e63676071031c8f94d1"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "62df6af7c9a4fd0d21151c31ce53fbae0bb3043b32958e63676071031c8f94d1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "62df6af7c9a4fd0d21151c31ce53fbae0bb3043b32958e63676071031c8f94d1"
     ]
    },
@@ -6321,6 +6692,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "fcefe2508d75d32c3f045abb5236739f23c0af2dce4e0f2445ad1f215c812cbe"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "fcefe2508d75d32c3f045abb5236739f23c0af2dce4e0f2445ad1f215c812cbe"
     ]
    }
   },
@@ -6407,6 +6781,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "0bd29047033fc2a65c80016c3e60c23b260834d5e54a77e5b228eb27821a56e0"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "0bd29047033fc2a65c80016c3e60c23b260834d5e54a77e5b228eb27821a56e0"
     ]
    },
    "cited": {
@@ -6484,6 +6861,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "b4189cac14bbdea6e8e0c32cd5293c109fdb5e4ffba6c4a0e12fedfbe3ef8219"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "b4189cac14bbdea6e8e0c32cd5293c109fdb5e4ffba6c4a0e12fedfbe3ef8219"
     ]
    }
   },
@@ -6558,6 +6938,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "c95bf7fdfb475c378c41e77daef6882d35e8a750282c417810b68bb2fafde2cd"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "c95bf7fdfb475c378c41e77daef6882d35e8a750282c417810b68bb2fafde2cd"
     ]
    }
   },
@@ -6631,6 +7014,9 @@
      "11246b8fb7ed717405f94c6e0f966c4abd848d0877b3cde26c05f9ccc12ffa02"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "11246b8fb7ed717405f94c6e0f966c4abd848d0877b3cde26c05f9ccc12ffa02"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "11246b8fb7ed717405f94c6e0f966c4abd848d0877b3cde26c05f9ccc12ffa02"
     ]
    }
@@ -6718,6 +7104,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "e31d42f2a2e58aff999868576245a136730c7022add3bd1960148e0880144808"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "e31d42f2a2e58aff999868576245a136730c7022add3bd1960148e0880144808"
     ]
    },
    "differs": "changed between locks: DT-006-8B-OTHERFAMILY.lock.json, DT-008.lock.json, DT-009.lock.json, DT-010.lock.json record this version; DT-004-ARTIFACTS.lock.json recorded another version"
@@ -6730,6 +7119,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "d2c3fa8ad870a90be95ff083c0914803f83308eaf1f6b8ed7f58f69c663f3a10"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "d2c3fa8ad870a90be95ff083c0914803f83308eaf1f6b8ed7f58f69c663f3a10"
     ]
    },
    "differs": "changed after DT-005-CHAR_LOCK.json in the development history: DT-006 added the codiesp task to the registry"
@@ -6741,6 +7133,9 @@
      "3f611f22ebc321d0d3106796d63a242122c11bbda628f781de5b1d54e1917b3c"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "3f611f22ebc321d0d3106796d63a242122c11bbda628f781de5b1d54e1917b3c"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "3f611f22ebc321d0d3106796d63a242122c11bbda628f781de5b1d54e1917b3c"
     ]
    }
@@ -6759,6 +7154,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "348046b63c02ada37235ea198bc5971eb64f65f8c195bd08c89f67927503fca0"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "348046b63c02ada37235ea198bc5971eb64f65f8c195bd08c89f67927503fca0"
     ]
    }
   },
@@ -6766,6 +7164,9 @@
    "sha256": "5d84a28b881fe14f2f477c6158b60b3c97c791c72a919b4267e59bea492baa59",
    "locked": {
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "5d84a28b881fe14f2f477c6158b60b3c97c791c72a919b4267e59bea492baa59"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "5d84a28b881fe14f2f477c6158b60b3c97c791c72a919b4267e59bea492baa59"
     ]
    }
@@ -6808,6 +7209,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "007fdd52e035634e68fa19f3ff508619fbc85530d2357b3b3debea195d4d4183"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "007fdd52e035634e68fa19f3ff508619fbc85530d2357b3b3debea195d4d4183"
     ]
    }
   },
@@ -6818,6 +7222,9 @@
      "545f300443f61c5ea2beb0b1bde2eb8a65cfc3e6741f737b459b61dac2e7700d"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "545f300443f61c5ea2beb0b1bde2eb8a65cfc3e6741f737b459b61dac2e7700d"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "545f300443f61c5ea2beb0b1bde2eb8a65cfc3e6741f737b459b61dac2e7700d"
     ]
    }
@@ -6832,6 +7239,9 @@
      "40946d626b06e6e78b911c234307a51da346ad533d363fa045083326b73508f1"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "40946d626b06e6e78b911c234307a51da346ad533d363fa045083326b73508f1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "40946d626b06e6e78b911c234307a51da346ad533d363fa045083326b73508f1"
     ]
    }
@@ -6926,6 +7336,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "780a3512df050431aff543fb311a803ffce94a69078f13b34ac23e523b854048"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "780a3512df050431aff543fb311a803ffce94a69078f13b34ac23e523b854048"
     ]
    }
   },
@@ -6975,6 +7388,9 @@
      "56f25732ae4d81f6cc283e70df16abd2799ddc93606df7029b329f599bd5eb5f"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "56f25732ae4d81f6cc283e70df16abd2799ddc93606df7029b329f599bd5eb5f"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "56f25732ae4d81f6cc283e70df16abd2799ddc93606df7029b329f599bd5eb5f"
     ]
    }
@@ -7043,6 +7459,9 @@
      "17044f619d3b7bf54e2ab9bb08a4ff9928ec8273b766b9b2628bcd8d61300094"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "44ed24333997f440741e59e6422319e5e3811f79a5f0747eef8a97402d85946d"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "44ed24333997f440741e59e6422319e5e3811f79a5f0747eef8a97402d85946d"
     ]
    },
@@ -7253,6 +7672,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "6e12d38ba9355db50a51962763d1dd3a3df24925f83ce7ed20a73101013e72c2"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "6e12d38ba9355db50a51962763d1dd3a3df24925f83ce7ed20a73101013e72c2"
     ]
    },
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
@@ -7282,6 +7704,9 @@
      "d6b8464790a3570434c9729adc6c8a54372489dea3db0db01622484d33de3dd1"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "d6b8464790a3570434c9729adc6c8a54372489dea3db0db01622484d33de3dd1"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "d6b8464790a3570434c9729adc6c8a54372489dea3db0db01622484d33de3dd1"
     ]
    },
@@ -7327,6 +7752,9 @@
      "7a4575b1931d2176eee58084813682c89f0f247cda7c7cacb4988d95c37147db"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "7a4575b1931d2176eee58084813682c89f0f247cda7c7cacb4988d95c37147db"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "7a4575b1931d2176eee58084813682c89f0f247cda7c7cacb4988d95c37147db"
     ]
    }
@@ -7378,9 +7806,20 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "3c602dd682201f258c63d8aa11e5c0bb34c41b9ffb992f21b0b2b6e94c0a6e50"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "3c602dd682201f258c63d8aa11e5c0bb34c41b9ffb992f21b0b2b6e94c0a6e50"
     ]
    },
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
+  },
+  "tests/test_dt018_stage_b.py": {
+   "sha256": "e497fdad12d07c2c316bbe622c0cc9ccfe3d8414e65d7ebf1aecf35e0c8d5552",
+   "locked": {
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "e497fdad12d07c2c316bbe622c0cc9ccfe3d8414e65d7ebf1aecf35e0c8d5552"
+    ]
+   }
   },
   "tests/test_dt018_targets.py": {
    "sha256": "6b73273c03a8b6903eac07dc2cb68e05d921364167873e9ad59046e9200e66fc",
@@ -7428,6 +7867,9 @@
      "6b73273c03a8b6903eac07dc2cb68e05d921364167873e9ad59046e9200e66fc"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "6b73273c03a8b6903eac07dc2cb68e05d921364167873e9ad59046e9200e66fc"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "6b73273c03a8b6903eac07dc2cb68e05d921364167873e9ad59046e9200e66fc"
     ]
    },
@@ -7480,6 +7922,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "2a52f0959c713320d115cd571b3e7322ad1266e2dfdbe5e00ae522c2f8720b40"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "2a52f0959c713320d115cd571b3e7322ad1266e2dfdbe5e00ae522c2f8720b40"
     ]
    }
   },
@@ -7530,6 +7975,9 @@
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
      "fd71abb0b5f9aa4addd7e222ffee957e2ce1c26ec903a3594821ea5adeb40132"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
+     "fd71abb0b5f9aa4addd7e222ffee957e2ce1c26ec903a3594821ea5adeb40132"
     ]
    }
   },
@@ -7579,6 +8027,9 @@
      "7d94cfdb09a9c2504f788ece89447612efd101e8c66ea9a140401615ffb90a5d"
     ],
     "PLAN/locks/DT-018-STAGE-A-A1.lock.json": [
+     "7d94cfdb09a9c2504f788ece89447612efd101e8c66ea9a140401615ffb90a5d"
+    ],
+    "PLAN/locks/DT-018-STAGE-B-A1.lock.json": [
      "7d94cfdb09a9c2504f788ece89447612efd101e8c66ea9a140401615ffb90a5d"
     ]
    }
