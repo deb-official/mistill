@@ -1,7 +1,7 @@
 {
  "format": "dt018_stage_b_runtime_v1",
  "status": "teacher_smoke_pending",
- "updated": "2027-01-02T03:45:56-0500",
+ "updated": "2027-01-02T03:49:07-0500",
  "selected_dose": 0.01,
  "stage_a": {
   "aggregate_sha256": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
@@ -304,6 +304,18 @@
    "monitor_task_id": "bash-bhzx322p",
    "protected_logs_read": false,
    "new_lambda_instances": 0
+  },
+  {
+   "time": "2027-01-02T03:49:07-0500",
+   "event": "stage_b_teacher_smoke_queue_update",
+   "job_id": 2573657,
+   "state": "PENDING",
+   "reason": "Priority",
+   "scheduler_start_estimate": "2027-01-02T05:10:00",
+   "teacher_records": 0,
+   "dependent_jobs": [2573661, 2573662, 2573667, 2573674],
+   "monitor_task_id": "bash-bhzx322p",
+   "runtime_commit_before_queue_update": "a5455be363041703edee0258625b973acca8fbfc"
   }
  ]
 }
