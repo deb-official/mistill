@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -161,6 +162,33 @@ def test_hash_manifest_roundtrip_and_mutation(tmp_path):
     source.write_text("changed")
     with pytest.raises(ValueError, match="hash verification failed"):
         C.verify_hash_manifest(hashes)
+
+
+def test_seal_candidates_uses_raw_source_exclusions(tmp_path):
+    source = tmp_path / "source"
+    candidate = tmp_path / "candidate"
+    source.mkdir()
+    candidate.mkdir()
+    protected = tmp_path / "protected"
+    protected.write_text("synthetic")
+    C.write_hash_manifest([protected], source / "exclusion_inputs.sha256")
+    example = candidate / "n0"
+    example.mkdir()
+    prompt = b"synthetic prompt"
+    (example / "prompt.txt").write_bytes(prompt)
+    (example / "note.txt").write_text("synthetic note")
+    (example / "spans.json").write_text("{}")
+    import hashlib
+    row = {"example_id": "n0", "prompt_sha256": hashlib.sha256(prompt).hexdigest()[:16]}
+    (candidate / "manifest.jsonl").write_text(json.dumps(row) + "\n")
+    (candidate / "inventory.json").write_text("[]")
+    (candidate / "retrieval.json").write_text("{}")
+    screen = tmp_path / "screen.json"
+    screen.write_text(json.dumps({"candidate_notes": 1, "hashes": {}}))
+    C.seal_candidates(SimpleNamespace(candidate=candidate, source=source, candidates=1, screen=screen))
+    assert (candidate / "exclusion_inputs.sha256").is_file()
+    assert C.verify_hash_manifest(candidate / "cohort_inputs.sha256") == 7
+    assert json.loads(screen.read_text())["sealed"] is True
 
 
 def test_prior_exclusions_use_actual_493_training_notes(tmp_path):

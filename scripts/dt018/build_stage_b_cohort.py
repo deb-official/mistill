@@ -236,6 +236,7 @@ def build_candidates(args) -> dict:
 
 def seal_candidates(args) -> None:
     candidate = Path(args.candidate)
+    source = Path(args.source)
     rows = manifest(candidate)
     if len(rows) != args.candidates:
         raise ValueError("candidate count changed before sealing")
@@ -243,7 +244,8 @@ def seal_candidates(args) -> None:
         prompt = candidate / row["example_id"] / "prompt.txt"
         if not prompt.is_file() or hashlib.sha256(prompt.read_bytes()).hexdigest()[:16] != row["prompt_sha256"][:16]:
             raise ValueError("candidate prompt hash mismatch")
-    verify_hash_manifest(candidate / "exclusion_inputs.sha256")
+    verify_hash_manifest(source / "exclusion_inputs.sha256")
+    shutil.copy2(source / "exclusion_inputs.sha256", candidate / "exclusion_inputs.sha256")
     paths = [candidate / "manifest.jsonl", candidate / "inventory.json", candidate / "retrieval.json",
              candidate / "exclusion_inputs.sha256"]
     paths.extend(example_files(candidate, rows, ("note.txt", "prompt.txt", "spans.json")))
@@ -391,6 +393,7 @@ def main(argv=None) -> int:
     build.add_argument("--id-prefix", default="dt018b")
     seal = sub.add_parser("seal")
     seal.add_argument("--candidate", required=True)
+    seal.add_argument("--source", required=True)
     seal.add_argument("--candidates", type=int, default=N_CANDIDATES)
     seal.add_argument("--screen", required=True)
     final = sub.add_parser("finalize")

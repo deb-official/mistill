@@ -44,7 +44,7 @@ if [ ! -f "$CAND/manifest.jsonl" ]; then
     --arm linear+dense --topk 1000 --complete-top 200 --seed 0
 fi
 if [ ! -f "$CAND/cohort_inputs.sha256" ]; then
-  "$PY" scripts/dt018/build_stage_b_cohort.py seal --candidate "$CAND" --candidates 180 \
+  "$PY" scripts/dt018/build_stage_b_cohort.py seal --candidate "$CAND" --source "$SRC" --candidates 180 \
     --screen "$R/tree/artifacts/DT-018/STAGE_B_COHORT_CANDIDATES.json"
 fi
 if [ ! -f "$R/tree/artifacts/DT-018/STAGE_B_FROZEN.json" ]; then
