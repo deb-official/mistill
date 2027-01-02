@@ -1,7 +1,7 @@
 {
  "format": "dt018_stage_b_runtime_v1",
- "status": "preflight",
- "updated": "2027-01-02T03:37:30-0500",
+ "status": "teacher_smoke_pending",
+ "updated": "2027-01-02T03:45:56-0500",
  "selected_dose": 0.01,
  "stage_a": {
   "aggregate_sha256": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
@@ -82,14 +82,20 @@
   {"job_id": 2572478, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "evaluation-loader test expected the wrong incomplete-seed message; fixed"},
   {"job_id": 2572533, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 23, "tests_passed": 70, "test_seconds": 17.09},
   {"job_id": 2572690, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 26, "tests_passed": 71, "test_seconds": 19.14},
-  {"job_id": 2572751, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 187, "resume": "reused 180 completed prompts; seal and frozen inventory passed"}
+  {"job_id": 2572751, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "time_limit": "04:00:00", "elapsed_seconds": 187, "resume": "reused 180 completed prompts; seal and frozen inventory passed"},
+  {"job_id": 2573657, "phase": "teacher_smoke", "provider": "AICR", "partition": "rtx-batch", "state": "PENDING", "gpu_hours_allocation": 1, "time_limit": "01:00:00", "dependency": null},
+  {"job_id": 2573661, "phase": "teacher_full", "provider": "AICR", "partition": "rtx-batch", "state": "PENDING", "gpu_hours_allocation": 8, "time_limit": "08:00:00", "dependency": 2573657},
+  {"job_id": 2573662, "phase": "cohort_finalize", "provider": "AICR", "partition": "cpu", "state": "PENDING", "gpu_hours": 0, "time_limit": "01:00:00", "dependency": 2573661},
+  {"job_id": 2573667, "phase": "cell_smoke", "provider": "AICR", "partition": "rtx-batch", "state": "PENDING", "gpu_hours_allocation": 2, "time_limit": "02:00:00", "dependency": 2573662},
+  {"job_id": 2573674, "phase": "full_cells", "provider": "AICR", "partition": "rtx-batch", "state": "PENDING", "gpu_hours_allocation": 90, "time_limit": "06:00:00", "array": "0-14%2", "dependency": 2573667}
  ],
  "monitors": [
   {"task_id": "bash-io8xlc4s", "job_id": 2571433, "kind": "AICR CPU waiter", "active": false},
   {"task_id": "bash-w1o17tdw", "job_id": 2571590, "kind": "AICR CPU waiter", "active": false, "terminal_reason": "local waiter timeout; AICR job continued"},
   {"task_id": "bash-rkn6lne2", "job_id": 2571590, "kind": "AICR CPU waiter", "active": false, "terminal_reason": "SSH banner timeout; AICR job continued"},
   {"task_id": "bash-b99ew62l", "job_id": 2571590, "kind": "AICR CPU waiter", "active": false},
-  {"task_id": "bash-fetge0gt", "job_id": 2572751, "kind": "AICR CPU waiter", "active": false}
+  {"task_id": "bash-fetge0gt", "job_id": 2572751, "kind": "AICR CPU waiter", "active": false},
+  {"task_id": "bash-bhzx322p", "job_id": "2573657,2573661,2573662,2573667,2573674", "kind": "Stage B dependency-chain monitor", "active": true}
  ],
  "synchronization": {
   "state": "cohort_and_public_frozen_inventory_synced",
@@ -271,6 +277,33 @@
    "cohort_candidates_sha256": "e49fcc3f03a1297552eca882dd757a157a42cf9813e61ee129083b3822bffd65",
    "code_commit": "657e7fe9da70e10b02d9a0c7f42a4fc8fb1f1574",
    "verification": "pass"
+  },
+  {
+   "time": "2027-01-02T03:40:00-0500",
+   "event": "stage_b_prelaunch_budget_verified",
+   "post_stage_a_gpu_jobs": 0,
+   "active_aicr_jobs": 0,
+   "lambda_billing_instances": 0,
+   "remaining_combined_gpu_hours": 218.914946,
+   "remaining_lambda_gpu_hours": 102.411890,
+   "remaining_lambda_cost_usd": 388.15,
+   "planned_allocation_gpu_hours": 101,
+   "planning_bound_gpu_hours": 116.15,
+   "within_caps": true,
+   "lock_commit": "0b3b5fd37327d17f3865632fd6319903453a7370"
+  },
+  {
+   "time": "2027-01-02T03:40:00-0500",
+   "event": "stage_b_dependency_chain_submitted",
+   "teacher_smoke_job_id": 2573657,
+   "teacher_full_job_id": 2573661,
+   "cohort_finalize_job_id": 2573662,
+   "cell_smoke_job_id": 2573667,
+   "full_cells_job_id": 2573674,
+   "dependencies": "afterok between teacher smoke, full teacher, finalize, cell smoke, and full cells",
+   "monitor_task_id": "bash-bhzx322p",
+   "protected_logs_read": false,
+   "new_lambda_instances": 0
   }
  ]
 }
