@@ -379,3 +379,83 @@ and exact training-loss calibration on 2026-12-27. Lambda is capped at 250 GPU-h
   main-section pagination is unchanged from the previous final PDF. The three-page increase relative to the pre-DT-018 114-page PDF is the DT-018 appendix material.
   The generic `check_todos.sh` still reports 12 pre-existing ICLR/wiki entries; none are added by or active in this ICML
   result. The pre-existing empty `\resid{}` hyperref warning in `sections/appendix_dist.tex` is outside this change.
+
+## 12. Stage B fresh-patient launch contract (pre-launch revision, 2027-01-02)
+
+Fresh-patient Stage B is authorized at **λ=0.01 only**. Stage A's 24 cells, calibration, preparation, longest-note
+preflight, aggregate, selection, and A1 lock remain frozen and are not rerun. Stage B uses no retraining, new dose or
+model selection, new own-head ranking, or new A-attn target construction.
+
+### 12.1 Cohort and quality screen
+
+The corpus builder selects **180 deterministic candidates** from the original eligible pool, using seed 0, the same
+800–2,500-word and 5–25-code inclusion rules, four label-count strata, greedy ICD-block diversity, and one note per
+patient. It excludes the patients of the **493 actual training examples**, reconstructed with
+`train_student.load_corpus`, all 100 validation traces, and all 150 current test notes. Exclusion is by patient, with
+note identity also guarded. The raw-row and eligible-pool screen denominators and every exclusion count are recorded in
+the approved cohort aggregate; no protected identifier enters that aggregate.
+
+RT-003 builds the same `linear+dense`, K=1000, top-200-category-completed shortlist prompts on AICR CPU. The existing
+pinned `simple_icd_10_cm` 1.5.0 wheel (SHA-256 `6d461d71dc26aedc530ae65f02cfb578a154e49507c32e8241e75f701d4b7e42`)
+is installed without dependencies or network access into the Stage-B-only `stage_b_deps` directory. Before teacher
+generation, the launch lock covers the 180-row candidate manifest, prompt/input hashes, retriever and generation
+configuration, all 15 selected checkpoints (four λ=0.01 arms plus CoT-KD at each of three seeds), all 15 frozen
+validation-derived own-head ranking files, A-attn's ranking/pool rule and pool hashes, multiplier **18.600793**, and the
+Stage A readout configuration. The exact Stage A aggregate SHA-256 and selected dose are checked.
+
+Teacher generation uses Qwen3-14B thinking, YaRN ×4, temperature 0.6, top-p 0.95, top-k 20, seed 0, and a 16,384-token
+cap, matching TR-008. Every candidate receives a teacher trace before selection. The final cohort is the **first 150
+candidates in locked manifest order** whose records pass the existing `answer_valid && think_closed && !degenerate`
+check. This is trace-quality screening, never replacement by recovery, task score, prediction, or any other student
+outcome. If fewer than 150 pass, Stage B stops and reports the screen counts without adding patients after seeing an
+outcome. Student evaluations and interventions read only the resulting 150-row final manifest. Patient disjointness is
+rechecked against all three prior partitions and donors are checked internally by the aggregate reader.
+
+### 12.2 Frozen execution and analysis
+
+The 15 evaluation/intervention cells are `full`, `aattn`, `attn_only`, `event_weight`, and `cot` × seeds 0, 1, 2. New
+teacher traces are shared by every cell; every student receives a new test generation. Evaluations use SmolLM3-3B,
+YaRN ×1, token events, the TR-008 decoding configuration, and the frozen checkpoints. M4 uses the existing
+`knockin_bins.py --no-attr --bins 8,40` path and each checkpoint's frozen `head_sets_contrast.json`; **no HDS/attribute
+job is submitted**. Outputs are isolated under `DT-018B/eval`, `DT-018B/M6-*`, and `TR-018B`, so no Stage A result or
+manifest is overwritten. Evaluations and interventions remain on AICR.
+
+The Stage B aggregate reuses DT-016's `pair_read`, `clustered`, `reading`, and raw-record mirror and DT-018's metric,
+task, and note-bootstrap helpers. It contains the same seven contrasts at λ=0.01, k=40 and k=8, raw-nats and
+ratio-of-sums diagnostics, unique-query and mention strata, 10,000 draws with seed 0, and all three uncertainty
+reports. The primary is full MISTILL minus A-attn at top-40 P2C own-heads common-event normalized recovery, with the
+two-sided note-cluster bootstrap p-value (the single Stage B dose needs no Holm family adjustment). Corpus micro-F1
+non-inferiority requires the full-minus-CoT-KD seed-averaged lower interval bound to be strictly above −0.02.
+Valid-answer rate is reported as a safety endpoint. Null, negative, reversed, and task-failing results are all
+reported, with Stage B labelled confirmatory and Stage A retained as exploratory.
+
+### 12.3 Bounded AICR-only compute plan and launch gates
+
+The Stage A reconciled baseline is 261.085054 combined GPU-hours, including 147.588110 Lambda GPU-hours and USD
+(withheld). The existing ceilings are 480 combined GPU-hours, 250 Lambda GPU-hours, and USD (withheld), leaving
+218.914946 combined GPU-hours, 102.411890 Lambda GPU-hours, and the corresponding remaining cost capacity. Stage B
+requests **no Lambda instance** and therefore adds no planned Lambda hours or cost.
+
+| Component | Planned jobs and hard per-job limits | Allocation sum (GPU-hours) |
+|---|---|---:|
+| Teacher smoke + full teacher run | one 1-hour smoke and one 8-hour resumable run, 180 candidates | 9 |
+| Evaluation + M4 smoke | one λ=0.01 full/seed-0 cell, one note per stage, 2-hour limit | 2 |
+| Full evaluation + M4 cells | 15 cells × 6 hours, at most two active GPUs | 90 |
+| Cohort/shortlist construction, finalization, tests, aggregation | AICR CPU | 0 |
+| **Allocation sum before contingency** |  | **101** |
+| **Planning bound with 15% resume contingency** |  | **116.15** |
+
+The historical basis is approximately 2–3 minutes per teacher trace, Stage A's 0.95–1.18-hour evaluations, and Stage
+A's approximately 3.2-hour combined HDS/M4 chains as a conservative bound for M4 alone. The 116.15-hour bound is
+377.235054 combined GPU-hours including Stage A, below the 480-hour ceiling. Before the first GPU submission, live
+AICR accounting and `lambda-cloud ls` are checked again. New submissions stop if actual Stage B usage plus the hard
+allocation of queued/running work would cross the then-current remaining capacity; revised numerical ceilings are
+required before relying on any larger authorization.
+
+The launch gates are: local syntax/public-release checks and AICR implementation tests; shell syntax checks; protected
+cohort and prompt hash verification; full frozen-checkpoint/ranking inventory verification; a separate original Stage B lock created with
+`scripts/dt007/lock.py` and verified on AICR before any GPU job; a sanitized public lock derivative without protected
+paths or content; and successful one-note teacher and evaluation/M4 smokes before the corresponding full submissions.
+`results/DT-018_STAGE_B_RUNTIME.json` records job IDs, limits, usage, synchronization, monitors, and termination from
+launch onward. Only approved aggregates and hashes may be retrieved locally, using incoming-directory rsync,
+suppressed SHA-256 verification, and atomic publication.

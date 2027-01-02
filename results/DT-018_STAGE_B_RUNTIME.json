@@ -1,0 +1,126 @@
+{
+ "format": "dt018_stage_b_runtime_v1",
+ "status": "preflight",
+ "updated": "2027-01-02T02:40:28-0500",
+ "selected_dose": 0.01,
+ "stage_a": {
+  "aggregate_sha256": "cd01ee40e8f1d2fb46ff744273c7c45e6132c192839a77d7e28e4cad2e5868a0",
+  "aicr_gpu_hours": 113.496944,
+  "lambda_gpu_hours_including_calibration": 147.588110,
+  "lambda_cost_usd_including_calibration": 559.35,
+  "combined_gpu_hours": 261.085054
+ },
+ "caps": {
+  "combined_gpu_hours": 480,
+  "lambda_gpu_hours": 250,
+  "lambda_cost_usd": 947.50
+ },
+ "remaining_at_stage_a_handoff": {
+  "combined_gpu_hours": 218.914946,
+  "lambda_gpu_hours": 102.411890,
+  "lambda_cost_usd": 388.15
+ },
+ "provider_plan": "AICR only; no Lambda launch",
+ "cohort": {
+  "candidates": 180,
+  "final_notes": 150,
+  "quality_rule": "first 150 candidates in locked manifest order with answer_valid && think_closed && !degenerate",
+  "candidate_manifest": "pending",
+  "final_manifest": "pending"
+ },
+ "estimate": {
+  "teacher_smoke_gpu_hours": 1,
+  "teacher_full_gpu_hours": 8,
+  "cell_smoke_gpu_hours": 2,
+  "full_cells": 15,
+  "full_cell_gpu_hours_each": 6,
+  "allocation_gpu_hours": 101,
+  "contingency_fraction": 0.15,
+  "planning_bound_gpu_hours": 116.15,
+  "projected_combined_gpu_hours": 377.235054,
+  "new_lambda_gpu_hours": 0,
+  "new_lambda_cost_usd": 0
+ },
+ "lock": {
+  "path": "/scratch/$USER/dt018/locks/DT-018-STAGE-B-A1.lock.json",
+  "sha256": "pending",
+  "public_derivative": "PLAN/locks/DT-018-STAGE-B-A1.lock.json",
+  "public_derivative_sha256": "pending",
+  "verified": false
+ },
+ "jobs": [
+  {"job_id": 2571102, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "pytest missing from shared environment"},
+  {"job_id": 2571202, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "simple_icd_10_cm missing"},
+  {"job_id": 2571272, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "third-party deprecation warning under warnings-as-errors"},
+  {"job_id": 2571336, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "FAILED", "gpu_hours": 0, "cause": "Stage B predictions-file resource warning; fixed"},
+  {"job_id": 2571371, "phase": "implementation_tests", "provider": "AICR", "partition": "cpu", "state": "COMPLETED", "gpu_hours": 0, "elapsed_seconds": 14, "tests_passed": 67, "test_seconds": 9.94},
+  {"job_id": 2571433, "phase": "cohort_prepare", "provider": "AICR", "partition": "cpu", "state": "SUBMITTED", "gpu_hours": 0, "time_limit": "04:00:00"}
+ ],
+ "monitors": [
+  {"task_id": "bash-io8xlc4s", "job_id": 2571433, "kind": "AICR CPU waiter", "active": true}
+ ],
+ "synchronization": {
+  "state": "not_started",
+  "approved_aggregates_only": true
+ },
+ "events": [
+  {
+   "time": "2027-01-02T02:09:33-0500",
+   "event": "stage_b_state_verified",
+   "code_head": "d4e6e48ea403cc095ff57654edb7704f0fe580a3",
+   "code_remote_head": "d4e6e48ea403cc095ff57654edb7704f0fe580a3",
+   "paper_head": "b787ad4fbbf1691000cbcebc8797162c5b0634ab",
+   "paper_remote_head": "b787ad4fbbf1691000cbcebc8797162c5b0634ab",
+   "active_aicr_jobs": 0,
+   "lambda_billing_instances": 0,
+   "background_monitors": 0,
+   "stage_a_rerun": false
+  },
+  {
+   "time": "2027-01-02T02:09:33-0500",
+   "event": "stage_b_plan_revision",
+   "section": 12,
+   "dose": 0.01,
+   "candidate_notes": 180,
+  "final_notes": 150,
+   "evaluation_cells": 15,
+   "m4_cells": 15,
+   "own_head_rankings": "frozen from Stage A validation outputs",
+   "event_multiplier": 18.600793,
+   "training": false,
+   "allocation_gpu_hours": 101,
+   "planning_bound_gpu_hours": 116.15
+  },
+  {
+   "time": "2027-01-02T02:40:28-0500",
+   "event": "stage_b_dependency_verified",
+   "package": "simple_icd_10_cm",
+   "version": "1.5.0",
+   "wheel_sha256": "6d461d71dc26aedc530ae65f02cfb578a154e49507c32e8241e75f701d4b7e42",
+   "install": "Stage-B-only stage_b_deps with uv --no-deps --no-index; shared environments unchanged"
+  },
+  {
+   "time": "2027-01-02T02:40:28-0500",
+   "event": "stage_b_implementation_tests_passed",
+   "job_id": 2571371,
+   "passed": 67,
+   "seconds": 9.94,
+   "warnings": "errors except the pinned third-party deprecation warning",
+   "shell_syntax": "pass",
+   "public_release_checker": "CLEAN",
+   "lock_integrity": "pass",
+   "stage_a_jobs_rerun": false
+  },
+  {
+   "time": "2027-01-02T02:40:28-0500",
+   "event": "stage_b_cohort_prepare_submitted",
+   "job_id": 2571433,
+   "provider": "AICR",
+   "partition": "cpu",
+   "time_limit": "04:00:00",
+   "candidate_notes": 180,
+   "final_notes": 150,
+   "gpu_launch": false
+  }
+ ]
+}

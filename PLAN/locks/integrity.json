@@ -98,7 +98,7 @@
    "differs": "changed after or between locks in the development history; the campaign plan records the amendments, and this manifest retains every locked hash"
   },
   "PLAN/DT-018-FP32-REPLICATION.md": {
-   "sha256": "ea06de3f5dde798e01a28685277d8dad6df5de97e9daa9b14623e0d17f1a2f3a",
+   "sha256": "9c9e050ab3a38761cf9947764653e91a5a84ace06d7abcfeff10f99e5616c531",
    "locked": {
     "PLAN/locks/DT-018-CALIBRATION-A1.lock.json": [
      "146697347bb86ef7a0ed42db9300ec785893f6330e92cad9cf8c037ac3ab4384"
@@ -149,7 +149,7 @@
    "cited": {
     "results/DT-018_STAGE_A.json": "595c1eb6d4a5fa09915f71ceca2624d7699db6f0343a9d4a7bd6cbee47bec4ce"
    },
-   "differs": "post-result Stage A plan revision in section 11, followed by authorized public-release cost redaction; the pre-result plan hash remains recorded in the A1 lock"
+   "differs": "post-result Stage A plan revision in section 11 and pre-launch Stage B plan revision in section 12, followed by authorized public-release cost redaction; the pre-result plan hash remains recorded in the A1 lock"
   },
   "PLAN/locks/DT-004-ARTIFACTS.lock.amend-1.json": {
    "sha256": "c5ed479af1898a497424d6b42b247bd2e4cf556efa1dda64b4390119b4b4c1ee"
@@ -384,8 +384,8 @@
   "PLAN/locks/DT-018-STAGE-A-A1.lock.json": {
    "sha256": "3a22f3dc191e5711e9fe08581ca87f4654daacbb6cd4784227f1bd8196effa3f",
    "cited": {
-    "results/DT-018_STAGE_A_RUNTIME.json": "3a22f3dc191e5711e9fe08581ca87f4654daacbb6cd4784227f1bd8196effa3f",
-    "PLAN/locks/README.md": "ed558249bfe3f457184193aae607fd4e4f8ba7533dfd31dc08e094795d4192ec"
+    "PLAN/locks/README.md": "ed558249bfe3f457184193aae607fd4e4f8ba7533dfd31dc08e094795d4192ec",
+    "results/DT-018_STAGE_A_RUNTIME.json": "3a22f3dc191e5711e9fe08581ca87f4654daacbb6cd4784227f1bd8196effa3f"
    },
    "differs": "authorized public documentary derivative of PLAN/locks/DT-018-STAGE-A-A1.lock.json at b29c55d64d7b0d9243fdc0bd7cd460153638b9b3 (original sha256 ed558249bfe3f457184193aae607fd4e4f8ba7533dfd31dc08e094795d4192ec): public-release site/account/cost redaction; see PLAN/locks/README.md"
   },
